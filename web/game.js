@@ -1,7 +1,7 @@
 // Imperia — núcleo de simulación v3 (sin DOM, determinista). Coordenadas lógicas en px: 1 casilla = T px.
 (function(root){
 'use strict';
-const T=32,CAP=10,MAXN=144*144;let POPMAX=200;
+const T=32,CAP=10,MAXN=208*208;let POPMAX=200;
 let MW=88,MH=88,NN=MW*MH;
 const RES=['food','wood','gold','stone'];
 const RN={food:'Comida',wood:'Madera',gold:'Oro',stone:'Piedra'};
@@ -34,7 +34,7 @@ const REAL_DESC={iberia:'Relieve real: Pirineos, Sistema Central y Sierra Nevada
  africa:'Sáhara, selva del Congo, el Nilo y el valle del Rift. Desiertos enormes: la madera escasea al norte.',asia:'Himalaya y meseta tibetana, ríos Yangtsé y Mekong, Japón y Corea.',
  namerica:'Montañas Rocosas y Apalaches, Grandes Lagos y el Misisipi; llanuras enormes en el centro.',samerica:'Los Andes y la cuenca del Amazonas: selva cerrada y cordillera infranqueable.',oceania:'Australia árida con la Gran Cordillera Divisoria, Tasmania y Nueva Zelanda.'};
 if(root.IMPERIA_MAPS)for(const k in root.IMPERIA_MAPS)MAPS[k]={name:root.IMPERIA_MAPS[k].name,desc:REAL_DESC[k]||'Mapa con relieve real.',real:true};
-const SIZES={small:{name:'Pequeño',n:72},medium:{name:'Mediano',n:96},large:{name:'Grande',n:120}};
+const SIZES={small:{name:'Pequeño',n:72},medium:{name:'Mediano',n:96},large:{name:'Grande',n:120},huge:{name:'Enorme',n:160},giant:{name:'Gigante',n:200}};
 
 const U={
  villager:{name:'Aldeano',cls:'vil',hp:25,atk:3,armor:0,range:.3,rof:1.5,speed:54,cost:{food:50},time:10,sight:5,r:6,desc:'Recolecta recursos y levanta edificios. Clic derecho sobre árboles, minas, arbustos o granjas.'},
@@ -58,6 +58,8 @@ const U={
  bomber:{name:'Bombardero',cls:'air',air:true,hp:300,atk:110,armor:2,range:.7,rof:4,speed:115,cost:{wood:220,gold:480},time:60,sight:13,r:10,age:5,ranged:true,proj:'bomb',splash:.9,fullBld:true,noAir:true,bonus:{bld:110},desc:'Suelta bombas muy potentes sobre edificios y tropas. Caro de construir. No puede atacar a otros aviones; solo le alcanzan los cazas y los antiaéreos.'},
  aagun:{name:'Cañón antiaéreo',cls:'siege',hp:150,atk:24,armor:1,range:8,rof:1.4,speed:46,cost:{wood:100,gold:120},time:25,sight:9,r:9,age:5,ranged:true,proj:'bullet',aa:true,airOnly:true,bonus:{air:20},desc:'Defensa antiaérea móvil: solo dispara a aviones.'},
  sub:{name:'Submarino',cls:'ship',naval:true,sub:true,hp:200,atk:48,armor:2,range:5,rof:4,speed:78,cost:{wood:150,gold:200},time:40,sight:7,r:11,age:5,ranged:true,proj:'torpedo',shipOnly:true,bonus:{ship:25},desc:'El enemigo no lo ve salvo con barcos muy cerca. Hunde barcos con torpedos; no ataca a tierra.'},
+ airlift:{name:'Avión de transporte',cls:'air',air:true,hp:280,atk:0,armor:2,range:0,rof:1,speed:120,cost:{wood:200,gold:260},time:40,sight:10,r:10,age:5,desc:'Lleva hasta 12 plazas de tropas (vehículos y caballería ocupan 4): súbelas con clic derecho sobre el avión aparcado. Con clic derecho en el mapa las lanza en paracaídas, tanques incluidos. Solo le alcanzan los cazas y los antiaéreos.'},
+ carrier:{name:'Portaaviones',cls:'ship',naval:true,hp:1500,atk:9,armor:4,range:6,rof:1.2,speed:62,cost:{wood:450,gold:420},time:70,sight:10,r:16,age:5,ranged:true,proj:'bullet',aa:true,airOnly:true,trains:['fighter','bomber'],desc:'Base aérea flotante: fabrica sus propios cazas y bombarderos (hasta 6), que despegan y aterrizan en su cubierta. Se defiende de los aviones con sus antiaéreos.'},
  battleship:{name:'Acorazado',cls:'ship',naval:true,hp:650,atk:42,armor:4,parmor:4,range:10,minr:2,rof:5,speed:52,cost:{wood:300,gold:350},time:60,sight:11,r:15,age:5,ranged:true,proj:'shell',splash:.9,fullBld:true,bonus:{bld:40},desc:'Buque pesado: bombardea la costa desde muy lejos.'},
  cataphract:{name:'Catafracto',cls:'cav',hp:110,atk:9,armor:2,parmor:1,range:.35,rof:1.7,speed:86,cost:{food:70,gold:75},time:20,sight:6,r:10,age:2,unique:true,bonus:{inf:9},desc:'Unidad única bizantina: caballería que arrasa a la infantería.'}
 };
@@ -67,13 +69,13 @@ const B={
  farm:{name:'Granja',size:2,hp:100,cost:{wood:60},time:10,sight:2,farm:true,food:400,desc:'Fuente de comida estable: 400 por granja. Un aldeano por granja.'},
  store:{name:'Almacén',size:2,hp:600,cost:{wood:100},time:18,sight:4,drop:true,techs:['axe','pick'],desc:'Punto de entrega de recursos e investigaciones de recolección. Constrúyelo junto a bosques y minas.'},
  market:{name:'Mercado',size:3,hp:2100,cost:{wood:175},time:40,sight:5,trains:['trade'],market:true,age:1,desc:'Compra y vende recursos a cambio de oro y entrena carretas comerciales.'},
- dock:{name:'Muelle',size:3,hp:1800,cost:{wood:150},time:35,sight:6,trains:['fishship','galley','sub','battleship','transport'],techs:['gillnets','u_galley'],drop:'fish',coast:true,desc:'Se construye sobre el agua, pegado a la orilla (se ajusta solo al acercarlo a la costa). Recibe el pescado y construye barcos.'},
+ dock:{name:'Muelle',size:3,hp:1800,cost:{wood:150},time:35,sight:6,trains:['fishship','galley','sub','battleship','transport','carrier'],techs:['gillnets','u_galley'],drop:'fish',coast:true,desc:'Se construye sobre el agua, pegado a la orilla (se ajusta solo al acercarlo a la costa). Recibe el pescado y construye barcos.'},
  barracks:{name:'Cuartel',size:3,hp:1000,cost:{wood:150},time:30,sight:5,trains:['militia','spear'],techs:['u_militia','u_spear'],desc:'Entrena hombres de armas y piqueros.'},
  range:{name:'Galería de tiro',size:3,hp:1000,cost:{wood:150},time:30,sight:5,trains:['archer'],techs:['u_archer'],age:1,desc:'Entrena arqueros.'},
  stable:{name:'Establo',size:3,hp:1000,cost:{wood:150},time:30,sight:5,trains:['scout','knight'],techs:['u_scout','u_knight'],age:1,desc:'Entrena exploradores y caballeros.'},
  smith:{name:'Herrería',size:3,hp:1100,cost:{wood:150},time:35,sight:4,techs:['forge','fletch','mail','masonry','barding'],age:1,desc:'Investiga mejoras de ataque y armadura para tu ejército y tus edificios.'},
  tower:{name:'Torre de vigilancia',size:2,hp:900,armor:1,cost:{wood:50,stone:125},time:35,sight:9,atk:7,range:7,rof:1.6,arrows:1,gar:5,age:1,desc:'Defensa: dispara flechas a los enemigos cercanos; más si hay unidades dentro.'},
- airfield:{name:'Aeródromo',size:4,hp:2400,armor:2,cost:{wood:300,gold:200},time:60,sight:7,trains:['fighter','bomber'],age:5,desc:'Construye cazas y bombarderos.'},
+ airfield:{name:'Aeródromo',size:4,hp:2400,armor:2,cost:{wood:300,gold:200},time:60,sight:7,trains:['fighter','bomber','airlift'],age:5,desc:'Construye cazas, bombarderos y aviones de transporte.'},
  siege:{name:'Taller de asedio',size:3,hp:1000,cost:{wood:200},time:40,sight:4,trains:['ram','mangonel','aagun'],age:2,desc:'Construye arietes y mangoneles.'},
  monastery:{name:'Monasterio',size:3,hp:1100,cost:{wood:175},time:40,sight:5,trains:['monk'],techs:['fervor'],age:2,desc:'Forma monjes. Cada reliquia guardada aquí produce oro.'},
  castle:{name:'Castillo',size:4,hp:4800,armor:6,cost:{stone:650},time:150,sight:11,atk:11,range:8,rof:2,arrows:4,gar:20,pop:20,trains:['unique'],age:2,desc:'Fortaleza que dispara flechas, acoge 20 unidades y entrena la unidad única de tu civilización.'},
@@ -83,7 +85,7 @@ const B={
  gate:{name:'Puerta',size:1,hp:1100,armor:3,cost:{stone:25},time:15,sight:2,wall:true,gate:true,age:1,desc:'Deja pasar a tus unidades y a las de tus aliados; bloquea al enemigo.'}
 };
 const BPAGES=[['house','farm','store','tc','market','dock','tower','palisade','wall','gate'],['barracks','range','stable','smith','siege','monastery','castle','wonder','airfield']];
-const GAR={tc:{n:15,cls:['vil','inf','arc','monk']},tower:{n:5,cls:['vil','inf','arc','monk']},castle:{n:20,cls:['vil','inf','arc','monk','cav']},
+const GAR={airlift:{n:12,w:1,cls:['vil','inf','arc','monk','cav','siege']},tc:{n:15,cls:['vil','inf','arc','monk']},tower:{n:5,cls:['vil','inf','arc','monk']},castle:{n:20,cls:['vil','inf','arc','monk','cav']},
  // refugio: casas y edificios militares también acogen unidades (sin disparar)
  house:{n:5,cls:['vil','inf','arc','monk'],shelter:1},barracks:{n:10,cls:['vil','inf','arc'],shelter:1},range:{n:10,cls:['vil','inf','arc'],shelter:1},stable:{n:10,cls:['cav','vil','inf'],shelter:1},siege:{n:8,cls:['siege','vil'],shelter:1},
  monastery:{n:10,cls:['monk','vil','inf','arc'],shelter:1},market:{n:8,cls:['vil','inf','arc','monk','trade'],shelter:1},store:{n:5,cls:['vil'],shelter:1},smith:{n:5,cls:['vil','inf'],shelter:1},transport:{n:10,cls:['vil','inf','arc','monk','cav','siege','trade']}};
@@ -108,8 +110,53 @@ const TECH={
  u_knight:{name:'Caballero pesado',at:'stable',up:'knight',cost:{food:300,gold:300},time:50,age:2,desc:'Mejora a tus caballeros: +25 de vida y +2 de ataque.'},
  u_galley:{name:'Galera de guerra',at:'dock',up:'galley',cost:{food:230,gold:100},time:40,age:2,desc:'Mejora tus galeras: +40 de vida, +2 de ataque y +1 de alcance.'}
 };
+
+// ---------- 7.0: mejoras por edades. Cada edificio tiene algo que investigar en cada edad, de los Castillos (2) al Futuro (8).
+// Cada línea encadena sus niveles (cada uno requiere el anterior). fx = efectos acumulables (ver fxC/fxS).
+const TLINES=[
+ ['sm_m','smith','forge','mil','ataque cuerpo a cuerpo',{atk:{inf:1,cav:1}},'+1 de ataque para la infantería, la caballería y los blindados.',
+  ['Forja de hierro','Alto horno','Acero Bessemer','Munición de gran calibre','Munición perforante','Proyectiles inteligentes','Armas de plasma']],
+ ['sm_r','smith','fletch','mil','ataque a distancia',{atk:{arc:1,ship:1},rng:{arc:.25}},'+1 de ataque para tiradores y barcos de guerra; +0,25 de alcance para los tiradores.',
+  ['Ballesta de torno','Pólvora granulada','Rifle de retrocarga','Ametralladora refrigerada','Óptica nocturna','Puntería asistida','Láser de pulsos']],
+ ['sm_a','smith','mail','mil','blindaje',{arm:{inf:1,cav:1,arc:1}},'+1 de armadura para infantería, tiradores, caballería y blindados.',
+  ['Armadura de placas','Coraza templada','Blindaje de acero','Blindaje soldado','Blindaje compuesto','Blindaje reactivo','Escudo de energía']],
+ ['br','barracks','st1','mil','instrucción',{hp:{inf:.1},spd:{inf:.03}},'+10 % de vida y +3 % de velocidad para la infantería.',
+  ['Instrucción con armas','Tercios viejos','Instrucción de línea','Tropas de asalto','Fuerzas especiales','Equipo táctico','Exoesqueletos']],
+ ['rg','range','fletch','mil','puntería',{rng:{arc:.5},hp:{arc:.06}},'+0,5 de alcance y +6 % de vida para los tiradores.',
+  ['Anillo de pulgar','Tiradores de élite','Mira telescópica','Fuego de cobertura','Visión térmica','Puntería digital','Óptica cuántica']],
+ ['st','stable','barding','mil','motores',{hp:{cav:.1},spd:{cav:.04}},'+10 % de vida y +4 % de velocidad para la caballería y los blindados.',
+  ['Herraduras','Cría caballar','Suspensión de ballestas','Motor diésel','Turbina de gas','Motor híbrido','Reactor de fusión']],
+ ['sg','siege','masonry','mil','artillería',{atkP:{siege:.1},rng:{siege:.25}},'+10 % de ataque y +0,25 de alcance para el asedio y la artillería.',
+  ['Contrapesos','Bronce fundido','Ánima rayada','Obús de campaña','Cohetes guiados','Guiado por satélite','Proyectiles de plasma']],
+ ['dk','dock','gillnets','mil','flota',{hp:{ship:.08},atk:{ship:1},spd:{ship:.03}},'Barcos: +8 % de vida, +1 de ataque y +3 % de velocidad.',
+  ['Casco reforzado','Velas cuadradas','Casco de hierro','Turbinas de vapor','Sonar','Radar naval','Casco furtivo']],
+ ['mn','monastery','fervor','gold','medicina',{heal:.15,hp:{monk:.1}},'Curación un 15 % más rápida y +10 % de vida para monjes y sanitarios.',
+  ['Herbolaria','Hospitales','Anestesia','Penicilina','Banco de sangre','Nanomedicina','Regeneración celular']],
+ ['mk','market','bell','eco','comercio',{trade:.12},'+12 % de oro por cada viaje comercial.',
+  ['Gremios','Banca','Sociedad anónima','Economía de guerra','Comercio mundial','Comercio electrónico','Economía orbital']],
+ ['cs','castle','masonry','mil','fortificación',{bhp:.1,batk:.1},'+10 % de vida y de ataque para todos tus edificios.',
+  ['Matacanes','Fortificación abaluartada','Hormigón armado','Búnkeres','Refugios antinucleares','Defensa activa','Escudos de fuerza']],
+ ['tf','tc','plow','eco','agricultura',{g:{farm:.12}},'Las granjas producen un 12 % más rápido.',
+  ['Rotación de cultivos','Arado de vertedera','Abonos químicos','Tractores','Revolución verde','Agricultura de precisión','Granjas verticales']],
+ ['af','airfield','rtb','mil','aviación',{atk:{air:2},hp:{air:.08},spd:{air:.05}},'Aviones: +2 de ataque, +8 % de vida y +5 % de velocidad.',
+  ['Radio de a bordo','Motor a reacción','Aviónica digital','Propulsión iónica'],5]
+];
+// almacén: extracción por edades (madera, oro, piedra/metal); entre las tres líneas hay algo nuevo en cada edad
+const SLINES=[
+ ['sw','axe','wood',[[2,'Sierra de arco',.2],[3,'Sierra de dos hombres',.15],[4,'Sierra de vapor',.2],[6,'Motosierra',.2],[8,'Cosechadora robótica',.25]]],
+ ['sgo','pick','gold',[[2,'Pozo de mina de oro',.15],[4,'Dinamita',.2],[5,'Excavadoras',.15],[7,'Minería automatizada',.2]]],
+ ['sst','pick','stone',[[2,'Pozo de cantera',.15],[3,'Cuña y barreno',.15],[5,'Martillo neumático',.15],[6,'Maquinaria pesada',.2],[8,'Extracción por plasma',.25]]]
+];
+const RNW={wood:'talan',gold:'extraen oro',stone:'extraen piedra y metal'};
+const LINE_TECHS=[];
+(function(){const cost=(k,a)=>k==='eco'?{food:100+a*55,wood:80+a*45}:k==='gold'?{gold:90+a*45}:{food:120+a*70,gold:60+a*55};
+ for(const L of TLINES){const [pre,at,ico,ck,,fx,desc,names,a0]=L;let prev=null;names.forEach((nm,i)=>{const a=(a0||2)+i,id=pre+a;
+  TECH[id]={name:nm,at,cost:cost(ck,a),time:25+a*5,age:a,req:prev||undefined,line:pre,lv:i+1,ico,fx,desc:desc+(prev?' Requiere '+TECH[prev].name.toLowerCase()+'.':'')};prev=id;LINE_TECHS.push(id)})}
+ for(const [pre,ico,r,lv] of SLINES){let prev=null;lv.forEach(([a,nm,v],i)=>{const id=pre+a;
+  TECH[id]={name:nm,at:'store',cost:{food:90+a*50,wood:70+a*40},time:20+a*5,age:a,req:prev||undefined,line:pre,lv:i+1,ico,fx:{g:{[r]:v}},desc:'Los aldeanos '+RNW[r]+' un '+Math.round(v*100)+' % más rápido.'+(prev?' Requiere '+TECH[prev].name.toLowerCase()+'.':'')};prev=id;LINE_TECHS.push(id)})}
+ for(const id of LINE_TECHS){const t=TECH[id];const b=B[t.at];if(b){b.techs=b.techs||[];if(!b.techs.includes(id))b.techs.push(id)}}})();
 const UPG={militia:{hp:15,atk:2,name:'Espadachín'},spear:{hp:10,atk:1,bcav:6,name:'Piquero veterano'},archer:{hp:5,atk:1,range:1,name:'Ballestero'},scout:{hp:15,atk:2,armor:1,name:'Caballería ligera'},knight:{hp:25,atk:2,name:'Caballero pesado'},galley:{hp:40,atk:2,range:1,name:'Galera de guerra'}};
-const RDEF={tree:{r:'wood',amt:100,name:'Árbol'},gold:{r:'gold',amt:750,name:'Mina de oro'},stone:{r:'stone',amt:350,name:'Cantera de piedra'},berry:{r:'food',amt:125,name:'Arbusto de bayas'},fish:{r:'food',amt:225,name:'Banco de peces'}};
+const RDEF={shorefish:{r:'food',amt:175,name:'Peces de orilla'},tree:{r:'wood',amt:100,name:'Árbol'},gold:{r:'gold',amt:750,name:'Mina de oro'},stone:{r:'stone',amt:350,name:'Cantera de piedra'},berry:{r:'food',amt:125,name:'Arbusto de bayas'},fish:{r:'food',amt:225,name:'Banco de peces'}};
 // La dificultad cambia cómo juega la IA, no le da recursos extra.
 const ALLT=Object.keys(TECH);
 const DIFF={
@@ -119,6 +166,7 @@ const DIFF={
  expert:{name:'Muy difícil',tick:.4,vil:40,bar:7,ageV:24,first:330,interval:145,wave:10,towers:3,techs:ALLT,counter:true,maxAge:8,siege:true,raid:true,monks:3,fish:7,galleys:9,castle:true,market:true,wonder:true,relics:true,bell:true,gb:1.2}
 };
 for(const k in DIFF)DIFF[k].key=k;
+DIFF.normal.techs=DIFF.normal.techs.concat(LINE_TECHS.filter(id=>/^(sw|sgo|sst|tf|sm_)/.test(id)));
 // personalidades de la IA: cambian el ritmo y el estilo de cada rival
 const PERS={bal:{name:'Equilibrado'},rush:{name:'Agresivo',first:.6,interval:.75,wave:-4,vil:-4,towers:-9,raid:true,rush:true},boom:{name:'Económico',first:1.35,interval:1.1,wave:4,vil:6,ageV:-2},turtle:{name:'Defensivo',first:1.25,wave:2,towers:3,castle:true,interval:1.15,turtle:true}};
 function persD(D,k){const P_=PERS[k];if(!P_||k==='bal')return D;const o=Object.assign({},D);if(P_.first)o.first=D.first*(D.key==='easy'?Math.max(.9,P_.first):P_.first);if(P_.interval)o.interval=D.interval*P_.interval;
@@ -142,7 +190,7 @@ const navOK=(x,y)=>inb(x,y)&&G.ter[y*MW+x]===1&&!(G.wb&&G.wb[y*MW+x]);
 const P=o=>G.players[o];
 function isAlly(a,b){return a!=null&&b!=null&&(a===b||G.players[a].team===G.players[b].team)}
 function isEnemy(a,b){return a!=null&&b!=null&&a!==b&&G.players[a].team!==G.players[b].team}
-function passable(i,o){if(!G.block[i])return true;const g=G.gate[i];return g>0&&o!=null&&o>=0&&isAlly(g-1,o)}
+function passable(i,o){if(!G.block[i])return true;if(G.trT&&G.trT[i])return true;if(G.ter[i]===3&&!G.occ[i]&&!(G.dmap&&G.dmap[i]))return true;const g=G.gate[i];return g>0&&o!=null&&o>=0&&isAlly(g-1,o)}
 const freeO=(x,y,o)=>inb(x,y)&&passable(y*MW+x,o);
 const freeAtPx=(x,y,o,nav)=>x>=0&&y>=0&&(nav?navOK((x/T)|0,(y/T)|0):freeO((x/T)|0,(y/T)|0,o));
 const clampT=(v,m)=>Math.max(0,Math.min(m-1,v|0));
@@ -164,6 +212,13 @@ const hAt=(px,py)=>hAtT(px/T,py/T);
 function elevK(a,t){const d=hAt(a.x,a.y)-hAt(t.x,t.y);return d>.35?1.25:d<-.35?.8:1}
 
 // ---------- estadísticas (tecnologías, mejoras y civilizaciones)
+
+// efectos acumulados de las mejoras por edades de un jugador (caché por nº de tecnologías)
+function fxOf(o){if(o==null||!G||!G.players||!G.players[o])return null;const p=G.players[o];const n=Object.keys(p.tech).length;const C=G._fxc||(G._fxc={});let c=C[o];if(c&&c.n===n)return c.fx;
+ const fx={};for(const id in p.tech){const t=TECH[id];if(!t||!t.fx)continue;for(const k in t.fx){const v=t.fx[k];if(typeof v==='number')fx[k]=(fx[k]||0)+v;else{const m=fx[k]||(fx[k]={});for(const c2 in v)m[c2]=(m[c2]||0)+v[c2]}}}
+ C[o]={n,fx};return fx}
+const fxC=(o,k,cls)=>{const f=fxOf(o);return f&&f[k]&&f[k][cls]||0};
+const fxS=(o,k)=>{const f=fxOf(o);return f&&typeof f[k]==='number'?f[k]:0};
 const civ=o=>P(o).civ,tech=(o,t)=>!!P(o).tech[t],up=(o,t)=>!!(P(o).up&&P(o).up[t]);
 // ---------- generaciones: cada línea de unidades evoluciona al avanzar de edad (valores absolutos desde esa edad)
 const GEN={
@@ -197,6 +252,8 @@ const GEN={
   5:{name:'Destructor',hp:300,atk:15,range:8,speed:85,proj:'shell',cost:{wood:120,gold:80}},6:{name:'Crucero lanzamisiles',hp:360,atk:18,range:9,proj:'rocket'},
   7:{name:'Fragata furtiva',hp:400,atk:21,range:9.5},8:{name:'Hidroala de plasma',hp:460,atk:25,range:10,proj:'plasma'}},
  fighter:{6:{name:'Caza a reacción',hp:200,atk:18,speed:210,proj:'rocket'},7:{name:'Caza furtivo',hp:240,atk:22,range:6,speed:230},8:{name:'Interceptor orbital',hp:290,atk:27,armor:3,speed:260,proj:'laser'}},
+ airlift:{6:{name:'Transporte a reacción',hp:330,speed:150},7:{name:'Convertiplano de asalto',hp:370,speed:165},8:{name:'Lanzadera orbital',hp:430,armor:4,speed:190}},
+ carrier:{6:{name:'Portaaviones nuclear',hp:1750,atk:11},7:{name:'Portadrones',hp:1900,atk:13,range:7,proj:'rocket'},8:{name:'Portanaves orbital',hp:2150,atk:16,armor:6,proj:'laser'}},
  bomber:{6:{name:'Bombardero estratégico',hp:360,atk:135,speed:140},7:{name:'Bombardero furtivo',hp:400,atk:160,armor:3,speed:150},8:{name:'Bombardero orbital',hp:460,atk:190,armor:4,speed:170,proj:'plasma'}},
  aagun:{6:{name:'Antiaéreo autopropulsado',hp:220,atk:30,armor:3,speed:60},7:{name:'Batería tierra-aire',hp:240,atk:40,range:10,rof:2,speed:62,proj:'rocket'},8:{name:'Láser antiaéreo',hp:280,atk:46,armor:4,range:11,rof:1.2,proj:'laser'}},
  sub:{6:{name:'Submarino nuclear',hp:280,atk:60,speed:88},7:{name:'Submarino furtivo',hp:320,atk:70,range:6,speed:94},8:{name:'Dron submarino',hp:340,atk:82,armor:4,speed:110}},
@@ -240,28 +297,28 @@ function bName(t,o){const g=BGEN[t],a=ageOf(o);let n=B[t].name;if(g)for(let i=0;
 const bAgeK=o=>1+.15*Math.max(0,ageOf(o)-2);
 
 function uName(type,o){const d=gd(type,o);if(d!==U[type])return d.name;return o!=null&&up(o,type)&&UPG[type]?UPG[type].name:U[type].name}
-function uMaxHp(type,o){const d=gd(type,o);const h=d.hp+(genUp(o,type)?UPG[type].hp:0);const a=ageOf(o),c=civ(o);let m=(d.cls==='cav'&&c==='francos'&&a<5)?1.2:1;if(a>=4){if(c==='britanos'&&d.cls==='ship'&&d.atk>0)m*=1.25;if(c==='teutones'&&d.cls==='cav'&&a>=5)m*=1.15}return Math.round(h*m)}
-function uAtk(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let a=d.atk+(genUp(o,t)?UPG[t].atk:0);if((d.cls==='inf'||d.cls==='cav')&&tech(o,'forge'))a+=1;if((d.cls==='arc'||t==='galley')&&tech(o,'fletch'))a+=1;if(d.cls==='siege'&&civ(o)==='francos'&&ageOf(o)>=4)a=Math.round(a*1.15);return a}
+function uMaxHp(type,o){const d=gd(type,o);const h=d.hp+(genUp(o,type)?UPG[type].hp:0);const a=ageOf(o),c=civ(o);let m=(d.cls==='cav'&&c==='francos'&&a<5)?1.2:1;if(a>=4){if(c==='britanos'&&d.cls==='ship'&&d.atk>0)m*=1.25;if(c==='teutones'&&d.cls==='cav'&&a>=5)m*=1.15}return Math.round(h*m*(1+fxC(o,'hp',d.cls)))}
+function uAtk(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let a=d.atk+(genUp(o,t)?UPG[t].atk:0);if((d.cls==='inf'||d.cls==='cav')&&tech(o,'forge'))a+=1;if((d.cls==='arc'||t==='galley')&&tech(o,'fletch'))a+=1;if(d.cls==='siege'&&civ(o)==='francos'&&ageOf(o)>=4)a=Math.round(a*1.15);a+=fxC(o,'atk',d.cls);const ap=fxC(o,'atkP',d.cls);if(ap)a=Math.round(a*(1+ap));return a}
 function uArmor(u,ranged){const o=u.owner,d=gd(u.type,o);let a=d.armor+(genUp(o,u.type)&&UPG[u.type].armor||0);if(d.cls==='inf'||d.cls==='cav'){if(tech(o,'mail'))a+=1}
- if(d.cls==='cav'&&tech(o,'barding'))a+=2;if(d.cls==='inf'&&civ(o)==='teutones')a+=1;if(ranged&&d.parmor)a+=d.parmor;return a}
-function uRange(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let r=d.range+(genUp(o,t)&&UPG[t].range||0);if(d.cls==='arc'||t==='galley'){if(tech(o,'fletch'))r+=1;if(civ(o)==='britanos'&&d.cls==='arc')r+=1}if(ageOf(o)>=4){const c=civ(o);if(c==='francos'&&d.cls==='siege'&&d.ranged)r+=1;if(c==='britanos'&&d.cls==='ship'&&d.atk>0)r+=1}return r}
+ if(d.cls==='cav'&&tech(o,'barding'))a+=2;if(d.cls==='inf'&&civ(o)==='teutones')a+=1;if(ranged&&d.parmor)a+=d.parmor;return a+fxC(o,'arm',d.cls)}
+function uRange(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let r=d.range+(genUp(o,t)&&UPG[t].range||0);if(d.cls==='arc'||t==='galley'){if(tech(o,'fletch'))r+=1;if(civ(o)==='britanos'&&d.cls==='arc')r+=1}if(ageOf(o)>=4){const c=civ(o);if(c==='francos'&&d.cls==='siege'&&d.ranged)r+=1;if(c==='britanos'&&d.cls==='ship'&&d.atk>0)r+=1}return d.ranged?r+fxC(o,'rng',d.cls):r}
 function uBonus(t,o,cls){const b=gd(t,o).bonus;let v=b&&b[cls]||0;if(t==='spear'&&cls==='cav'&&genUp(o,t))v+=UPG.spear.bcav;return v}
-function uSpeed(u){const d=gd(u.type,u.owner);let s=d.speed;{const w=wxK();s*=U[u.type].air?(w.air||1):U[u.type].naval?(w.sea||1):w.sp}if(u.type==='villager'){if(tech(u.owner,'wheel'))s*=1.1;if(tech(u.owner,'handcart'))s*=1.1;if(tech(u.owner,'motor'))s*=1.2}if(u.type==='monk'&&tech(u.owner,'fervor'))s*=1.15;if((d.cls==='inf'||d.cls==='arc')&&civ(u.owner)==='iberos'&&ageOf(u.owner)>=4)s*=1.15;const g=u.o&&u.o.gs;return g?Math.min(s,g):s}
+function uSpeed(u){const d=gd(u.type,u.owner);let s=d.speed;{const w=wxK();s*=U[u.type].air?(w.air||1):U[u.type].naval?(w.sea||1):w.sp}if(u.type==='villager'){if(tech(u.owner,'wheel'))s*=1.1;if(tech(u.owner,'handcart'))s*=1.1;if(tech(u.owner,'motor'))s*=1.2}if(u.type==='monk'&&tech(u.owner,'fervor'))s*=1.15;if((d.cls==='inf'||d.cls==='arc')&&civ(u.owner)==='iberos'&&ageOf(u.owner)>=4)s*=1.15;s*=1+fxC(u.owner,'spd',d.cls);if(!U[u.type].air&&!U[u.type].naval&&G.ter){const i=tidx(u);if(G.ter[i]===3)s*=.6;else if(G.trT&&G.trT[i]&&u.type!=='villager')s*=.9}const g=u.o&&u.o.gs;return g?Math.min(s,g):s}
 function carryCap(o,type){return type==='fishship'?15:CAP+(tech(o,'wheel')?5:0)+(tech(o,'handcart')?5:0)+(tech(o,'motor')?10:0)}
 function gatherRate(o,rt,farm,fish){const p=P(o);let r=fish?GR.fish:farm?GR.farm:GR[rt];if(p.ai&&DIFF[G.cfg.diff]&&DIFF[G.cfg.diff].gb)r*=DIFF[G.cfg.diff].gb;
  if(fish){if(tech(o,'gillnets'))r*=1.25}
  else if(farm){if(tech(o,'plow'))r*=1.2;if(p.civ==='francos')r*=1.25}
- else if(rt==='wood'&&tech(o,'axe'))r*=1.2;else if((rt==='gold'||rt==='stone')&&tech(o,'pick'))r*=1.2;return r*(p.mult||1)*(1+.08*Math.max(0,p.age-2))}
-function bMaxHp(type,o){return Math.round(B[type].hp*bAgeK(o)*(civ(o)==='bizantinos'?1.2:1)*(tech(o,'masonry')?1.15:1))}
+ else if(rt==='wood'&&tech(o,'axe'))r*=1.2;else if((rt==='gold'||rt==='stone')&&tech(o,'pick'))r*=1.2;{const f=fxOf(o);if(f&&f.g&&!fish)r*=1+(farm?f.g.farm||0:f.g[rt]||0)}return r*(p.mult||1)*(1+.08*Math.max(0,p.age-2))}
+function bMaxHp(type,o){return Math.round(B[type].hp*bAgeK(o)*(civ(o)==='bizantinos'?1.2:1)*(tech(o,'masonry')?1.15:1)*(1+fxS(o,'bhp')))}
 function bArmor(type,o){return(B[type].armor||0)+(tech(o,'masonry')?1:0)+Math.max(0,(ageOf(o)-2)>>1)}
-function bAtk(b){return Math.round(B[b.type].atk*(1+.22*Math.max(0,ageOf(b.owner)-2)))+(civ(b.owner)==='teutones'?2:0)+(tech(b.owner,'fletch')?1:0)+(civ(b.owner)==='bizantinos'&&ageOf(b.owner)>=4?Math.round(B[b.type].atk*.25*(1+.22*(ageOf(b.owner)-2))):0)}
+function bAtk(b){return Math.round(B[b.type].atk*(1+.22*Math.max(0,ageOf(b.owner)-2))*(1+fxS(b.owner,'batk')))+(civ(b.owner)==='teutones'?2:0)+(tech(b.owner,'fletch')?1:0)+(civ(b.owner)==='bizantinos'&&ageOf(b.owner)>=4?Math.round(B[b.type].atk*.25*(1+.22*(ageOf(b.owner)-2))):0)}
 function bRange(b){return B[b.type].range+Math.min(3,Math.max(0,ageOf(b.owner)-2)*.5)+(tech(b.owner,'fletch')?1:0)}
 function unitCost(o,k){const c=gd(k,o).cost;if(k==='spear'&&civ(o)==='iberos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.75);return r}return c}
 function trainTime(o,b,k){return gd(k,o).time*(b.type==='range'&&civ(o)==='britanos'?.75:1)}
 function buildRate(o){return civ(o)==='iberos'?1.3:1}
 function convTime(o){return CONVT*(tech(o,'fervor')?.8:1)}
-function healRate(o){return(civ(o)==='bizantinos'?(ageOf(o)>=4?4.5:3):1.5)*(tech(o,'fervor')?1.25:1)}
-const trainsOf=(b)=>{const t=B[b.type].trains||[];return t[0]==='unique'?[CIVS[civ(b.owner)].uu]:t};
+function healRate(o){return(civ(o)==='bizantinos'?(ageOf(o)>=4?4.5:3):1.5)*(tech(o,'fervor')?1.25:1)*(1+fxS(o,'heal'))}
+const trainsOf=(b)=>{const t=(B[b.type]||U[b.type]).trains||[];return t[0]==='unique'?[CIVS[civ(b.owner)].uu]:t};
 
 // ---------- entidades
 function addEnt(e){e.id=G.nid++;G.ents.set(e.id,e);G.list.push(e);idxAdd(e);return e}
@@ -283,7 +340,7 @@ function ringSearch(g,x,y,maxD,f){const cx=gcell(x),cy=gcell(y),CP=T*GC,R=Math.c
     for(let k=0;k<c.length;k++){const d=f(c[k]);if(d>=0&&d<bd){bd=d;best=c[k]}}}}}
  return best}
 function setOcc(e,on){const s=e.size||1;const d=e.kind==='bld'?B[e.type]:null;const farm=d&&d.farm;
- for(let y=e.ty;y<e.ty+s;y++)for(let x=e.tx;x<e.tx+s;x++){if(!inb(x,y))continue;const i=idx(x,y);G.occ[i]=on?e.id:0;G.block[i]=(G.ter[i]===1||(on&&!farm))?1:0;if(e.kind==='bld'&&G.ter[i]===1){if(!G.wb)G.wb=new Uint8Array(NN);G.wb[i]=on?1:0}G.gate[i]=on&&d&&d.gate?e.owner+1:0}}
+ for(let y=e.ty;y<e.ty+s;y++)for(let x=e.tx;x<e.tx+s;x++){if(!inb(x,y))continue;const i=idx(x,y);G.occ[i]=on?e.id:0;G.block[i]=(G.ter[i]===1||(on&&!farm))?1:0;if(e.kind==='res'&&e.type==='tree'){if(!G.trT)G.trT=new Uint8Array(NN);G.trT[i]=on?1:0}if(e.kind==='bld'&&G.ter[i]===1){if(!G.wb)G.wb=new Uint8Array(NN);G.wb[i]=on?1:0}G.gate[i]=on&&d&&d.gate?e.owner+1:0}}
 function mkRes(type,tx,ty){const d=RDEF[type];const e=addEnt({kind:'res',type,tx,ty,size:1,amt:d.amt,max:d.amt,v:rnd(),x:(tx+.5)*T,y:(ty+.5)*T});setOcc(e,true);return e}
 
 // ---------- la ciudad crece: viviendas decorativas (2×2) alrededor de cada centro urbano, más y más grandes con cada edad.
@@ -308,7 +365,8 @@ function clearDeco(tx,ty,s){for(let y=ty;y<ty+s;y++)for(let x=tx;x<tx+s;x++){if(
   for(let yy=d.ty;yy<=d.ty+1;yy++)for(let xx=d.tx;xx<=d.tx+1;xx++){const i=idx(xx,yy);G.dmap[i]=0;if(!G.occ[i])G.block[i]=G.ter[i]===1||G.ter[i]===3?1:0}}}
 function mkBld(type,owner,tx,ty,built){const d=B[type],mh=bMaxHp(type,owner),food=d.farm?d.food+(tech(owner,'plow')?100:0):0;
  if(G.dmap)clearDeco(tx,ty,d.size);const e=addEnt({kind:'bld',type,owner,tx,ty,size:d.size,hp:built?mh:Math.max(1,mh*.05),maxhp:mh,bp:built?1:0,q:[],rally:null,cd:0,x:(tx+d.size/2)*T,y:(ty+d.size/2)*T,amt:food,max:food,wk:0,gar:[],relics:[]});setOcc(e,true);return e}
-function mkUnit(type,owner,x,y){const d=U[type],mh=uMaxHp(type,owner);return addEnt({kind:'unit',type,owner,x,y,hp:mh,maxhp:mh,o:{t:'idle'},oq:[],path:[],pi:0,gk:null,fx:null,fy:null,cd:0,dir:rnd()*6.283,carry:{t:null,a:0},anim:rnd()*10,scan:rnd()*.4,rp:0,walk:false,work:false,atkAnim:0,r:d.r,faith:1,st:0,gar:0,relic:0,cargo:d.naval&&type==='transport'?[]:null})}
+function mkUnit(type,owner,x,y){const _u=mkUnit0(type,owner,x,y);if(U[type].trains){_u.q=[];_u.bp=1}return _u}
+function mkUnit0(type,owner,x,y){const d=U[type],mh=uMaxHp(type,owner);return addEnt({kind:'unit',type,owner,x,y,hp:mh,maxhp:mh,o:{t:'idle'},oq:[],path:[],pi:0,gk:null,fx:null,fy:null,cd:0,dir:rnd()*6.283,carry:{t:null,a:0},anim:rnd()*10,scan:rnd()*.4,rp:0,walk:false,work:false,atkAnim:0,r:d.r,faith:1,st:0,gar:0,relic:0,cargo:d.naval&&type==='transport'?[]:null})}
 function mkRelic(x,y){return addEnt({kind:'relic',type:'relic',x,y,holder:0,owner:null})}
 function remove(e){if(e.dead)return;e.dead=true;G.ents.delete(e.id);if(e.kind==='bld'||e.kind==='res')setOcc(e,false);if(e.kind==='bld')G.bv++;G.dirty=true}
 const rectOf=e=>[e.tx,e.ty,e.tx+e.size-1,e.ty+e.size-1];
@@ -336,7 +394,7 @@ function genBases(n,teams,m){if(n>4){// más de cuatro: en anillo, los aliados j
 function genMap(type,n,teams){
  if(root.IMPERIA_MAPS&&root.IMPERIA_MAPS[type])return genReal(type,n,teams);
  G.ter=new Uint8Array(NN);G.occ=new Int32Array(NN);G.block=new Uint8Array(NN);G.gate=new Uint8Array(NN);G.dmap=new Int32Array(NN);
- const isl=type==='islas';G.bases=genBases(n,teams,isl?Math.round(MW*.15):7);const K=NN/7744;
+ G.trT=null;const isl=type==='islas';G.bases=genBases(n,teams,isl?Math.round(MW*.15):7);const K=NN/7744;
  const far=(x,y,d)=>G.bases.every(b=>Math.hypot(x+.5-b.cx,y+.5-b.cy)>d);
  if(type==='continental'){let tries=0,lakes=0;const nl=Math.round(ri(3,5)*K);while(lakes<nl&&tries++<400){const x=ri(10,MW-11),y=ri(10,MH-11);if(!far(x,y,21))continue;lake(x,y,ri(3,6));lakes++}}
  if(type==='rio')river();
@@ -350,7 +408,7 @@ function genMap(type,n,teams){
   if(type!=='bosque'){forest(...at(2.3,10.5),type==='arabia'?30:60,far,6);forest(...at(-2.3,10.5),type==='arabia'?20:45,far,6);if(type!=='arabia'&&!isl)forest(...at(.2,17),40,far,9)}}
  const mineFar=(x,y,d)=>{for(const r of G.rl)if((r.type==='gold'||r.type==='stone')&&Math.abs(r.tx-x)<d&&Math.abs(r.ty-y)<d)return false;return true};
  const extra=(t,cnt,d,lo,hi)=>{for(let k=0;k<Math.round(cnt*K);k++)for(let tr=0;tr<120;tr++){const x=ri(6,MW-7),y=ri(6,MH-7);if(far(x,y,d)&&G.ter[idx(x,y)]===0&&(!open||open[idx(x,y)])&&(t==='berry'||mineFar(x,y,tr<80?8:4))){cluster(t,x,y,ri(lo,hi));break}}};
- extra('gold',5,17,4,6);extra('stone',5,17,4,5);extra('berry',isl?1:3,15,4,6);
+ extra('gold',9,15,4,7);extra('stone',11,15,4,6);extra('berry',isl?2:4,15,4,6);
  if(type==='bosque'){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(!open[i]&&free(x,y)&&G.ter[i]===0&&rnd()<.93)mkRes('tree',x,y)}}
  else{const nf={continental:17,arabia:6,rio:12,islas:10}[type],sz=type==='arabia'?[12,30]:[25,70],sct={continental:90,arabia:170,rio:90,islas:70}[type];
   for(let k=0;k<Math.round(nf*K);k++)for(let t=0;t<60;t++){const x=ri(3,MW-4),y=ri(3,MH-4);if(far(x,y,13)&&G.ter[idx(x,y)]===0){forest(x,y,ri(sz[0],sz[1]),far,12);break}}
@@ -359,7 +417,7 @@ function genMap(type,n,teams){
  for(const e of G.list.slice())if(e.kind==='res'&&!far(e.tx,e.ty,4.3))remove(e);
  G.list=G.list.filter(e=>!e.dead);
  for(const b of G.bases)for(let y=b.y-1;y<=b.y+3;y++)for(let x=b.x-1;x<=b.x+3;x++){const i=idx(x,y);G.ter[i]=0;G.block[i]=G.occ[i]?1:0}
- fish(type,K);labelLand();genHeights(K,type);relics(type);
+ fish(type,K);shoreFish(K);labelLand();genHeights(K,type);relics(type);
 }
 // ---------- mapas reales: remuestreo determinista (solo aritmética entera y sumas) de los datos de relieve
 function dec64(b,T){let u;if(typeof atob==='function'){const s=atob(b);u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)}else u=new Uint8Array(Buffer.from(b,'base64'));return new T(u.buffer)}
@@ -372,7 +430,7 @@ function realCells(type,mw,mh){const {S,E,W,R,C}=realData(type);const n=mw*mh,el
  return{el,wa,rv,col}}
 function genReal(type,n,teams){
  G.ter=new Uint8Array(NN);G.occ=new Int32Array(NN);G.block=new Uint8Array(NN);G.gate=new Uint8Array(NN);G.dmap=new Int32Array(NN);const K=NN/7744;
- const {el,wa,rv,col}=realCells(type,MW,MH);
+ G.trT=null;const {el,wa,rv,col}=realCells(type,MW,MH);
  // bordes del mapa: mar si el dato es agua; montañas = cumbres que sobresalen de su entorno (las mesetas altas son transitables)
  const loc=new Float32Array(NN);const RR=2;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0,c=0;for(let dy=-RR;dy<=RR;dy++)for(let dx=-RR;dx<=RR;dx++){const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;s+=wa[idx(xx,yy)]?0:el[idx(xx,yy)];c++}loc[idx(x,y)]=s/c}
  const mScale=Math.max(1,160/MW);
@@ -412,13 +470,13 @@ function genReal(type,n,teams){
  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=idx(x,y);let p=forestP(i);if(p>0&&!far(x,y,16))p*=.35;if(p>0&&free(x,y)&&far(x,y,10)&&rnd()<p)mkRes('tree',x,y)}
  // oro y piedra en las faldas de las montañas y colinas; bayas en praderas
  const hills=[];for(let i=0;i<NN;i++){if(G.ter[i]!==0)continue;const x=i%MW,y=(i/MW)|0;let m=0;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&G.ter[idx(xx,yy)]===3)m++}if(m||el[i]-loc[i]>120*mScale)hills.push(i)}
- shuffle(hills);let gp=0,sp=0;const want=Math.round(5*K);for(const i of hills){const x=i%MW,y=(i/MW)|0;if(!far(x,y,15))continue;let ok=true;for(const r of G.rl)if((r.type==='gold'||r.type==='stone')&&Math.abs(r.tx-x)<8&&Math.abs(r.ty-y)<8){ok=false;break}if(!ok)continue;if(gp<=sp&&gp<want){cluster('gold',x,y,ri(4,6));gp++}else if(sp<want){cluster('stone',x,y,ri(4,5));sp++}else if(gp<want){cluster('gold',x,y,ri(4,6));gp++}else break}
+ shuffle(hills);let gp=0,sp=0;const want=Math.round(8*K);for(const i of hills){const x=i%MW,y=(i/MW)|0;if(!far(x,y,15))continue;let ok=true;for(const r of G.rl)if((r.type==='gold'||r.type==='stone')&&Math.abs(r.tx-x)<8&&Math.abs(r.ty-y)<8){ok=false;break}if(!ok)continue;if(gp<=sp&&gp<want){cluster('gold',x,y,ri(4,6));gp++}else if(sp<want){cluster('stone',x,y,ri(4,5));sp++}else if(gp<want){cluster('gold',x,y,ri(4,6));gp++}else break}
  const mineFar=(x,y,d)=>{for(const r of G.rl)if((r.type==='gold'||r.type==='stone')&&Math.abs(r.tx-x)<d&&Math.abs(r.ty-y)<d)return false;return true};
  const extra=(t,cnt,d,lo,hi)=>{for(let k=0;k<Math.round(cnt*K);k++)for(let tr=0;tr<120;tr++){const x=ri(6,MW-7),y=ri(6,MH-7);if(far(x,y,d)&&G.ter[idx(x,y)]===0&&(t==='berry'||mineFar(x,y,tr<80?8:4))){cluster(t,x,y,ri(lo,hi));break}}};
- extra('gold',Math.max(1,4-gp/2),17,4,6);extra('stone',Math.max(1,4-sp/2),17,4,5);extra('berry',3,15,4,6);
+ extra('gold',Math.max(4,8-gp/2),15,4,7);extra('stone',Math.max(4,7-sp/2),15,4,6);extra('berry',3,15,4,6);
  for(const e of G.list.slice())if(e.kind==='res'&&!far(e.tx,e.ty,4.3))remove(e);G.list=G.list.filter(e=>!e.dead);
  for(const b of G.bases)for(let y=b.y-1;y<=b.y+3;y++)for(let x=b.x-1;x<=b.x+3;x++){const i=idx(x,y);G.ter[i]=0;G.block[i]=G.occ[i]?1:0}
- fish('continental',K*1.6);labelLand();
+ fish('continental',K*3);shoreFish(K*1.3);labelLand();
  // alturas visuales a partir de la elevación real (raíz para comprimir las cordilleras); ríos en el fondo de su valle
  const H=new Float32Array(NN);for(let i=0;i<NN;i++){const e=Math.max(0,el[i]);H[i]=G.ter[i]===1&&wa[i]?0:Math.sqrt(e/1000)*1.55+(G.ter[i]===3?.9:0)}
  for(let i=0;i<NN;i++){if(G.ter[i]===0||G.ter[i]===3)continue;if(wa[i]){H[i]=0;continue}const x=i%MW,y=(i/MW)|0;let m=H[i];for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&G.ter[idx(xx,yy)]===0)m=Math.min(m,H[idx(xx,yy)])}H[i]=Math.max(0,m-.12)}
@@ -453,10 +511,45 @@ function forest(cx,cy,n,far,clear){const rad=Math.sqrt(n)/1.5;let placed=0,tries
 function coastDist(){const d=new Int16Array(NN).fill(99),q=[];for(let i=0;i<NN;i++)if(G.ter[i]!==1){d[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=ny*MW+nx;if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}}return d}
 function fish(type,K){const cd=coastDist(),cand=[];for(let i=0;i<NN;i++)if(G.ter[i]===1&&cd[i]>=2&&cd[i]<=3&&!G.occ[i])cand.push(i);if(!cand.length)return;
- const want=type==='islas'?Math.round(40*K):type==='continental'?Math.round(14*K):type==='rio'?Math.round(10*K):0;shuffle(cand);const placed=[];
+ const want=type==='islas'?Math.round(85*K):type==='continental'?Math.round(34*K):type==='rio'?Math.round(24*K):Math.round(8*K);shuffle(cand);const placed=[];
  const put=i=>{const x=i%MW,y=(i/MW)|0;if(placed.some(j=>Math.abs(j%MW-x)+Math.abs(((j/MW)|0)-y)<3))return false;mkRes('fish',x,y);placed.push(i);return true};
  if(type==='islas')for(const b of G.bases){let n=0;const near=cand.filter(i=>Math.hypot(i%MW-b.cx,((i/MW)|0)-b.cy)<MW*.3).sort((a,c)=>Math.hypot(a%MW-b.cx,((a/MW)|0)-b.cy)-Math.hypot(c%MW-b.cx,((c/MW)|0)-b.cy));for(const i of near){if(n>=6)break;if(put(i))n++}}
  for(const i of cand){if(placed.length>=want)break;put(i)}}
+// 7.0: peces de orilla (agua pegada a la costa): los pescan los aldeanos desde tierra
+function shoreFish(K,near){const cand=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=idx(x,y);if(G.ter[i]!==1||G.occ[i])continue;let land=0;
+  for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y+dy);if(G.ter[j]===0&&!G.block[j])land++}if(land)cand.push(i)}
+ if(!cand.length)return 0;shuffle(cand);const placed=[];const put=i=>{const x=i%MW,y=(i/MW)|0;if(placed.some(j=>Math.abs(j%MW-x)+Math.abs(((j/MW)|0)-y)<4))return false;mkRes('shorefish',x,y);placed.push(i);return true};
+ for(const b of G.bases){let n=0;const nr=cand.filter(i=>Math.hypot(i%MW-b.cx,((i/MW)|0)-b.cy)<(near||20)&&Math.hypot(i%MW-b.cx,((i/MW)|0)-b.cy)>5.5).sort((a,c)=>Math.hypot(a%MW-b.cx,((a/MW)|0)-b.cy)-Math.hypot(c%MW-b.cx,((c/MW)|0)-b.cy));for(const i of nr){if(n>=3)break;if(put(i))n++}}
+ const want=Math.round(26*K);for(const i of cand){if(placed.length>=want)break;put(i)}return placed.length}
+// ---------- 7.0: bombardero de dos pasadas, avión de transporte con paracaidistas y portaaviones
+const CARRIER_N=6;
+// pasada del bombardero: bomba guiada al objetivo; en dos pasadas lo destruye (edificios grandes: un 25 % por pasada)
+function bombPass(u,t,n){const kind=gd(u.type,u.owner).proj||'bomb';const big=t.kind==='bld'&&(t.type==='castle'||t.type==='wonder'||t.type==='tc');
+ const kd=big?t.maxhp*.25:n>=2?t.hp+1:Math.ceil(t.maxhp*.5);
+ G.proj.push({k:0,kind,x:u.x,y:u.y,h:2.4,sx:u.x,sy:u.y,h0:2.4,tid:t.id,tx:t.x,ty:t.y,owner:u.owner,src:u.id,splash:U.mangonel.splash*T*1.15,kid:t.id,kdmg:kd,dur:.9,arc:0,vx:0,vy:0,vh:0});
+ if(isAlly(u.owner,ME())||visFor0(u.x,u.y))ev('lob',{x:u.x,y:u.y,k:kind})}
+function doBomb(u,dt,o,t){o.pass=o.pass||0;
+ if(o.ph!=='out'){if(!flyTo(u,dt,t.x,t.y,T*.5))return;
+  o.pass++;bombPass(u,t,o.pass);const a=u.dir;o.ex=Math.max(T,Math.min(MW*T-T,u.x+Math.cos(a)*3.5*T));o.ey=Math.max(T,Math.min(MH*T-T,u.y+Math.sin(a)*3.5*T));o.ph='out';return}
+ if(flyTo(u,dt,o.ex,o.ey,T*.4)){if(o.pass>=2){order(u,{t:'idle'});u.rtb=1;return}o.ph='in'}}
+// peso de cada unidad dentro de un avión de transporte: los vehículos y caballos ocupan 4 plazas
+const unitW=u=>{const c=gd(u.type,u.owner).cls;return c==='cav'||c==='siege'?4:1};
+function paraDrop(c,px,py){const l=contents(c),keep=[];let n=0;const cx=clampT(px/T,MW),cy=clampT(py/T,MH),spots=[];
+ // casillas de tierra libres alrededor del punto; si es agua, las de la orilla más cercana
+ for(let r=0;r<=12&&spots.length<l.length*2;r++)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(Math.max(Math.abs(x-cx),Math.abs(y-cy))!==r)continue;if(free(x,y)&&G.ter[idx(x,y)]!==1)spots.push([x,y])}
+ let k=0;for(const id of l){const u=G.ents.get(id);if(!u||u.dead)continue;const s=spots[Math.min(spots.length-1,k*2)]||null;k++;if(!s){keep.push(id);continue}
+  u.gar=0;u.x=(s[0]+.5)*T+(rnd()-.5)*10;u.y=(s[1]+.5)*T+(rnd()-.5)*10;u.para=G.t;u.stunT=G.t+2.2;u.o={t:'idle'};u.oq=[];u.path=[];u.gk=null;n++;ev('para',{id:u.id,x:u.x,y:u.y})}
+ c.cargo=keep;return n}
+function doPara(u,dt,o){if(!u.cargo||!u.cargo.length){order(u,{t:'idle'});u.rtb=1;return}
+ if(!flyTo(u,dt,o.x,o.y,T*.6))return;const n=paraDrop(u,o.x,o.y);order(u,{t:'idle'});u.rtb=1;
+ if(u.owner===ME()){if(n)msg(n===1?'Una unidad lanzada en paracaídas':n+' unidades lanzadas en paracaídas');else msg('No hay sitio en tierra para saltar',true)}}
+// plazas sobre la cubierta del portaaviones (siguen su rumbo)
+function deckPos(c,k){const al=((k%CARRIER_N)-(CARRIER_N-1)/2)*.42*T,lat=(k%2?.22:-.22)*T,a=c.dir||0;return[c.x+Math.cos(a)*al-Math.sin(a)*lat,c.y+Math.sin(a)*al+Math.cos(a)*lat]}
+const padUsers=b=>G.ul.filter(v=>!v.dead&&v.pad===b.id);
+function freeDeck(c){const used=new Set(padUsers(c).map(v=>v.slot));let k=0;while(used.has(k))k++;return k}
+function updCarrierQ(u,dt){const p=P(u.owner),q=u.q[0];if(p.pop>=p.cap){q.blocked=true;if(u.owner===ME())msgT('pop',p.cap>=POPMAX?'Población máxima alcanzada':'Población al límite: construye casas',true);return}
+ q.blocked=false;q.t+=dt;if(q.t<q.tot)return;u.q.shift();
+ const v=mkUnit(q.k,u.owner,u.x,u.y);p.pop++;p.stats.trained++;v.pad=u.id;v.slot=freeDeck(u);v.landed=true;const [x,y]=deckPos(u,v.slot);v.x=x;v.y=y;v.dir=u.dir;if(u.owner===ME())sfx('train')}
 function labelLand(){G.land=new Int16Array(NN).fill(-1);G.sea=new Int16Array(NN).fill(-1);let nl=0,ns=0;
  for(let s=0;s<NN;s++){const water=G.ter[s]===1,arr=water?G.sea:G.land;if(arr[s]>=0)continue;const id=water?ns++:nl++;arr[s]=id;const q=[s];
   for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=ny*MW+nx;if(arr[j]>=0||(G.ter[j]===1)!==water)continue;arr[j]=id;q.push(j)}}}}
@@ -487,7 +580,7 @@ function astar(sx,sy,test,hx,hy,maxN,o,nav){
   const cx=c%MW,cy=(c/MW)|0;if(test(cx,cy)){best=c;bestH=-1;break}
   const hh=H(cx,cy);if(hh<bestH){bestH=hh;best=c}
   for(const [dx,dy,w] of DIRS){const nx=cx+dx,ny=cy+dy;if(!ok(nx,ny))continue;if(dx&&dy&&(!ok(cx+dx,cy)||!ok(cx,cy+dy)))continue;
-   const ni=ny*MW+nx;if(clA[ni]===stId)continue;const ng=gA[c]+w;if(stA[ni]!==stId||ng<gA[ni]){stA[ni]=stId;gA[ni]=ng;fromA[ni]=c;if(hN<hI.length)hpush(ni,ng+H(nx,ny)*1.05)}}}
+   const ni=ny*MW+nx;if(clA[ni]===stId)continue;const ng=gA[c]+w*(nav?1:G.ter[ni]===3?2.6:G.trT&&G.trT[ni]?1.35:1);if(stA[ni]!==stId||ng<gA[ni]){stA[ni]=stId;gA[ni]=ng;fromA[ni]=c;if(hN<hI.length)hpush(ni,ng+H(nx,ny)*1.05)}}}
  lastN=n;const out=[];let c=best;while(c!==-1&&c!==s){out.push(c);c=fromA[c]}return out.reverse();
 }
 function pathTo(u,tx,ty,rect,inside){if(G.pb<=0||G.nb<1500)return false;G.pb--;
@@ -506,7 +599,7 @@ function pathTo(u,tx,ty,rect,inside){if(G.pb<=0||G.nb<1500)return false;G.pb--;
  if(u.path.length>1&&u.path[0]===idx(sx,sy))u.pi=1;return true}
 function stallCheck(u,ox,oy,dt){const mv=Math.hypot(u.x-(u.lx??ox),u.y-(u.ly??oy));u.lx=u.x;u.ly=u.y;
  if(mv<uSpeed(u)*dt*.35)u.stall=(u.stall||0)+dt;else u.stall=Math.max(0,(u.stall||0)-dt*2);
- if(u.stall>1.2&&u.pi<u.path.length){u.pi++;u.stall=.3}}
+ if(u.stall>1.2&&u.pi<u.path.length){u.pi++;u.stall=.3;u.stallN=(u.stallN||0)+1;if(u.stallN>=3){u.stallN=0;u.gk=null}}else if(mv>=uSpeed(u)*dt*.35)u.stallN=0}
 function step(u,dt){let sp=uSpeed(u)*dt;u.walk=true;const ox=u.x,oy=u.y,nav=!!U[u.type].naval;
  while(sp>0&&u.pi<u.path.length){const i=u.path[u.pi];if(nav?G.ter[i]!==1:!passable(i,u.owner)){u.gk=null;u.path=[];u.pi=0;return}
   const wx=(i%MW)*T+T/2,wy=((i/MW)|0)*T+T/2,dx=wx-u.x,dy=wy-u.y,d=Math.hypot(dx,dy),last=u.pi===u.path.length-1;
@@ -521,7 +614,7 @@ function travel(u,dt,key,tx,ty,rect,inside,fx,fy){if(U[u.type].air){let x,y;if(r
  if(u.fx!=null){const dx=u.fx-u.x,dy=u.fy-u.y,d=Math.hypot(dx,dy);if(d>1.5&&!(d<T*.35&&(u.stall||0)>.5)&&(u.stall||0)<1.6){stallCheck(u,u.x,u.y,dt);const s=Math.min(d,uSpeed(u)*dt),nx=u.x+dx/d*s,ny=u.y+dy/d*s;if(!freeAtPx(nx,ny,u.owner,U[u.type].naval)){u.fx=null;return true}u.x=nx;u.y=ny;u.dir=Math.atan2(dy,dx);u.walk=true;return false}}
  return true;
 }
-function order(u,o){u.o=o;u.gk=null;u.path=[];u.pi=0;u.unreach=false}
+function order(u,o){u.rtb=0;u.o=o;u.gk=null;u.path=[];u.pi=0;u.unreach=false}
 function issue(u,o,q){if(q&&(u.o.t!=='idle'||u.oq.length)){u.oq.push(o);if(u.oq.length>12)u.oq.shift()}else{u.oq=[];order(u,o)}}
 function approach(u,dt,e,want){const x0=e.tx*T,y0=e.ty*T,x1=x0+e.size*T,y1=y0+e.size*T;const qx=Math.max(x0,Math.min(x1,u.x)),qy=Math.max(y0,Math.min(y1,u.y));
  const dx=qx-u.x,dy=qy-u.y,d=Math.hypot(dx,dy);if(d<=want)return true;const s=Math.min(d-want+.5,uSpeed(u)*dt),nx=u.x+dx/d*s,ny=u.y+dy/d*s;
@@ -540,13 +633,13 @@ function workerOn(r){const w=G.ents.get(r.wk);return w&&!w.dead&&w.o.t==='gather
 function openNb(tx,ty){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=tx+dx,y=ty+dy;if(inb(x,y)&&!G.block[idx(x,y)])return true}return false}
 function findRes(rt,x,y,maxD,owner,farms,ex,fish){const hum=!P(owner).ai,exp=hum?expOf(owner):null;fish=!!fish;
  const lab=fish?G.sea:G.land,src=lab?lab[idx(clampT(x/T,MW),clampT(y/T,MH))]:-1;
- let best=ringSearch(rgrid(),x,y,maxD,e=>{if(e.dead||e.amt<=0||e.id===ex||fish!==(e.type==='fish')||RDEF[e.type].r!==rt)return -1;const i=idx(e.tx,e.ty);if(exp&&!exp[i])return -1;if(src>=0&&lab[i]!==src)return -1;if(!fish&&!openNb(e.tx,e.ty))return -1;const c=(G.gc&&G.gc.get(e.id))||0;return Math.hypot(e.x-x,e.y-y)+(c>=2?c*1.6*T:0)});
+ let best=ringSearch(rgrid(),x,y,maxD,e=>{if(e.dead||e.amt<=0||e.id===ex||fish!==(e.type==='fish')||RDEF[e.type].r!==rt)return -1;const i=idx(e.tx,e.ty);if(exp&&!exp[i])return -1;if(src>=0&&lab[i]!==src){if(e.type!=='shorefish')return -1;let ok=false;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(e.tx+dx,e.ty+dy);if(inb(e.tx+dx,e.ty+dy)&&lab[j]===src){ok=true;break}}if(!ok)return -1}if(!fish&&!openNb(e.tx,e.ty))return -1;const c=(G.gc&&G.gc.get(e.id))||0;return Math.hypot(e.x-x,e.y-y)+(c>=2?c*1.6*T:0)});
  if(farms&&rt==='food'){let bd=best?Math.hypot(best.x-x,best.y-y):maxD;for(const e of G.bl){if(e.dead||e.owner!==owner||!B[e.type].farm||e.bp<1||e.id===ex)continue;if(e.wk&&workerOn(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=e}}}
  return best}
 function nearestDrop(owner,a,fish){let best=null,bd=1e9;for(const e of G.bl){if(e.dead||e.kind!=='bld'||e.owner!==owner||e.bp<1)continue;const dr=B[e.type].drop;if(!dr||(fish?dr!=='fish':dr!==true))continue;const d=entDist(a,e);if(d<bd){bd=d;best=e}}return best}
 // quién puede atacar a quién: submarinos solo con barcos y de cerca
 // a los aviones solo los alcanzan los cazas y los antiaéreos
-function canAA(s){if(s.kind!=='unit')return false;const t=gd(s.type,s.owner).base||s.type;return t==='fighter'||t==='aagun'}
+function canAA(s){if(s.kind!=='unit')return false;const t=gd(s.type,s.owner).base||s.type;return t==='fighter'||t==='aagun'||t==='carrier'}
 function subSeen(e,team){for(const u of G.ul){if(u.dead||u.gar||P(u.owner).team!==team||!U[u.type].naval)continue;if(Math.abs(u.x-e.x)<4.5*T&&Math.abs(u.y-e.y)<4.5*T&&Math.hypot(u.x-e.x,u.y-e.y)<4.5*T)return true}return false}
 function canHit(s,e){const sd=s.kind==='unit'?gd(s.type,s.owner):null;
  if(sd&&(sd.airOnly||sd.shipOnly)&&e.kind!=='unit')return false;
@@ -576,9 +669,10 @@ function lob(u,t){const d=Math.hypot(t.x-u.x,t.y-u.y),kind=gd(u.type,u.owner).pr
  const ah=airH(u);G.proj.push({k:0,kind,x:u.x,y:u.y,h:ah??.7,sx:u.x,sy:u.y,h0:ah??.7,tid:0,tx:t.x,ty:t.y,owner:u.owner,src:u.id,splash:U.mangonel.splash*T*(kind==='stone'?1:1.15),dur:ah?.9:Math.max(.5,d/(260*sp)),arc:ah?0:(.8+d/T*.18)/sp,vx:0,vy:0,vh:0});
  if(isAlly(u.owner,ME())||visFor0(u.x,u.y))ev('lob',{x:u.x,y:u.y,k:kind})}
 function splash(p){const src={type:'mangonel',owner:p.owner,kind:'unit',id:p.src,x:p.tx,y:p.ty,dead:true},hit=[];
- const f=e=>{if(e.dead||inGar(e)||!isEnemy(p.owner,e.owner)||(e.kind==='unit'&&U[e.type].air))return;const d=e.kind==='unit'?Math.hypot(e.x-p.tx,e.y-p.ty):entDist({x:p.tx,y:p.ty},e);if(d<=p.splash)hit.push([e,d])};
+ const f=e=>{if(e.dead||inGar(e)||!isEnemy(p.owner,e.owner)||(e.kind==='unit'&&U[e.type].air)||e.id===p.kid)return;const d=e.kind==='unit'?Math.hypot(e.x-p.tx,e.y-p.ty):entDist({x:p.tx,y:p.ty},e);if(d<=p.splash)hit.push([e,d])};
  gridEach(ugrid(),p.tx,p.ty,p.splash+T,f);gridEach(bgrid(),p.tx,p.ty,p.splash+3*T,f);
  for(const [e,d] of hit)damage(e,(p.fixd?p.fixd*(e.kind==='bld'?(p.bmul||1):1):unitDmg(src,e))*(1-.45*d/p.splash),src)
+ if(p.kid){const k=G.ents.get(p.kid);if(k&&!k.dead&&!inGar(k)&&isEnemy(p.owner,k.owner))damage(k,Math.max(1,p.kdmg),src)}
  ev('impact',{x:p.tx,y:p.ty,k:p.kind})}
 function updProj(dt){for(const p of G.proj){if(p.k<0){p.k+=dt/p.dur;if(p.k<0)continue;p.k=0}const t=p.tid?G.ents.get(p.tid):null;if(t&&!t.dead&&!inGar(t)){p.tx=t.x;p.ty=t.y}
  p.k+=dt/p.dur;const k=Math.min(1,p.k);const nx=p.sx+(p.tx-p.sx)*k,ny=p.sy+(p.ty-p.sy)*k,nh=p.h0*(1-k)+(p.th!=null?p.th:p.splash?.1:.35)*k+Math.sin(k*Math.PI)*p.arc;
@@ -598,6 +692,7 @@ function dropRelic(r,x,y){r.holder=0;r.x=x;r.y=y}
 function kill(e,by,silent){if(e.dead)return;if(G.scnS&&by!=null&&by>=0&&isEnemy(by,e.owner)){const K=G.scnS.kills[by]||(G.scnS.kills[by]={});const k=e.kind==='unit'?'u:'+gd(e.type,e.owner).cls:'b:'+e.type;K[k]=(K[k]||0)+1}const wall=e.kind==='bld'&&B[e.type].wall;
  if(e.kind==='unit'){P(e.owner).stats.lost++;if(by!=null&&by>=0&&isEnemy(by,e.owner))P(by).stats.killed++;
   if(e.relic){const r=G.ents.get(e.relic);if(r)dropRelic(r,e.x,e.y);e.relic=0}
+  if(e.type==='carrier'){const pl=padUsers(e).filter(v=>v.landed);for(const v of pl)kill(v,by,true)}
   if(e.cargo&&e.cargo.length){for(const id of e.cargo){const c=G.ents.get(id);if(c&&!c.dead){c.gar=0;kill(c,by,true)}}e.cargo=[]}
   if(e.gar){const c=G.ents.get(e.gar);if(c){const l=contents(c);const i=l.indexOf(e.id);if(i>=0)l.splice(i,1)}}}
  else if(e.kind==='bld'){
@@ -616,7 +711,7 @@ function convert(t,no){const old=t.owner;P(old).stats.lost++;P(no).stats.convert
 // ---------- guarnición
 const contents=c=>c.kind==='unit'?(c.cargo||(c.cargo=[])):(c.gar||(c.gar=[]));
 function garCap(c){const g=GAR[c.type];return g?g.n:0}
-function canEnter(u,c){const g=GAR[c.type];if(!g||c.dead||c.owner!==u.owner||c===u)return false;if(c.kind==='bld'&&c.bp<1)return false;if(!g.cls.includes(gd(u.type,u.owner).cls)||U[u.type].naval)return false;return contents(c).length<g.n}
+function canEnter(u,c){const g=GAR[c.type];if(!g||c.dead||c.owner!==u.owner||c===u)return false;if(c.kind==='bld'&&c.bp<1)return false;if(!g.cls.includes(gd(u.type,u.owner).cls)||U[u.type].naval)return false;if(c.kind==='unit'&&U[c.type].air&&!c.landed)return false;if(g.w){let used=0;for(const id of contents(c)){const x=G.ents.get(id);if(x&&!x.dead)used+=unitW(x)}return used+unitW(u)<=g.n}return contents(c).length<g.n}
 function enter(u,c){contents(c).push(u.id);u.gar=c.id;u.o={t:'idle'};u.oq=[];u.path=[];u.gk=null;u.x=c.x;u.y=c.y;u.walk=false;u.work=false;if(u.owner===ME())ev('gar',{id:u.id})}
 function ungarrison(c,gx,gy,only){const l=contents(c),keep=[];
  for(const id of l){const u=G.ents.get(id);if(!u||u.dead)continue;if(only&&!only(u)){keep.push(id);continue}
@@ -670,7 +765,7 @@ function doGather(u,dt,o){
  const farm=r.kind==='bld';if(farm&&u.type==='villager')u.farmAt=[r.tx,r.ty];
  const near=farm?(u.x>r.tx*T+2&&u.x<(r.tx+r.size)*T-2&&u.y>r.ty*T+2&&u.y<(r.ty+r.size)*T-2):entDist(u,r)<=T*(fishing?.95:1.02);
  if(near){
-  u.path=[];u.pi=0;u.gk=null;u.work=true;u.task=farm?'farm':fishing?'fish':(r.type==='tree'?'chop':r.type==='berry'?'forage':'mine');if(!farm)u.dir=Math.atan2(r.y-u.y,r.x-u.x);else r.wk=u.id;
+  u.path=[];u.pi=0;u.gk=null;u.work=true;u.task=farm?'farm':fishing?'fish':(r.type==='tree'?'chop':r.type==='berry'||r.type==='shorefish'?'forage':'mine');if(!farm)u.dir=Math.atan2(r.y-u.y,r.x-u.x);else r.wk=u.id;
   o.rf=0;o.acc=(o.acc||0)+gatherRate(u.owner,o.rt,farm,fishing)*dt;const cap=carryCap(u.owner,u.type);
   while(o.acc>=1){o.acc-=1;if(r.amt<=0)break;r.amt--;r.chg=true;u.carry.t=o.rt;u.carry.a++;
    if(r.amt<=0){if(farm){const fo=r.owner,ftx=r.tx,fty=r.ty;kill(r,-1,true);if(reseedFarm(fo,ftx,fty,u))return;if(fo===ME())msg('Una granja se ha agotado')}else{ev('depleted',{id:r.id,type:r.type,x:r.x,y:r.y});remove(r)}}
@@ -717,6 +812,7 @@ function chase(u,dt,t,o){if(U[u.type].air){flyTo(u,dt,t.x,t.y,4);return true}con
  return true}
 function doAttack(u,dt,o){
  const t=G.ents.get(o.id);
+ if(u.type==='bomber'){if(!t||t.dead||inGar(t)||!isEnemy(u.owner,t.owner)||!canHit(u,t)){order(u,{t:'idle'});u.rtb=1;return}doBomb(u,dt,o,t);return}
  if(!t||t.dead||inGar(t)||!isEnemy(u.owner,t.owner)||!canHit(u,t)){order(u,o.then||{t:'idle'});return}
  // objetivo en otra masa de tierra y fuera de alcance: se abandona en vez de buscar camino una y otra vez
  if(u.unreach&&!U[u.type].naval&&!U[u.type].air&&entDist(u,t)>reachOf(u,t)){u.unreach=false;order(u,o.then&&o.then.t!=='atk'?o.then:{t:'idle'});return}
@@ -753,7 +849,7 @@ function doGar(u,dt,o){const c=G.ents.get(o.id);
   if(entDist(u,c)<=T*.9){const r=G.ents.get(u.relic);if(r){r.holder=c.id;c.relics.push(r.id);r.x=c.x;r.y=c.y}u.relic=0;order(u,{t:'idle'});if(u.owner===ME()){msg('Reliquia guardada en el monasterio');sfx('tech')}return}
   if(travel(u,dt,'g'+c.id,c.tx,c.ty,rectOf(c),false)){if(entDist(u,c)<T*1.3&&approach(u,dt,c,T*.85))return;o.fail=(o.fail||0)+.6;u.gk=null;if(o.fail>4)order(u,{t:'idle'})}return}
  if(!c||!canEnter(u,c)){if(u.bell&&u.prev){order(u,u.prev);u.bell=false;u.prev=null}else order(u,{t:'idle'});return}
- if(c.kind==='unit'){if(Math.hypot(c.x-u.x,c.y-u.y)<=T*1.4){enter(u,c);return}
+ if(c.kind==='unit'){if(Math.hypot(c.x-u.x,c.y-u.y)<=T*(U[c.type].air?3.2:1.4)){enter(u,c);return}
   const tx=clampT(c.x/T,MW),ty=clampT(c.y/T,MH),key='gt'+c.id+':'+tx+','+ty;
   if(u.gk!==key){if(pathTo(u,tx,ty,null,false))u.gk=key}
   if(u.pi<u.path.length)step(u,dt);else{const dx=c.x-u.x,dy=c.y-u.y,dd=Math.hypot(dx,dy)||1,s=uSpeed(u)*dt,nx=u.x+dx/dd*s,ny=u.y+dy/dd*s;if(freeAtPx(nx,ny,u.owner)){u.x=nx;u.y=ny;u.walk=true}else{o.fail=(o.fail||0)+dt;if(o.fail>8)order(u,{t:'idle'})}}
@@ -767,7 +863,7 @@ function doRelic(u,dt,o){const r=G.ents.get(o.id);if(!r||r.holder||u.relic||u.ty
 function nearestOwn(u,type){let best=null,bd=1e9;for(const e of (U[type]?G.ul:G.bl)){if(e.dead||e.owner!==u.owner||e.type!==type||(e.kind==='bld'&&e.bp<1))continue;const d=entDist(u,e);if(d<bd){bd=d;best=e}}return best}
 function tradeGold(a,b){const d=Math.hypot(a.x-b.x,a.y-b.y)/T;return Math.round(.46*d*(d/MW+.3))}
 function doTrade(u,dt,o){const a=G.ents.get(o.a),b=G.ents.get(o.b);if(!a||a.dead||!b||b.dead||!isAlly(u.owner,b.owner)){order(u,{t:'idle'});return}
- const tg=o.leg?b:a;if(entDist(u,tg)<=T*.9){const g=Math.round(tradeGold(a,b)*(a.owner!==b.owner?1.2:1));P(u.owner).res.gold+=g;P(u.owner).stats.gathered+=g;o.leg=1-o.leg;u.gk=null;o.fail=0;return}
+ const tg=o.leg?b:a;if(entDist(u,tg)<=T*.9){const g=Math.round(tradeGold(a,b)*(a.owner!==b.owner?1.2:1)*(1+fxS(u.owner,'trade')));P(u.owner).res.gold+=g;P(u.owner).stats.gathered+=g;o.leg=1-o.leg;u.gk=null;o.fail=0;return}
  if(travel(u,dt,'t'+tg.id,tg.tx,tg.ty,rectOf(tg),false)){if(entDist(u,tg)<T*1.3&&approach(u,dt,tg,T*.85))return;o.fail=(o.fail||0)+.6;u.gk=null;if(o.fail>5)order(u,{t:'idle'})}}
 function doUnload(u,dt,o){if(travel(u,dt,'u'+o.x+','+o.y,o.x/T,o.y/T,null,false)){const n=ungarrison(u,o.x,o.y);if(!n&&u.cargo.length){o.fail=(o.fail||0)+1;if(o.fail<4){u.gk=null;return}}order(u,{t:'idle'})}}
 function idle(u,dt){u.scan-=dt;if(u.scan>0)return;u.scan=.4;
@@ -790,13 +886,17 @@ function idle(u,dt){u.scan-=dt;if(u.scan>0)return;u.scan=.4;
 const PADS={f:[[-1.3,.95],[0,.95],[1.3,.95]],b:[[-.95,.15],[.95,.15]]},PADX=[[-2.6,-1.6],[-2.6,0],[-2.6,1.6],[2.6,-1.6],[2.6,0],[2.6,1.6],[-1.2,2.6],[1.2,2.6],[-1.2,-2.6],[1.2,-2.6]];
 function padPos(b,k,big){const L=big?PADS.b:PADS.f;const p=k<L.length?L[k]:PADX[(k-L.length)%PADX.length];return[b.x+p[0]*T,b.y+p[1]*T]}
 function airIdle(u,dt){const d=gd(u.type,u.owner);u.scan-=dt;
- if(u.scan<=0){u.scan=.4;const e=nearestEnemy(u,d.sight*T*(u.landed?.7:1),d.bldOnly?'bld':null);
+ if(u.rtb&&u.landed)u.rtb=0;
+ if(u.scan<=0&&!u.rtb&&d.atk>0){u.scan=.4;const e=nearestEnemy(u,d.sight*T*(u.landed?.7:1),d.bldOnly?'bld':null);
   if(e&&u.st!==2){u.landed=false;order(u,{t:'atk',id:e.id,auto:true,then:{t:'idle'}});return}}
  let b=u.pad?G.ents.get(u.pad):null;if(b&&(b.dead||b.owner!==u.owner||b.bp<1)){b=null;u.pad=0;u.landed=false}
  if(!b){let bd=1e9;for(const x of G.bl)if(!x.dead&&x.owner===u.owner&&x.type==='airfield'&&x.bp>=1){const dd=Math.hypot(x.x-u.x,x.y-u.y);if(dd<bd){bd=dd;b=x}}
+  if(u.type!=='airlift')for(const c of G.ul)if(!c.dead&&!c.gar&&c.owner===u.owner&&c.type==='carrier'&&padUsers(c).length<CARRIER_N){const dd=Math.hypot(c.x-u.x,c.y-u.y);if(dd<bd){bd=dd;b=c}}
+  if(b&&b.kind==='unit'){u.pad=b.id;u.slot=freeDeck(b)}else
   if(b){const big=U[u.type].type==='bomber'||u.type==='bomber',used=new Set();for(const v of G.ul)if(v!==u&&!v.dead&&v.pad===b.id&&(v.type==='bomber')===big)used.add(v.slot);let k=0;while(used.has(k))k++;u.pad=b.id;u.slot=k}}
- if(b){if(u.landed)return;const [x,y]=padPos(b,u.slot||0,u.type==='bomber');if(flyTo(u,dt,x,y,2)){u.x=x;u.y=y;u.dir=0;u.landed=true}return}
+ if(b){u.fuel=60;if(u.landed)return;const [x,y]=b.kind==='unit'?deckPos(b,u.slot||0):padPos(b,u.slot||0,u.type==='bomber');if(flyTo(u,dt,x,y,2)){u.x=x;u.y=y;u.dir=0;u.landed=true}return}
  // sin aeródromo: vuela en círculo sobre el punto donde se quedó
+ u.fuel=(u.fuel??60)-dt;if(u.owner===ME())msgT('fuel','Tienes aviones sin aeródromo ni portaaviones: se quedarán sin combustible',true);if(u.fuel<=0){kill(u,-1);return}
  if(u.ocx==null){u.ocx=u.x;u.ocy=u.y;u.orb=0}u.orb+=dt*uSpeed(u)/(1.8*T);const r=1.8*T;flyTo(u,dt,u.ocx+Math.cos(u.orb)*r,u.ocy+Math.sin(u.orb)*r,1)}
 function updUnit(u,dt){
  u.cd=Math.max(0,u.cd-dt);u.atkAnim=Math.max(0,u.atkAnim-dt);if(u.hitT)u.hitT=Math.max(0,u.hitT-dt);u.walk=false;u.work=false;u.anim+=dt;
@@ -820,11 +920,14 @@ function updUnit(u,dt){
   case'relic':doRelic(u,dt,o);break;
   case'trade':doTrade(u,dt,o);break;
   case'unload':doUnload(u,dt,o);break;
+  case'para':doPara(u,dt,o);break;
   case'dep':{const b=G.ents.get(o.id);if(!b||b.dead){order(u,{t:'idle'});break}
    if(entDist(u,b)<=T*.85){deposit(u,P(u.owner));order(u,o.back||{t:'idle'});break}
    if(travel(u,dt,'d'+b.id,b.tx,b.ty,rectOf(b),false)){o.fail=(o.fail||0)+.6;u.gk=null;if(o.fail>4)order(u,{t:'idle'})}break}
  }
  if(u.cargo)for(const id of u.cargo){const c=G.ents.get(id);if(c){c.x=u.x;c.y=u.y}}
+ if(u.q&&u.q.length)updCarrierQ(u,dt);
+ if(u.type==='carrier')for(const v of padUsers(u))if(v.landed){const [x,y]=deckPos(u,v.slot||0);v.x=x;v.y=y;v.dir=u.dir}
 }
 function separate(){const us=[];for(const e of G.ul)if(!e.dead&&!e.gar)us.push(e);
  us.sort((a,b)=>a.x-b.x);const n=us.length;
@@ -833,7 +936,7 @@ function separate(){const us=[];for(const e of G.ul)if(!e.dead&&!e.gar)us.push(e
   // aldeanos del mismo bando que caminan se cruzan sin empujarse (evita tirones en caminos compartidos)
   const same=a.owner===b.owner;if(same&&(a.walk||b.walk)&&(a.type==='villager'||b.type==='villager'||a.type==='trade'||b.type==='trade'))continue;
   const mind=(a.r+b.r)*.78,d2=dx*dx+dy*dy;if(d2>=mind*mind)continue;const d=Math.sqrt(d2)||.01;let ov=(mind-d)*.5;
-  if(same&&a.walk&&b.walk){const c=Math.cos(a.dir-b.dir);if(c>.4)ov*=.25;else if(c<-.3){const px=-Math.sin(a.dir)*ov*.35,py=Math.cos(a.dir)*ov*.35;if(freeAtPx(a.x+px,a.y+py,a.owner,an)){a.x+=px;a.y+=py}if(freeAtPx(b.x-px,b.y-py,b.owner,an)){b.x-=px;b.y-=py}continue}}
+  if(same&&a.walk&&b.walk){const c=Math.cos(a.dir-b.dir);if(c>.4)ov*=.15;else if(c>-.3)ov*=.4;else if(c<-.3){const px=-Math.sin(a.dir)*ov*.35,py=Math.cos(a.dir)*ov*.35;if(freeAtPx(a.x+px,a.y+py,a.owner,an)){a.x+=px;a.y+=py}if(freeAtPx(b.x-px,b.y-py,b.owner,an)){b.x-=px;b.y-=py}continue}}
   const nx=d>.02?dx/d:rnd()-.5,ny=d>.02?dy/d:rnd()-.5;
   const wa=a.work?.15:(a.walk?.35:1),wb=b.work?.15:(b.walk?.35:1);
   const ax=a.x-nx*ov*wa,ay=a.y-ny*ov*wa,bx=b.x+nx*ov*wb,by=b.y+ny*ov*wb;
@@ -849,13 +952,15 @@ function enqueue(b,k,n){const p=P(b.owner),me=b.owner===ME(),err=t=>{if(me){msg(
   if(k.startsWith('t:')){const id=k.slice(2),t=TECH[id];if(!t||t.at!==b.type)return ok;const st=techState(p,id);if(st!=='ok')return st==='age'?err('Requiere la '+AGES[t.age]):st==='req'?err('Requiere '+TECH[t.req].name.toLowerCase()):ok;
    if(!canAfford(p,t.cost))return ok||err('Recursos insuficientes');pay(p,t.cost);p.tq[id]=1;b.q.push({k,t:0,tot:t.time,cost:t.cost});if(me)sfx('click');return true}
   if(!trainsOf(b).includes(k)||!unitAvail(p,k))return ok;
+  if(b.kind==='unit'&&padUsers(b).length+b.q.length>=CARRIER_N)return ok||err('El portaaviones está completo: '+CARRIER_N+' aviones como máximo');
   const c=unitCost(b.owner,k);if(!canAfford(p,c))return ok||err('Recursos insuficientes');
   pay(p,c);b.q.push({k,t:0,tot:trainTime(b.owner,b,k),cost:c});if(me)sfx('click');ok=true}
  return ok}
 function cancelQ(b,i){const q=b.q[i];if(!q)return;const p=P(b.owner);refund(p,q.cost);if(q.k==='age')p.aging=false;if(q.k.startsWith('t:'))delete p.tq[q.k.slice(2)];b.q.splice(i,1)}
 function applyTech(o,id){const p=P(o),t=TECH[id];p.tech[id]=1;delete p.tq[id];
  if(t.up){(p.up||(p.up={}))[t.up]=1;const dh=UPG[t.up].hp;for(const e of G.ul)if(!e.dead&&e.owner===o&&e.type===t.up){e.maxhp=uMaxHp(e.type,o);e.hp=Math.min(e.maxhp,e.hp+dh)}}
- if(id==='masonry')for(const e of G.list){if(e.dead||e.kind!=='bld'||e.owner!==o)continue;const nm=bMaxHp(e.type,o);e.hp*=nm/e.maxhp;e.maxhp=nm}
+ if(t.fx&&t.fx.hp)for(const e of G.ul)if(!e.dead&&e.owner===o){const m=uMaxHp(e.type,o);if(m!==e.maxhp){e.hp=Math.max(1,e.hp*m/e.maxhp);e.maxhp=m}}
+ if(id==='masonry'||(t.fx&&t.fx.bhp))for(const e of G.list){if(e.dead||e.kind!=='bld'||e.owner!==o)continue;const nm=bMaxHp(e.type,o);e.hp*=nm/e.maxhp;e.maxhp=nm}
  if(id==='plow')for(const e of G.list){if(!e.dead&&e.kind==='bld'&&e.owner===o&&B[e.type].farm){e.amt+=100;e.max+=100;e.chg=true}}
  if(o===ME()){msg('Investigación completada: '+t.name);sfx('tech')}}
 function spawnFrom(b,k){const p=P(b.owner),nav=!!U[k].naval;let gx=MW/2,gy=MH/2;if(b.rally){gx=b.rally.x/T;gy=b.rally.y/T}
@@ -1029,6 +1134,7 @@ function aiThink(p,A){
    else{const en=G.ul.filter(e=>act(e)&&isEnemy(me,e.owner)&&e.type!=='villager'&&!U[e.type].air);for(const c of en){let n=0;for(const e of en)if(Math.abs(e.x-c.x)<W.r*T&&Math.abs(e.y-c.y)<W.r*T)n++;const near=Math.hypot(c.x-home.x,c.y-home.y)<25*T;const sc=n*(near?1.5:1);if(sc>bs){bs=sc;best=c}}if(bs<6)best=null}
    if(best)usePower(me,k,best.x,best.y)}}
  if(A.passive)return;
+ if(DIFF[G.cfg.diff].raid&&p.age>=5)aiAirlift(p,A,army);
  if(A.inv){aiInvasion(p,A,army,transports,dock,galleys);return}
  const idleArmy=army.filter(a=>a.o.t==='idle'||(a.o.t==='move'&&!A.attacking));
  const late=G.t>2100;if((G.t>A.next&&army.length>=(late?Math.min(A.wave,10):A.wave))||army.length>=A.wave+12||(late&&G.t>A.next&&p.pop>=p.cap-5)){const tg=playerTarget(home,me);
@@ -1044,6 +1150,18 @@ function aiThink(p,A){
   if(cav.length>=2){let tv=null,td=1e9;for(const e of G.ul){if(!act(e)||e.type!=='villager'||!isEnemy(me,e.owner)||!sameLand(cav[0],e))continue;const d=Math.hypot(e.x-home.x,e.y-home.y);if(d<td){td=d;tv=e}}
    if(tv){formMove(cav,tv.x,tv.y,true);A.raidT=G.t+150}}}
 }
+// IA (difícil y muy difícil): un avión de transporte que lanza en paracaídas unas tropas cerca del objetivo
+function aiAirlift(p,A,army){const me=p.i;const af=G.bl.find(b=>!b.dead&&b.owner===me&&b.type==='airfield'&&b.bp>=1);if(!af)return;
+ const al=G.ul.find(u=>!u.dead&&u.owner===me&&u.type==='airlift');
+ if(!al){if(army.length>=12&&!af.q.some(q=>q.k==='airlift')&&canAfford(p,unitCost(me,'airlift')))enqueue(af,'airlift');return}
+ const L=A.lift;
+ if(!L){if(!al.landed||(al.cargo&&al.cargo.length)||army.length<16||G.t<(A.liftT||0))return;const tg=playerTarget(al,me);if(!tg)return;
+  const pick=[];let w=0;for(const u of army){if(U[u.type].air||U[u.type].naval||u.o.t==='atk'||Math.hypot(u.x-al.x,u.y-al.y)>25*T)continue;const uw=unitW(u);if(w+uw>12)continue;pick.push(u);w+=uw;if(w>=12)break}
+  if(pick.length>=4){for(const u of pick)order(u,{t:'gar',id:al.id});A.lift={id:al.id,t0:G.t,tg:{x:tg.x,y:tg.y}}}return}
+ if(al.id!==L.id){A.lift=null;return}if(al.o.t==='para')return;
+ const load=(al.cargo||[]).reduce((s,id)=>{const x=G.ents.get(id);return s+(x?unitW(x):0)},0);
+ if((al.cargo&&al.cargo.length)&&(G.t-L.t0>35||load>=10)){const dx=al.x-L.tg.x,dy=al.y-L.tg.y,d=Math.hypot(dx,dy)||1;order(al,{t:'para',x:L.tg.x+dx/d*5*T,y:L.tg.y+dy/d*5*T});A.lift=null;A.liftT=G.t+150;return}
+ if(G.t-L.t0>60){A.lift=null;A.liftT=G.t+120}}
 function aiInvasion(p,A,army,transports,dock,galleys){const I=A.inv,D=persD(DIFF[G.cfg.diff],A.pers);const homeL=G.land[tidx(G.bl.find(b=>!b.dead&&b.owner===p.i&&b.type==='tc')||dock)];army=army.filter(a=>a.gar||G.land[tidx(a)]===homeL);
  if(!transports.length||!dock||G.t-I.t0>150){A.inv=null;A.next=G.t+60;return}
  if(I.st==='load'){if(!I.wait){I.wait=shoreWait(dock,homeL);if(!I.wait){A.inv=null;return}for(const s of transports)order(s,{t:'move',x:(I.wait[0]+.5)*T,y:(I.wait[1]+.5)*T})}
@@ -1204,7 +1322,7 @@ function teamsFor(n,mode){if(mode!=='teams'||n<3)return Array.from({length:n},(_
 function newGame(cfg,s){cfg=Object.assign({diff:'normal',map:'continental',size:'medium',civ:'iberos',nAI:1,teams:'ffa',tutorial:false,win:'standard',reveal:'normal',me:0,mp:false,startAge:0},cfg||{});
  seed=(s||Date.now())%2147483647|0;if(!seed)seed=7;
  POPMAX=Math.max(50,Math.min(300,+cfg.pop||200));const nP=cfg.players?cfg.players.length:1+Math.max(1,Math.min(7,cfg.nAI));
- MW=MH=Math.min(144,SIZES[cfg.size].n+(nP>4?(nP-4)*8:0));NN=MW*MH;GW=Math.ceil(MW/GC);const D=DIFF[cfg.diff];
+ MW=MH=Math.min(208,(SIZES[cfg.size]||SIZES.medium).n+(nP>4?(nP-4)*8:0));NN=MW*MH;GW=Math.ceil(MW/GC);const D=DIFF[cfg.diff];
  let spec=cfg.players;if(!spec){const n=1+Math.max(1,Math.min(7,cfg.nAI)),teams=teamsFor(n,cfg.teams);const pool=shuffle(Object.keys(CIVS).filter(c=>c!==cfg.civ));
   spec=Array.from({length:n},(_,i)=>({civ:i===0?cfg.civ:pool[(i-1)%pool.length],team:teams[i],ai:i>0,name:i===0?'Tú':null}))}
  G={deco:[],dv:0,t:0,ents:new Map(),list:[],nid:1,proj:[],ev:[],cfg,over:false,win:null,dirty:false,fogT:0,endT:3,histT:1,alertT:0,msgT:{},fogV:0,pb:60,nb:30000,players:[],ai:{},visT:{},expT:{},me:cfg.me,mp:!!cfg.mp,
@@ -1228,7 +1346,7 @@ function spotsAround(b,n){const out=[],s=b.size,cx=b.tx+s/2,cy=b.ty+s/2;for(let 
  ring.sort((a,b)=>a[2]-b[2]);for(const t of ring){if(out.length>=n)break;out.push([t[0],t[1]])}}return out}
 function startAt(i,tc,a){const p=P(i),wasAI=p.ai;p.ai=true;p.age=a;p.res={food:200+250*a,wood:200+200*a,gold:100+250*a,stone:200+120*a};
  const techs=a>=5?['wheel','handcart','motor','axe','pick','plow','gillnets','forge','fletch','mail','masonry','barding']:a>=3?['wheel','handcart','axe','pick','plow','gillnets','forge','fletch','mail','masonry','barding']:a>=2?['wheel','axe','pick','plow','gillnets','forge','fletch']:['wheel'];
- for(const t of techs)p.tech[t]=1;if(a>=2)for(const k of['militia','spear','archer','scout','knight','galley'])(p.up||(p.up={}))[k]=1;
+ for(const t of techs)p.tech[t]=1;for(const id of LINE_TECHS)if(TECH[id].age<a&&(B[TECH[id].at].age||0)<=a)p.tech[id]=1;if(a>=2)for(const k of['militia','spear','archer','scout','knight','galley'])(p.up||(p.up={}))[k]=1;
  const cx=(tc.x/T)|0,cy=(tc.y/T)|0,put=(type,r0,r1,near)=>{const c=near||[cx,cy];const s=setupSpot(type,c[0],c[1],r0,r1,i);if(s)return mkBld(type,i,s[0],s[1],true);return null};
  const nv=SA_VILL[a]-3,army=[['militia',2],['spear',a>=2?2:0],['archer',a>=1?2:0],['knight',a>=3?1:0]];
  if(a>=2)for(let k=0;k<4;k++)put('farm',3,7);put('barracks',5,11);const want=SA_VILL[a]+1+army.reduce((s,x)=>s+x[1],0)+6;let cap=B.tc.pop;while(cap<want&&cap<POPMAX){if(!put('house',5,13))break;cap+=B.house.pop}
@@ -1268,7 +1386,8 @@ function deserialize(str){const d=JSON.parse(str);if(d.v!==3)throw new Error('Fo
 // ---------- órdenes de los jugadores (todas pasan por exec para el multijugador)
 function selOwn(pl,ids){return (ids||[]).map(i=>G.ents.get(i)).filter(e=>e&&!e.dead&&e.owner===pl&&!inGar(e))}
 function cmdRight(pl,ids,wx,wy,tgt,q){const own=selOwn(pl,ids);if(!own.length)return null;
- const units=own.filter(e=>e.kind==='unit');
+ let units=own.filter(e=>e.kind==='unit');
+ {const lifts=units.filter(u=>u.type==='airlift'&&u.cargo&&u.cargo.length&&!(tgt&&tgt.owner===pl));if(lifts.length){for(const s of lifts)issue(s,{t:'para',x:wx,y:wy},q);units=units.filter(u=>!lifts.includes(u));if(!units.length)return'unload'}}
  if(!units.length){let ok=false;for(const b of own)if(b.kind==='bld'&&b.bp>=1&&B[b.type].trains){b.rally={x:wx,y:wy,id:tgt&&(tgt.kind==='res'||(tgt.kind==='bld'&&tgt.owner===pl&&B[tgt.type].farm))?tgt.id:0};ok=true}return ok?'rally':null}
  const tx=clampT(wx/T,MW),ty=clampT(wy/T,MH),landClick=G.ter[idx(tx,ty)]!==1;
  const ships=units.filter(u=>U[u.type].naval),land=units.filter(u=>!U[u.type].naval);
@@ -1287,7 +1406,7 @@ function cmdRight(pl,ids,wx,wy,tgt,q){const own=selOwn(pl,ids);if(!own.length)re
   formMove(mv,wx,wy,false,q);return monks.length&&!rest.length&&tgt.kind==='unit'?'conv':'atk'}
  if(tgt&&tgt.kind==='relic'&&!tgt.holder&&monks.length){const m=monks.find(m=>!m.relic);if(m)issue(m,{t:'relic',id:tgt.id},q);formMove(land.filter(u=>u!==m),wx,wy,false,q);return'gather'}
  if(tgt&&tgt.kind==='unit'&&isAlly(pl,tgt.owner)&&tgt.hp<tgt.maxhp&&monks.length&&!U[tgt.type].naval){for(const m of monks)issue(m,{t:'heal',id:tgt.id},q);formMove(rest,wx,wy,false,q);return'heal'}
- if(tgt&&tgt.owner===pl&&tgt.type==='transport'){const out=[];for(const u of land){if(canEnter(u,tgt))issue(u,{t:'gar',id:tgt.id},q);else out.push(u)}formMove(out,wx,wy,false,q);return'gar'}
+ if(tgt&&tgt.owner===pl&&(tgt.type==='transport'||tgt.type==='airlift')){const out=[];for(const u of land){if(canEnter(u,tgt))issue(u,{t:'gar',id:tgt.id},q);else out.push(u)}formMove(out,wx,wy,false,q);return'gar'}
  const vills=rest.filter(u=>u.type==='villager'),carts=rest.filter(u=>u.type==='trade'),mil=rest.filter(u=>u.type!=='villager'&&u.type!=='trade');
  if(tgt&&tgt.type==='market'&&isAlly(pl,tgt.owner)&&tgt.bp>=1&&carts.length){let n=0;for(const c of carts){const home=nearestOwn(c,'market');if(home&&home.id!==tgt.id){issue(c,{t:'trade',a:home.id,b:tgt.id,leg:1},q);n++}}if(n&&!vills.length&&!mil.length&&!monks.length)return'gather'}
  if(tgt&&tgt.kind==='res'&&tgt.type!=='fish'&&vills.length){const rt=RDEF[tgt.type].r;
@@ -1331,7 +1450,7 @@ function validCmd(pl,c){if(!c||typeof c!=='object'||typeof c.c!=='string'||!int(
  if(c.ids!=null&&(!Array.isArray(c.ids)||c.ids.length>250||!c.ids.every(int)))return false;
  if(c.id!=null&&!int(c.id))return false;
  switch(c.c){case'right':case'amove':return fin(c.x)&&fin(c.y)&&Array.isArray(c.ids)&&(c.tgt==null||int(c.tgt));
-  case'stop':case'del':return Array.isArray(c.ids);
+  case'stop':case'del':case'rtb':return Array.isArray(c.ids);
   case'stance':return Array.isArray(c.ids)&&[0,1,2].includes(c.s);
   case'place':return typeof c.b==='string'&&Object.prototype.hasOwnProperty.call(B,c.b)&&int(c.tx)&&int(c.ty);
   case'wall':return typeof c.b==='string'&&Object.prototype.hasOwnProperty.call(B,c.b)&&B[c.b].wall&&Array.isArray(c.tiles)&&c.tiles.length<=250&&c.tiles.every(t=>Array.isArray(t)&&int(t[0])&&int(t[1]));
@@ -1357,10 +1476,11 @@ function exec(pl,c){if(!validCmd(pl,c))return false;if(Array.isArray(c.ids)&&(c.
    u.oq=[];order(u,{t:'patrol',pts:[[u.x,u.y],[px,py]],i:1})}return us.length>0}
  case'stop':return cmdStop(pl,c.ids);
  case'del':return cmdDelete(pl,c.ids);
+ case'rtb':{let n=0;for(const u of selOwn(pl,c.ids))if(u.kind==='unit'&&U[u.type].air){u.oq=[];order(u,{t:'idle'});u.rtb=1;u.landed=false;n++}return n>0}
  case'stance':return setStance(pl,c.ids,c.s);
  case'place':return placeBuilding(pl,c.b,c.tx,c.ty,c.ids,!!c.q);
  case'wall':return placeWall(pl,c.b,c.tiles,c.ids,!!c.q);
- case'queue':return e&&e.owner===pl&&e.kind==='bld'?enqueue(e,c.k,c.n):false;
+ case'queue':return e&&e.owner===pl&&(e.kind==='bld'||(e.kind==='unit'&&U[e.type].trains&&!inGar(e)))?enqueue(e,c.k,c.n):false;
  case'cancel':if(e&&e.owner===pl)cancelQ(e,c.i);return;
  case'ungar':if(e&&e.owner===pl)ungarrison(e,e.x,e.y+T*(e.size||1));return;
  case'bell':return ringBell(pl);

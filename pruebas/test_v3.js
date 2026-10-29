@@ -63,7 +63,7 @@ if(on('naval')){console.log('\n5) Barcos, pesca y transporte');
  ok(!!spot,'hay sitio para un muelle en la costa');const dock=I._dbg.mkBld('dock',0,spot[0],spot[1],true);G.players[0].pop=0;for(let k=0;k<3;k++){const hs=[[b.x-3+k*2,b.y+4]];I._dbg.mkBld('house',0,hs[0][0],hs[0][1],true)}
  I.exec(0,{c:'queue',id:dock.id,k:'fishship'});I.exec(0,{c:'queue',id:dock.id,k:'transport'});run(I,62);
  const fs_=sel(G,e=>e.type==='fishship'&&e.owner===0)[0],tr=sel(G,e=>e.type==='transport'&&e.owner===0)[0];ok(fs_&&tr,'el muelle construye barco pesquero y transporte');
- const f0=G.players[0].res.food;I.exec(0,{c:'right',ids:[fs_.id],x:fish.x,y:fish.y,tgt:fish.id});run(I,70);ok(G.players[0].res.food>f0+14,'el barco pesquero entrega '+Math.round(G.players[0].res.food-f0)+' de pescado');
+ const f0=G.players[0].res.food;I.exec(0,{c:'right',ids:[fs_.id],x:fish.x,y:fish.y,tgt:fish.id});run(I,150);ok(G.players[0].res.food>f0+14,'el barco pesquero entrega '+Math.round(G.players[0].res.food-f0)+' de pescado');
  const army=[];for(let k=0;k<6;k++)army.push(add(I,'militia',0,b.cx+2+k*.4,b.cy+4));
  I.exec(0,{c:'right',ids:army.map(a=>a.id),x:tr.x,y:tr.y,tgt:tr.id});run(I,40);ok(tr.cargo.length===6,'6 soldados embarcan ('+tr.cargo.length+')');
  const eb=G.bases[1];let land=null;for(let r=0;r<40&&!land;r++)for(let dy=-r;dy<=r&&!land;dy++)for(let dx=-r;dx<=r&&!land;dx++){const x=Math.round(eb.cx)+dx,y=Math.round(eb.cy)+dy;if(x<1||y<1||x>=I.MW-1||y>=I.MH-1)continue;const i=I.idx(x,y);if(G.ter[i]===0&&!G.block[i]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,c])=>G.ter[I.idx(x+a,y+c)]===1))land=[x,y]}

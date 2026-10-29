@@ -116,7 +116,7 @@ root.__net=function(ev){try{switch(ev.type){
  case'ips':N.ips=ev.ips||[];emit('lobby',N.L,N.you);break;
  case'peers':N.found=ev.list||[];emit('peers',N.found);break;
  case'error':emit('error',ev.msg);break;
- case'open':if(N.role==='client'){N.hostId=ev.id;sendTo(ev.id,N.spec?{t:'hello',name:N.myName,v:3,spec:true}:N.inGame&&N.myTok?{t:'hello',name:N.myName,v:3,rejoin:{pl:N.you,tok:N.myTok}}:{t:'hello',name:N.myName,v:3});if(N.inGame){N.retries=0;emit('status','Reconectado')}}else if(N.role==='host')N.peers[ev.id]={slot:-1,name:'?',ack:-1,addr:ev.addr};break;
+ case'open':if(N.role==='client'){N.hostId=ev.id;sendTo(ev.id,N.spec?{t:'hello',name:N.myName,v:7,spec:true}:N.inGame&&N.myTok?{t:'hello',name:N.myName,v:7,rejoin:{pl:N.you,tok:N.myTok}}:{t:'hello',name:N.myName,v:7});if(N.inGame){N.retries=0;emit('status','Reconectado')}}else if(N.role==='host')N.peers[ev.id]={slot:-1,name:'?',ack:-1,addr:ev.addr};break;
  case'close':if(N.role==='host'){const p=N.peers[ev.id];if(!p)break;delete N.peers[ev.id];if(p.spec){if(N.L&&N.L.specs){const k=N.L.specs.indexOf(p.name);if(k>=0)N.L.specs.splice(k,1)}if(!N.inGame)lobbyOut();break}
    if(N.inGame){if(p.pl!=null&&!Object.values(N.peers).some(q=>q.pl===p.pl)){N.pending.push([-1,{c:'drop',pl:p.pl}]);chatOut('Sistema',p.name+' se ha desconectado',-1)}}
    else if(p.slot>=0&&N.L.slots[p.slot].k==='human'){N.L.slots[p.slot]={k:'open',team:N.L.slots[p.slot].team};lobbyOut()}}
@@ -125,7 +125,8 @@ root.__net=function(ev){try{switch(ev.type){
  }}catch(e){console.error(e)}};
 function fromClient(id,m){const p=N.peers[id];if(!p)return;
  switch(m.t){
- case'hello':{if(m.spec){p.spec=true;p.slot=-1;p.pl=null;p.name=String(m.name||'Espectador').slice(0,18);(N.L.specs||(N.L.specs=[])).push(p.name);chatOut('Sistema',p.name+' mira la partida',-1);
+ case'hello':{if(m.v!==7){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 7.0'});return}
+  if(m.spec){p.spec=true;p.slot=-1;p.pl=null;p.name=String(m.name||'Espectador').slice(0,18);(N.L.specs||(N.L.specs=[])).push(p.name);chatOut('Sistema',p.name+' mira la partida',-1);
    if(N.inGame){p.ack=N.execTurn;N.resync('spec')}else lobbyOut();return}
   if(N.inGame){const rj=m.rejoin;let pl=-1;if(rj&&N.tok)for(const k in N.tok)if(N.tok[k]===rj.tok&&+k===rj.pl)pl=+k;
    if(pl<0||Object.values(N.peers).some(q=>q!==p&&q.pl===pl&&!q.gone)){sendTo(id,{t:'refused',why:'La partida ya ha empezado'});return}

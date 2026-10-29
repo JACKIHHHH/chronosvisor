@@ -294,8 +294,32 @@ function battleship(parts,pc,tier){parts.ship=true;parts.legs=[];parts.body.add(
   k.add(box(2.1,.1,.5),'panel',col,-.1,.38,0);for(let i=0;i<12;i++)for(const z of[.14,-.14])k.add(box(.12,.012,.1),'metal',DARK,-1.0+i*.17,.435,z);k.add(topG([[.3,-.2],[.3,.2],[-.2,.2],[-.2,-.2]],.34,.4,0),'panel',col,.75,.43,0)}
  else{k.add(box(1.5,.26,.42),'poly',WHITE,-.2,.44,0);k.add(box(1.7,.02,.44),'neon',CYAN,-.2,.32,0);for(const [x,d] of[[.95,1],[-1.05,-1]]){k.add(sph(.15,14,10),'poly',LGREY,x,.44,0);k.add(new TH.CylinderGeometry(.04,.045,.55,10).rotateZ(-Math.PI/2*d),'poly',0x9aa0a8,x+d*.38,.47,0)}}
  flagK(k,pc,-1.45,.34,0,.4);k.add(box(.2,.012,.2),'cloth',pc,.45,.355,0)}))}
+// 7.0: avión de transporte (hélices, reactor, convertiplano, lanzadera) y portaaviones
+function airlift(parts,pc,tier){parts.plane=true;parts.big=true;if(tier<6)tier=5;parts.body.add(mesh(k=>{const col=tier===7?0x5a6068:0x7d8478;
+ if(tier===5){k.add(cylC(.13,.11,1.5,12).rotateZ(-Math.PI/2),'steel',col,0,0,0);k.add(sph(.13,12,8).scale(1.4,1,1),'steel',col,.72,0,0);k.add(box(.08,.05,.16),'glass',0x223040,.84,.07,0);
+  k.add(wingG([[.18,-1.1],[.34,-1.08],[.34,1.08],[.18,1.1]],.03),'steel',col,0,.12,0);k.add(sideG([[-.75,0],[-.5,0],[-.62,.44],[-.78,.44]],.03),'steel',col,0,.05,0);k.add(wingG([[-.8,-.42],[-.66,-.42],[-.66,.42],[-.8,.42]]),'steel',col,0,.08,0);
+  for(const z of[.42,.78,-.42,-.78])k.add(cylC(.05,.045,.28,10).rotateZ(-Math.PI/2),'steel',0x5a5e56,.36,.1,z);for(const z of[.85,-.85])k.add(box(.12,.02,.12),'cloth',pc,.24,.15,z)}
+ else if(tier===6){k.add(cylC(.14,.11,1.6,12).rotateZ(-Math.PI/2),'steel',LGREY,0,0,0);k.add(cone(.14,.22,12).rotateZ(-Math.PI/2),'steel',LGREY,.9,0,0);k.add(box(.07,.05,.16),'glass',0x223040,.86,.08,0);
+  k.add(wingG([[.3,-.1],[-.1,-1.15],[-.22,-1.15],[-.05,-.1],[-.05,.1],[-.22,1.15],[-.1,1.15],[.3,.1]],.03),'steel',LGREY,0,.12,0);k.add(sideG([[-.8,0],[-.58,0],[-.7,.46],[-.84,.46]],.03),'steel',LGREY,0,.05,0);k.add(wingG([[-.88,-.4],[-.74,-.4],[-.74,.4],[-.88,.4]]),'steel',LGREY,0,.49,0);
+  for(const z of[.45,.75,-.45,-.75])k.add(cylC(.045,.045,.26,10).rotateZ(-Math.PI/2),'metal',DARK,.02,0,z);for(const z of[.9,-.9])k.add(box(.12,.02,.12),'cloth',pc,-.12,.16,z)}
+ else if(tier===7){k.add(box(1.2,.22,.28),'panel',col,0,0,0);k.add(cone(.14,.25,10).rotateZ(-Math.PI/2),'panel',col,.72,0,0);k.add(box(.14,.06,.2),'glass',0x223040,.6,.1,0);
+  k.add(wingG([[.1,-.82],[.26,-.82],[.26,.82],[.1,.82]],.03),'panel',col,0,.12,0);k.add(sideG([[-.62,0],[-.42,0],[-.52,.38],[-.64,.38]],.03),'panel',col,0,.05,0);
+  for(const z of[.82,-.82])k.add(cylC(.06,.06,.32,10),'panel',DARK,.18,.2,z);k.add(box(.14,.02,.14),'cloth',pc,-.1,.12,0)}
+ else{k.add(topG([[.72,0],[.2,-.32],[-.6,-.78],[-.72,-.62],[-.6,0],[-.72,.62],[-.6,.78],[.2,.32]],.18,.6,0),'poly',WHITE,0,-.05,0);k.add(box(1.0,.012,.04),'neon',CYAN,0,.14,.2);k.add(box(1.0,.012,.04),'neon',CYAN,0,.14,-.2);
+  for(const z of[.25,-.25])k.add(cylC(.07,.07,.1,12).rotateZ(-Math.PI/2),'neon',0xb06bff,-.62,0,z);k.add(box(.14,.012,.14),'cloth',pc,0,.14,0)}}));
+ if(tier===5)for(const z of[.42,.78,-.42,-.78])propK(parts,null,.52,.1,z,.13);if(tier===7)for(const z of[.82,-.82])propK(parts,null,.36,.2,z,.3)}
+function carrierK(parts,pc,tier){parts.ship=true;parts.legs=[];if(tier<6)tier=5;parts.body.add(mesh(k=>{const L=3.5,W=.74,col=tier===8?0xe8ecef:tier===7?0x4a5058:0x78808a,deck=tier===8?0x3a4048:0x4c5054,z0=W*.48;
+ hullK(k,L,W,.34,col,deck);
+ // cubierta de vuelo en ángulo, más ancha que el casco
+ k.add(topG([[L/2+.1,-.05],[L/2-.25,-.56],[-L/2-.08,-.56],[-L/2-.08,.5],[L/2-.25,.5]],.06,0,0),'steel',deck,0,.28,0);
+ k.add(box(L*.9,.006,.025),'paint',0xe8e2c8,0,.345,-.03);for(let i=-3;i<=3;i++)k.add(box(.12,.006,.025),'paint',0xe8c040,i*.44,.345,-.32);k.add(box(.5,.006,.02),'paint',0xe8e2c8,.9,.345,-.2,.25);
+ // isla de mando a estribor
+ k.add(box(.55,.34,.15),'steel',col,-.3,.5,z0);k.add(box(.32,.2,.13),'steel',col,-.36,.82,z0);k.add(box(.2,.05,.02),'glass',0x9fc4d8,-.24,.86,z0-.07);k.add(cyl(.012,.018,.36,6),'metal',LGREY,-.4,1.1,z0);k.add(box(.03,.1,.2),'metal',LGREY,-.4,1.22,z0);
+ if(tier>=7){k.add(box(.22,.16,.01),'metal',0x3a3e44,-.2,.82,z0-.07);k.add(box(.5,.012,.012),'neon',CYAN,-.3,.725,z0-.08)}
+ for(const [x,z] of[[1.3,-.36],[-1.55,-.36],[1.2,.36],[-1.5,.32]]){k.add(cyl(.05,.06,.06,8),'steel',GUN,x,.42,z);barrelK(k,.16,.012,x,.46,z,GUN)}
+ k.add(box(.28,.012,.2),'cloth',pc,-.3,.73,z0)}))}
 // qué edad concreta usa cada tipo (null = modelo clásico)
-const STEPS={fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[3,4,5,6,7,8],transport:[3,4,5,7],fishship:[4,5,7]};
+const STEPS={airlift:[0,6,7,8],carrier:[0,6,7,8],fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[3,4,5,6,7,8],transport:[3,4,5,7],fishship:[4,5,7]};
 A.unitEraTier=function(type,age){const s=STEPS[type];if(!s)return null;let t=null;for(const v of s)if(age>=v)t=v;return t};
 A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)return null;const g=new TH.Group(),body=new TH.Group();g.add(body);const parts={body};const pc=PC[o%8];
  switch(type){
@@ -306,11 +330,13 @@ A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)
  case'trade':if(tier<=4)wagon(parts,pc,tier);else if(tier<=7)truck(parts,pc,tier);else cargoDrone(parts,pc);break;
  case'fighter':fighter(parts,pc,tier);break;
  case'bomber':bomber(parts,pc,tier);break;
+ case'airlift':airlift(parts,pc,tier);break;
+ case'carrier':carrierK(parts,pc,tier);break;
  case'aagun':aaGun(parts,pc,tier);break;
  case'sub':subK(parts,pc,tier);break;
  case'battleship':battleship(parts,pc,tier);break;
  default:shipEra(parts,pc,type,tier)}
  const ring=new TH.Mesh(new TH.RingGeometry(.3,.37,32).rotateX(-Math.PI/2),new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false}));ring.position.y=.03;ring.visible=false;ring.renderOrder=2;g.add(ring);parts.ring=ring;
- ring.scale.setScalar(type==='battleship'?3:type==='galley'||type==='transport'||type==='sub'||type==='bomber'?2.3:type==='fishship'||type==='fighter'?1.6:1.6);
+ ring.scale.setScalar(type==='carrier'?3.3:type==='airlift'?2.4:type==='battleship'?3:type==='galley'||type==='transport'||type==='sub'||type==='bomber'?2.3:type==='fishship'||type==='fighter'?1.6:1.6);
  g.userData.parts=parts;g.userData.era=tier;return g};
 })(window);

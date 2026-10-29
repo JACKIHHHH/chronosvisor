@@ -217,10 +217,12 @@ body{transition:none}.panel{transition:border-radius .6s,box-shadow .6s,backgrou
 #quick{position:fixed;left:12px;bottom:230px;display:flex;flex-direction:column;gap:7px;z-index:6;pointer-events:none}
 #quick .qb{pointer-events:auto;display:flex;align-items:center;gap:9px;width:204px;padding:8px 12px;border-radius:11px;cursor:pointer;color:var(--ink);font-size:13px;text-align:left}
 #quick .qb svg{width:20px;height:20px;flex:none}#quick .qb span{flex:1}#quick .qb b{font-variant-numeric:tabular-nums;font-size:15px;min-width:22px;text-align:right}
+#armyTypes{pointer-events:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:204px;padding:6px;border-radius:11px}#armyTypes[hidden]{display:none}
+#armyTypes .at{display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 2px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:600 12px -apple-system,Helvetica,sans-serif;font-variant-numeric:tabular-nums}#armyTypes .at:hover{border-color:var(--acc)}#armyTypes .at img{width:20px;height:20px}
 #quick .qb:hover{border-color:var(--acc)}#idleBig.zero{opacity:.5}#idleBig.hot{border-color:#f0c35a;box-shadow:0 0 0 1px rgba(240,195,90,.5),0 0 18px rgba(240,195,90,.35);animation:qpulse 1.6s ease-in-out infinite}
 @keyframes qpulse{50%{box-shadow:0 0 0 1px rgba(240,195,90,.8),0 0 26px rgba(240,195,90,.6)}}
 #autoFarm i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--mut)}#autoFarm.on i{background:rgba(120,200,110,.25);color:#b8f0a8}
-@media (max-width:1150px){#quick{bottom:190px}#quick .qb{width:164px}}
+@media (max-width:1150px){#quick{bottom:190px}#quick .qb{width:164px}#armyTypes{width:164px;grid-template-columns:repeat(3,1fr)}}
 .logosub{font-family:var(--disp);font-size:clamp(15px,1.6vw,21px);letter-spacing:.32em;text-transform:uppercase;color:rgba(240,212,147,.82);margin-top:6px}
 .logo{font-size:clamp(40px,5.4vw,78px)!important;letter-spacing:.1em!important;white-space:nowrap}
 /* Menú principal con ilustración de fondo: el título va en la cartela del cuadro y los botones sobre la niebla */
@@ -357,6 +359,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
  </div>
   <div id="quick">
    <div id="powers"></div>
+   <div class="panel" id="armyTypes" hidden></div>
    <button class="panel qb zero" id="idleBig" title="Ir al siguiente aldeano sin trabajo  ( . )"><svg viewBox="0 0 16 16"><circle cx="8" cy="4.6" r="2.6" fill="#f0c35a"/><path fill="#f0c35a" d="M3 14c.3-3.3 2.2-5.3 5-5.3s4.7 2 5 5.3Z"/><path d="M12.2 1.6v3.2M12.2 6.3v.1" stroke="#f0c35a" stroke-width="1.4" stroke-linecap="round"/></svg><span>Aldeanos ociosos</span><b id="idleBigc">0</b></button>
    <button class="panel qb on" id="autoFarm" title="Cuando una granja se agota, el granjero la vuelve a plantar sola (cuesta la madera de siempre)"><svg viewBox="0 0 16 16"><path fill="#e2c15a" d="M7.4 15V6h1.2v9Z"/><path fill="#e2c15a" d="M8 1.2c1.2 1 1.2 2.6 0 3.6-1.2-1-1.2-2.6 0-3.6Zm-3.2 3c1.6 0 2.6 1.2 2.7 2.8-1.6 0-2.6-1.2-2.7-2.8Zm6.4 0c-.1 1.6-1.1 2.8-2.7 2.8.1-1.6 1.1-2.8 2.7-2.8ZM4.8 7.6c1.6 0 2.6 1.2 2.7 2.8-1.6 0-2.6-1.2-2.7-2.8Zm6.4 0c-.1 1.6-1.1 2.8-2.7 2.8.1-1.6 1.1-2.8 2.7-2.8Z"/></svg><span>Resembrar granjas</span><i id="autoFarmSt">Sí</i></button>
    <button class="panel qb" id="shelterBtn" title="Todas las unidades de tierra se refugian en los edificios más cercanos; púlsalo otra vez para que salgan  ( J )"><svg viewBox="0 0 16 16"><path fill="#9cc3e6" d="M8 1.5 1.5 7h1.8v7.5h9.4V7h1.8Z"/><path fill="#1b2430" d="M6.3 14.5V10h3.4v4.5Z"/></svg><span id="shelterTx">Refugiar a todos</span><i id="shelterSt">J</i></button>
@@ -388,7 +391,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <button class="mb quit" data-go="quit" id="mQuit"><span>Salir</span><small>Cerrar Chronosvisor</small></button>
   </nav>
  </div>
- <div class="ver">CHRONOSVISOR 6.8</div>
+ <div class="ver">CHRONOSVISOR 7.0</div>
  <div class="card" id="mSetup" hidden>
   <div class="eyebrow">Estrategia en tiempo real</div>
   <h1>CHRONOSVISOR</h1>
