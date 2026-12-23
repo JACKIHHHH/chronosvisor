@@ -142,7 +142,7 @@ function buildTerrain(G){
   const hs=mdV[i]>1.2&&Y[i]>(RC?3.6:2.9)?sstep(RC?3.6:2.9,(RC?3.6:2.9)+1.2,Y[i]):0;mixA[i*4+1]=Math.max(mixA[i*4+1],hs)*(1-sstep(.45,.75,slope)*.7)}
  geo.setAttribute('aMix',new TH.BufferAttribute(mixA,4));geo.setAttribute('aTint',new TH.BufferAttribute(tintA,4));
  TR={seg,MG,gw,gh,Y,md,snowT,aridT,lushT};
- const tx=k=>PX&&PX[k]?PX[k]:null,mt=(k,n)=>{const id=k+(n||'');return id in GTX?GTX[id]:(GTX[id]=ART.fotoTex?ART.fotoTex(k,n):null)};
+ const tx=k=>PX&&PX[k]?PX[k]:null,mt=(k,n)=>{const id=k+(n||'');return GTX[id]?GTX[id]:(GTX[id]=ART.fotoTex?ART.fotoTex(k,n):null)};
  const m=new TH.MeshStandardMaterial({map:tx('grass')||T2.grass,roughness:.95,metalness:0});
  const U2={tPave:{get value(){return paveTex}},tPaveM:paveTU,uPave:paveU,tDirt:{value:mt('gDirt')||tx('dirt')||T2.dirt},tSand:{value:mt('gSand')||tx('sand')||T2.sand},tRock:{value:mt('gRock')||tx('rock')||T2.rock},tRockN:{value:mt('gRock','n')||whiteTex},tSandN:{value:mt('gSand','n')||whiteTex},tSplat:{value:splatTex},uRep:{value:new TH.Vector2(MW/3.2,MH/3.2)},
   tLush:{value:tx('lush')||T2.grass},tArid:{value:tx('arid')||T2.sand},tDes:{value:tx('desert')||T2.sand},tSnow:{value:tx('snow')||T2.sand},uTintK:{value:RC?.42:0},uPhoto:{value:PX?1:0}};
@@ -193,8 +193,8 @@ function buildTerrain(G){
   sh.vertexShader='attribute float aFoam;attribute vec2 aFlow;varying float vFoam;varying vec2 vFlow;varying vec2 vWUv;\nuniform vec2 uMap2;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFoam=aFoam;vFlow=aFlow;vWUv=(modelMatrix*vec4(position,1.)).xz/uMap2;');
   sh.fragmentShader='uniform sampler2D tDepth;uniform float uTime;uniform vec2 uMap2;varying vec2 vWUv;varying float vFoam;varying vec2 vFlow;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec4 dpt=texture2D(tDepth,vWUv);float dp=dpt.r,seaK=dpt.g;
-  vec3 shallow=vec3(.17,.36,.33),mid=vec3(.045,.19,.225),deep=vec3(.012,.07,.115);
-  vec3 wc=mix(shallow,mid,smoothstep(.0,.35,dp));wc=mix(wc,deep,smoothstep(.35,1.,dp));wc=mix(vec3(.075,.17,.15),wc,seaK);
+  vec3 shallow=vec3(.10,.23,.21),mid=vec3(.026,.115,.14),deep=vec3(.007,.042,.072);
+  vec3 wc=mix(shallow,mid,smoothstep(.0,.35,dp));wc=mix(wc,deep,smoothstep(.35,1.,dp));wc=mix(vec3(.045,.10,.085),wc,seaK);
   vec2 wp=vWUv*uMap2;
   // espuma: rompientes que avanzan hacia la orilla, deshechas por el propio oleaje
   float fn=texture2D(normalMap,wp*.55+uTime*.012).r*.55+texture2D(normalMap,wp*1.7-uTime*.02).g*.45;float sw=fract(uTime*.11-dp*3.4+fn*.35);
@@ -653,7 +653,7 @@ R.init=function(canvas){
  whiteTex=new TH.DataTexture(new Uint8Array([255,255,255,255]),1,1);whiteTex.needsUpdate=true;fogU.value=whiteTex;
  flagGeo=new TH.PlaneGeometry(.5,.3,8,1).translate(.25,-.15,0);flagBase=flagGeo.attributes.position.array.slice();
  flagMats=PCOL.map(c=>fogify(new TH.MeshStandardMaterial({color:c,side:TH.DoubleSide,roughness:.9})));
- ART.init({fogify});ART.initVeg();if(NAT)NAT.init({fogify,timeU:ART.timeU});if(ART.initEras)ART.initEras();winMat=ART.M.window;
+ ART.init({fogify});ART.initVeg();if(NAT)NAT.init({fogify,timeU:ART.timeU});if(ART.initEras)ART.initEras();winMat=ART.M.window;if(ART.fotoTex){for(const k of['cobble','asphalt'])GTX['p'+k]=ART.fotoTex(k);for(const [k,n] of[['gDirt',''],['gSand',''],['gRock',''],['gRock','n'],['gSand','n']])GTX[k+n]=ART.fotoTex(k,n)}
  soilMat=fogify(new TH.MeshStandardMaterial({roughness:1,map:canvasTex(128,128,(c,w,h)=>{c.fillStyle='#6b4e34';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){c.fillStyle=i%2?'#5a412b':'#7a5b3e';c.fillRect(i*8,0,5,h)}for(let k=0;k<700;k++){c.fillStyle='rgba(30,20,10,.25)';c.fillRect(Math.random()*w,Math.random()*h,1,1)}})}));
  targetMat=fogify(new TH.MeshStandardMaterial({roughness:.9,map:canvasTex(64,64,(c)=>{const cols=['#f2ecdc','#c0392b','#f2ecdc','#c0392b','#f2d15a'];for(let i=0;i<5;i++){c.fillStyle=cols[i];c.beginPath();c.arc(32,32,32-i*6.2,0,7);c.fill()}})}));
  ghostRoot=new TH.Group();scene.add(ghostRoot);envOK=buildSky();
@@ -762,7 +762,7 @@ const DR={ema:1/60,t:0,max:0};
 function dynRes(dt){if(!renderer||dt<=0||dt>.25)return;DR.ema+=(dt-DR.ema)*.05;DR.t+=dt;if(DR.t<1.5)return;DR.t=0;
  const dpr=root.devicePixelRatio||1,top=quality==='low'?1:quality==='medium'?Math.min(1.5,dpr):Math.min(2,dpr);const pr=renderer.getPixelRatio();let np=pr;
  const tf=fpsCap?1/fpsCap:1/60;if(DR.ema>tf*1.12&&lodK>.35)lodK=Math.max(.35,lodK-.22);if(DR.ema>tf*1.18&&pr>1)np=Math.max(1,pr-.15);else if(DR.ema<tf*.9&&pr<top)np=Math.min(top,pr+.1);else if(DR.ema<tf*.9&&lodK<1)lodK=Math.min(1,lodK+.1);if(np!==pr){renderer.setPixelRatio(np);R.resize()}}
-R.render=function(dt,G){frame++;dynRes(dt);ART.timeU.value+=dt;{const tr=tierOf(ME());const pf=k=>GTX['p'+k]||(GTX['p'+k]=ART.fotoTex&&ART.fotoTex(k)||null),pm=tr>=8?ART.TE&&ART.TE.tech:tr>=5?pf('asphalt')||ART.TE&&ART.TE.asphalt:tr>=3?pf('cobble')||ART.T.cobble:null;paveU.value=1;paveTU.value=pm||GTX.gDirt||ART.T.dirt}
+R.render=function(dt,G){frame++;dynRes(dt);ART.timeU.value+=dt;{const tr=tierOf(ME());const pf=k=>{const t=GTX['p'+k];return t&&t.image&&t.image.width?t:null},pm=tr>=8?ART.TE&&ART.TE.tech:tr>=5?pf('asphalt')||ART.TE&&ART.TE.asphalt:tr>=3?pf('cobble')||ART.T.cobble:null;paveU.value=1;paveTU.value=pm||ART.T.dirt}
  view.dist+=(view.tdist-view.dist)*Math.min(1,dt*10);if(G)updLight(G.t);updCamera();if(G&&scene)updWeather(dt,G);
  if(G&&world){
   for(const e of G.list){if(e.dead)continue;if(e.kind==='res'){if(e.chg){e.chg=false;updateRes(e)}continue}
