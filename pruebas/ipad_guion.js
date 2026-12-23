@@ -1,6 +1,6 @@
 // Juega con el dedo: menús, tutorial, muro, cuadro, grupos, cámara, editor y vertical
 module.exports=async({p,X,shot,tap,tapEl,el,S,ok})=>{
- const at=(f,a)=>X(([f,a])=>{const I=window.Imperia,R=__imperia.R,G=__imperia.G,e=(new Function('I','G','a','return '+f))(I,G,a);if(!e)return null;const q=R.project(e.x/32,e.y/32,0);return[q.x??q[0],q.y??q[1],e.id]},[f,a]);
+ const at=(f,a)=>X(([f,a])=>{const I=window.Imperia,R=__imperia.R,G=__imperia.G,e=(new Function('I','G','a','return '+f))(I,G,a);if(!e)return null;const q=R.project(e.x/32,(e.kind==='unit'?.5:.3)+R.hAt(e.x/32,e.y/32),e.y/32);return[q.x??q[0],q.y??q[1],e.id]},[f,a]);
  const st=()=>X(()=>({m:__imperia.mode,n:[...document.querySelectorAll('#cmds .cb')].length,sel:document.querySelector('.info')?.innerText.slice(0,60),step:document.getElementById('tutStep').textContent}));
  const cam=(x,y)=>X(([x,y])=>__imperia.R.centerOn(x,y),[x,y]);
  const inside=async s=>X(s=>{const o=[];for(const e of document.querySelectorAll(s)){if(e.hidden||!e.getClientRects().length)continue;const r=e.getBoundingClientRect();if(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1)o.push((e.id||e.className)+' '+[r.left,r.top,r.right,r.bottom].map(Math.round))}return o},s);
