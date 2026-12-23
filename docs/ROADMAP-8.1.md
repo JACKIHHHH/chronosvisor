@@ -31,3 +31,9 @@ Segunda tanda del 23-12-2026. Todo lo marcado está hecho y probado.
 
 ## Pruebas
 `pruebas/test_81.js` (novedades) y `pruebas/test_idioma.js` (textos sin traducir). Protocolo de red 9.
+
+## Versión para iPad (23-12-2026)
+- [x] App web instalable desde Safari, con todo el juego guardado para jugar sin conexión.
+- [x] Controles táctiles: tocar, doble toque, mantener, cuadro, pellizco, giro, colocar edificios y trazar muros.
+- [x] Interfaz adaptada (horizontal, vertical e iPad mini), tutorial y ayudas con textos táctiles, en español e inglés.
+- [ ] Probarla en un iPad de verdad: solo se ha probado con WebKit en el Mac simulando la pantalla táctil.

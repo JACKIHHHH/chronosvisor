@@ -2,7 +2,7 @@
 
 **[Web del juego](https://jackihhhh.github.io/chronosvisor/)**
 
-Juego de estrategia en tiempo real en 3D, en español e inglés, para **macOS** y **Windows**: nueve edades de la Edad Oscura al año 2100, mapas de continentes con relieve y ríos reales, campaña, partidas contra la IA, multijugador por Internet y en red local.
+Juego de estrategia en tiempo real en 3D, en español e inglés, para **macOS**, **Windows** y **iPad**: nueve edades de la Edad Oscura al año 2100, mapas de continentes con relieve y ríos reales, campaña, partidas contra la IA, multijugador por Internet y en red local.
 
 ![Menú principal](docs/menu.jpg)
 
@@ -20,6 +20,7 @@ En **[Releases](../../releases)**:
 |---|---|---|
 | macOS 13 o posterior (Apple Silicon e Intel) | `Chronosvisor-<versión>.dmg` | Abre el DMG y arrastra Chronosvisor a Aplicaciones. La primera vez: clic derecho sobre la app → **Abrir** (no está firmada por Apple). |
 | Windows 10/11 (64 bits) | `Chronosvisor-<versión>-Windows.zip` | Descomprime la carpeta y abre `Chronosvisor.exe`. Si sale SmartScreen: **Más información → Ejecutar de todas formas**. |
+| iPad (iPadOS 16.4 o posterior) | [jackihhhh.github.io/chronosvisor/jugar](https://jackihhhh.github.io/chronosvisor/jugar/) | Ábrelo en Safari, espera a «Listo para jugar sin conexión» y pulsa **Compartir → Añadir a pantalla de inicio**. |
 
 ## Qué tiene
 
@@ -65,6 +66,7 @@ Requisitos: un Mac con Xcode (Swift) y Node.js.
 ```sh
 ./build.sh                 # app de Mac y DMG → build/Chronosvisor.dmg
 windows/build_win.sh       # versión de Windows (Electron) → ~/Desktop/Chronosvisor-<versión>-Windows.zip
+python3 ipad/build_ipad.py  # versión para iPad (app web) → build/ipad; se publica en la rama gh-pages, carpeta jugar/
 ```
 
 El juego es HTML/JavaScript con [three.js](https://threejs.org) (`web/`). La app de Mac es un envoltorio nativo en Swift con WebKit (`main.swift`); la de Windows, el mismo juego en Electron (`windows/`), con el mismo puente nativo para partidas guardadas y red.

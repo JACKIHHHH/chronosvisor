@@ -51,3 +51,11 @@ Añade `test_<mejora>.js` por cada mejora nueva (simulación sin render). Para l
 Servidor online (Cloudflare Worker): `online/` (ver `online/README.md`); si cambia el protocolo de `net.js`, redespliega el Worker y prueba `test_net.js` y `pruebas/mp_online.sh`.
 
 Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al publicar una versión, actualiza en su `index.html` los enlaces de descarga, los tamaños y el número de versión.
+
+## iPad (app web, carpeta `ipad/`)
+- `python3 ipad/build_ipad.py <destino>/jugar` copia `web/` y añade manifiesto, iconos, `pwa.js` y el service worker con la lista de archivos y su huella. Se publica en la rama `gh-pages`, carpeta `jugar/`. **Tras cambiar algo en `web/` hay que regenerarla y publicarla**; el iPad se actualiza solo.
+- `TACT` (ui.js) y `TA` (audio.js) detectan pantalla táctil; la clase `body.touch` cambia la interfaz. Capa táctil en ui.js, sección «pantalla táctil»; pellizco del editor en editor.js.
+- `L.touch` (idioma.js) cambia «clic» por «toca» al vuelo con la tabla `TOC`. El tutorial tiene textos propios (`tt`).
+- iOS ignora `volume` y solo deja sonar audio desbloqueado con un toque: `mk/free/setV/getV` en audio.js reutilizan una reserva de elementos con su `GainNode`. No usar `new Audio` directamente.
+- En pantalla táctil las partidas van a IndexedDB (localStorage se queda corto en Safari).
+- Prueba: `SRV=<pid del servidor> node pruebas/ipad.js http://127.0.0.1:8931/jugar/ <capturas>` con Playwright WebKit en el Mac.
