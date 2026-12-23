@@ -50,7 +50,7 @@ function wallDir(e){if(!e)return 0;const G=I.G;const at=(x,y)=>{if(x<0||y<0||x>=
 const ART=root.ImperiaArt,NAT=root.ImperiaNature&&root.ImperiaNature.ok?root.ImperiaNature:null;
 function tierOf(o){const G=I.G;const p=G&&G.players[o];return p?Math.min(8,p.age):0}
 function buildModel(type,o,e,tier){const g=ART.building(type,o,tier??tierOf(o),e?wallDir(e):0);
- if(type==='farm'){const n=13,crop=new TH.InstancedMesh(gc('cropG',()=>{const k=new ART.Kit();for(let i=0;i<5;i++){const a=i*2.4,x=Math.cos(a)*.035,z=Math.sin(a)*.045,t=.12*(i%3-1);k.add(new TH.ConeGeometry(.007,.24,3,1,true).translate(0,.12,0),'matte',[0x8a8a3c,0x9c9444,0x7d8638][i%3],x,0,z,a,t,t);k.add(new TH.ConeGeometry(.017,.09,4,1,true).translate(0,.27,0),'matte',[0xc2a24e,0xb8954a,0xcaae5c][i%3],x,0,z,a,t,t)}return k.geos().matte}),ART.M.matte,n*n);crop.castShadow=true;crop.receiveShadow=true;
+ if(type==='farm'){const n=13,crop=new TH.InstancedMesh(gc('cropG',()=>{const k=new ART.Kit();for(let i=0;i<5;i++){const a=i*2.4,x=Math.cos(a)*.035,z=Math.sin(a)*.045,t=.12*(i%3-1);k.add(new TH.ConeGeometry(.007,.24,3,1,true).translate(0,.12,0),'matte',[0xb9b45a,0xcfc066,0xa3ad50][i%3],x,0,z,a,t,t);k.add(new TH.ConeGeometry(.017,.09,4,1,true).translate(0,.27,0),'matte',[0xf0cf78,0xe6c06a,0xf6dc8e][i%3],x,0,z,a,t,t)}return k.geos().matte}),ART.M.matte,n*n);crop.castShadow=true;crop.receiveShadow=true;
   let i=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){dummy.position.set(-.84+a*.14+Math.sin(a*7+b*3)*.018,.06,-.84+b*.14+Math.cos(a*5+b*11)*.022);dummy.rotation.set(0,a*b*1.7,0);{const q=.82+.3*(((a*37+b*91)%17)/17);dummy.scale.set(1,q,1)}dummy.updateMatrix();crop.setMatrixAt(i++,dummy.matrix)}g.add(crop);g.userData.crop=crop}
  return g}
 // las unidades únicas modernas usan el modelo de su rama base, algo más grandes
@@ -153,8 +153,8 @@ function buildTerrain(G){
   vec3 g1=texture2D(map,tuv).rgb,g2=texture2D(map,tuv*.31+vec2(.37,.11)).rgb;vec3 gr=mix(g1,g2,.45);
   float nz=texture2D(tRock,tuv*.043+.17).g;float edge=(nz-.3)*2.;
   vec3 lu=mix(texture2D(tLush,tuv*.8).rgb,texture2D(tLush,tuv*.27+.3).rgb,.4);gr=mix(gr,lu,smoothstep(.2,.8,vTint.a+edge*.2)*.85);
-  vec3 ar=mix(texture2D(tArid,tuv*.9).rgb,texture2D(tArid,tuv*.27+.2).rgb,.4);ar=mix(ar,gr*vec3(1.1,1.,.8),.3);gr=mix(gr,ar,smoothstep(.3,.8,vMix.z+edge*.3)*.85);
-  vec3 de=mix(texture2D(tDes,tuv*.7).rgb,texture2D(tDes,tuv*.21+.4).rgb,.4);gr=mix(gr,de,smoothstep(.3,.7,vMix.w+edge*.25));
+  vec3 ar=mix(texture2D(tArid,tuv*.9).rgb,texture2D(tArid,tuv*.27+.2).rgb,.4);ar=mix(ar,gr*vec3(1.1,1.,.8),.38);ar=mix(ar,vec3(lm3(ar)),.24)*vec3(.93,.95,.97);gr=mix(gr,ar,smoothstep(.3,.8,vMix.z+edge*.3)*.85);
+  vec3 de=mix(texture2D(tDes,tuv*.7).rgb,texture2D(tDes,tuv*.21+.4).rgb,.4);de=mix(de,vec3(lm3(de)),.3)*vec3(.92,.93,.95);gr=mix(gr,de,smoothstep(.3,.7,vMix.w+edge*.25));
   vec3 di=mix(texture2D(tDirt,tuv*.9).rgb,texture2D(tDirt,tuv*.23+.5).rgb,.4);vec3 sa=mix(texture2D(tSand,tuv*1.1).rgb,texture2D(tSand,tuv*.3+.2).rgb,.35);
   // roca con proyección biplanar para que las laderas no se estiren
   vec3 an=abs(normalize(vWN));an=pow(an,vec3(4.));an/=an.x+an.y+an.z;
@@ -207,7 +207,7 @@ function buildTerrain(G){
   float od=max(max(-vWUv.x,vWUv.x-1.)*uMap2.x,max(-vWUv.y,vWUv.y-1.)*uMap2.y);diffuseColor.rgb*=1.-.8*smoothstep(0.,6.,od);
   diffuseColor.a=mix(mix(.70,.42,seaK),.96,smoothstep(0.,.42,dp))+fo*.4;`)
    .replace('#include <normal_fragment_maps>',`{vec2 q=vWUv*uMap2;vec3 a=texture2D(normalMap,q*.21+vec2(uTime*.011,uTime*.007)).xyz,b=texture2D(normalMap,q.yx*.47+vec2(-uTime*.017,uTime*.012)).xyz,c=texture2D(normalMap,q*1.25+vec2(uTime*.03,-uTime*.022)).xyz;
-    vec2 wv=((a.xy-.5)*1.5+(b.xy-.5)*1.1+(c.xy-.5)*.7)*mix(.55,1.,seaK);normal=normalize((viewMatrix*vec4(normalize(vec3(wv.x,1.,wv.y)),0.)).xyz);}`)};
+    vec2 wv=((a.xy-.5)*2.4+(b.xy-.5)*1.9+(c.xy-.5)*1.3)*mix(.5,1.,seaK);normal=normalize((viewMatrix*vec4(normalize(vec3(wv.x,1.,wv.y)),0.)).xyz);}`)};
  waterMat.customProgramCacheKey=()=>'water8';
  {const wseg=2,WG=20,ww=(MW+2*WG)*wseg+1,wh=(MH+2*WG)*wseg+1;const P=[],F=[],FL=[],IX=[];const vid=new Int32Array(ww*wh).fill(-1);const near=new Uint8Array(n);
   for(let i=0;i<n;i++)if(G.ter[i]===1||G.ter[i]===2){const x=i%MW,y=(i/MW)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<MW&&yy<MH)near[yy*MW+xx]=1}}
@@ -419,7 +419,7 @@ function charPose(o,e,dt,g,dying){const h=o.ch;const key=o.ck;const pc=(ART._&&A
 function CHRset(h,m,clip,t,pc,mask,carry){CHR.set(h,m,clip,t,pc,mask,carry)}
 function upOf(e){const p=I.G.players[e.owner];return !!(p&&p.up&&p.up[e.type])}
 function bldY(e){const s=e.size;if(B[e.type].coast)return 0;let m=99,M=-99;for(let a=0;a<=2;a++)for(let b=0;b<=2;b++){const h=hT(e.tx+s*a/2,e.ty+s*b/2);m=Math.min(m,h);M=Math.max(M,h)}return B[e.type].trap?m+(M-m)*.7+.015:B[e.type].wall||B[e.type].farm?m:m+(M-m)*.85}
-function plinth(s,o){const m=P(boxD(s-.04,1.1,s-.04),mat([0x6a5a46,0x6f6250,0x77716a,0x77716a,0x6d6a66,0x5d5c5a,0x66676a,0x54585e,0x4a5058][tierOf(o)]||0x77716a));m.position.y=.012;m.castShadow=false;return m}
+const plG={};function plinth(s,o){const t=tierOf(o),mk=t>=8?'poly':t>=5?'concrete':'stone',k=s+mk,geo=plG[k]||(plG[k]=(()=>{const q=new ART.Kit();q.add(ART.prim.box(s-.04,1.1,s-.04,1.2),mk,mk==='stone'?0xb9b0a2:mk==='poly'?0x5c636b:0xa9a69e,0,0,0);return q.geos()[mk]})());const m=new TH.Mesh(geo,ART.M[mk]);m.receiveShadow=true;m.position.y=.012-1.1;m.castShadow=false;return m}
 function createObj(e){let g;
  if(e.kind==='relic'){g=relicModel();unitRoot.add(g);g.traverse(o=>{o.userData.id=e.id});return{g,e,seen:frame,rot:0,owner:null}}
  if(e.kind==='unit'){const up=upOf(e);g=unitModel(e.type,e.owner,up,tierOf(e.owner));unitRoot.add(g);g.traverse(o=>{o.userData.id=e.id});g.userData.id=e.id;const ck=charKey(e);const ob={g,e,seen:frame,rot:-(e.dir||0),owner:e.owner,up,ck,ut:eraOf(e)};
@@ -762,7 +762,7 @@ const DR={ema:1/60,t:0,max:0};
 function dynRes(dt){if(!renderer||dt<=0||dt>.25)return;DR.ema+=(dt-DR.ema)*.05;DR.t+=dt;if(DR.t<1.5)return;DR.t=0;
  const dpr=root.devicePixelRatio||1,top=quality==='low'?1:quality==='medium'?Math.min(1.5,dpr):Math.min(2,dpr);const pr=renderer.getPixelRatio();let np=pr;
  const tf=fpsCap?1/fpsCap:1/60;if(DR.ema>tf*1.12&&lodK>.35)lodK=Math.max(.35,lodK-.22);if(DR.ema>tf*1.18&&pr>1)np=Math.max(1,pr-.15);else if(DR.ema<tf*.9&&pr<top)np=Math.min(top,pr+.1);else if(DR.ema<tf*.9&&lodK<1)lodK=Math.min(1,lodK+.1);if(np!==pr){renderer.setPixelRatio(np);R.resize()}}
-R.render=function(dt,G){frame++;dynRes(dt);ART.timeU.value+=dt;{const tr=tierOf(ME());const pm=tr>=8?ART.TE&&ART.TE.tech:tr>=5?ART.TE&&ART.TE.asphalt:tr>=3?ART.T.cobble:null;paveU.value=1;paveTU.value=pm||ART.T.dirt}
+R.render=function(dt,G){frame++;dynRes(dt);ART.timeU.value+=dt;{const tr=tierOf(ME());const pf=k=>GTX['p'+k]||(GTX['p'+k]=ART.fotoTex&&ART.fotoTex(k)||null),pm=tr>=8?ART.TE&&ART.TE.tech:tr>=5?pf('asphalt')||ART.TE&&ART.TE.asphalt:tr>=3?pf('cobble')||ART.T.cobble:null;paveU.value=1;paveTU.value=pm||GTX.gDirt||ART.T.dirt}
  view.dist+=(view.tdist-view.dist)*Math.min(1,dt*10);if(G)updLight(G.t);updCamera();if(G&&scene)updWeather(dt,G);
  if(G&&world){
   for(const e of G.list){if(e.dead)continue;if(e.kind==='res'){if(e.chg){e.chg=false;updateRes(e)}continue}

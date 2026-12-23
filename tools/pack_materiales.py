@@ -11,13 +11,13 @@ SEL={
  'planks':('old_planks_02',.9,0,(132,104,74),1.),'timber':('dark_wooden_planks',.9,1,(74,56,40),1.),'stone':('rustic_stone_wall',.7,0,(150,140,120),1.2),
  'plaster':('white_plaster_rough_01',.6,0,(216,203,174),.9),'cobble':('cobblestone_floor_08',.9,0,(136,128,116),1.2),'soil':('farm_furrows',.55,0,(92,68,46),1.4),
  'bark':('pine_bark',1.,0,(92,74,58),1.2),'dirt':('dry_ground_rocks',.7,0,(150,120,84),1.1),
- 'brick':('factory_brick',.8,0,(144,84,64),1.),'marble':('marble_01',.6,0,(222,216,202),.6),'zinc':('corrugated_iron',.8,0,(150,157,163),1.),'rust':('worn_corrugated_iron',.8,0,(134,122,112),1.),
+ 'brick':('factory_brick',.8,0,(176,116,94),1.),'marble':('marble_01',.6,0,(222,216,202),.6),'zinc':('corrugated_iron',.8,0,(150,157,163),1.),'rust':('worn_corrugated_iron',.8,0,(134,122,112),1.),
  'concrete':('concrete_wall_008',.6,0,(156,152,143),1.),'asphalt':('asphalt_02',.6,0,(76,76,78),1.),
  # suelo del mapa
- 'gRock':('aerial_rocks_02',1.,0,(118,110,96),1.),'gSand':('aerial_beach_01',1.,0,(204,184,144),1.),'gDirt':('dry_ground_rocks',1.,0,(142,114,80),1.)}
+ 'gRock':('aerial_rocks_02',1.,0,(124,118,104),1.),'gSand':('aerial_beach_01',1.,0,(196,180,150),1.),'gDirt':('dry_ground_rocks',1.,0,(142,114,80),1.)}
 def enc(im,q):
     b=io.BytesIO();im.save(b,'WEBP',quality=q,method=6);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
-CORTE={'thatch':(0,.1,1,1),'soil':(.17,.02,.8,.98)};DESAT={'plaster':.65,'gRock':.5,'tiles':.14,'bark':.4,'stone':.25,'gSand':.2}
+CORTE={'thatch':(0,.1,1,1),'soil':(.17,.02,.8,.98)};DESAT={'plaster':.65,'gRock':.82,'tiles':.14,'bark':.4,'stone':.25,'gSand':.2}
 def costura(x,b=48):
     # tras recortar, funde los bordes para que la textura siga repitiéndose sin junta
     for ax in(0,1):
