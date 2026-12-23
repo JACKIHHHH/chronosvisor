@@ -6,6 +6,6 @@
 
 **Mejor luz.** Sombras más largas, contraste más natural y nubes que cruzan el mapa.
 
-**Más detalle.** Trigales tupidos, tropas con aspecto de tela y árboles con el color de las hojas corregido.
+**Más detalle.** Trigales tupidos, tropas con aspecto de tela y árboles con el color de las hojas corregido. Los bancos de peces nadan.
 
 Si tu equipo va justo, baja la calidad gráfica en Opciones. Las partidas guardadas se conservan, y en red puedes jugar con quien tenga la 8.1 o la 8.2.

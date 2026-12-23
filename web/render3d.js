@@ -277,6 +277,8 @@ function buildNat(items,reg,place,col){const CS=16,groups=new Map();
    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;resRoot.add(im);natChunks.push({m:im,g0:P.g0,g1:P.g1,x:cx,z:cz})}}}
 let lodK=1;// detalle de la vegetación: baja antes que la resolución cuando el equipo va justo
 function natLod(){if(!natChunks.length)return;const far=view.dist>48,R2=(view.dist*.62*lodK+9*lodK)**2;for(const c of natChunks){const d=(c.x-view.tx)**2+(c.z-view.tz)**2;const g=!far&&d<R2?c.g0:c.g1;if(c.m.geometry!==g)c.m.geometry=g}}
+// pez visto desde arriba: cuerpo ahusado con lomo y cola
+const fishG=()=>gc('fishG',()=>{const o=[[.17,0],[.12,.032],[.04,.05],[-.05,.036],[-.115,.012],[-.18,.05],[-.16,0],[-.18,-.05],[-.115,-.012],[-.05,-.036],[.04,-.05],[.12,-.032]],v=[];for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length];v.push(.01,.045,0,b[0],0,b[1],a[0],0,a[1])}const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(v,3));g.setAttribute('uv',new TH.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.computeVertexNormals();return g});
 function buildResources(G){if(!VEG)VEG=ART.trees();metalRes=null;
  const L={tree:[],gold:[],stone:[],berry:[],fish:[]};for(const e of G.list)if(e.kind==='res'&&!e.dead)(L[e.type==='shorefish'?'fish':e.type]||L.fish).push(e);
  const col=new TH.Color();
@@ -312,8 +314,9 @@ function buildResources(G){if(!VEG)VEG=ART.trees();metalRes=null;
  // arbustos de bayas
  const bush=IM(VEG.bush[1],ART.M.leaf,L.berry.length),berry=IM(sphG(.03,1),mat(0xa81c30,{roughness:.35,flatShading:false}),L.berry.length*9,false);
  let ui=0,bj=0;for(const e of L.berry){place(reg(e,bush,ui++,e.tx+.5,0,e.ty+.5,1.5,e.v*9,1.3));for(let q=0;q<9;q++){const a=q*.7+e.v*5,rr2=.12+(q%3)*.08,rec=reg(e,berry,bj++,e.tx+.5+Math.cos(a)*rr2,.2+(q%3)*.09,e.ty+.5+Math.sin(a)*rr2,1,0,1);rec.kind='b'+q;place(rec)}}
- const fishM=IM(gc('fishG',()=>new TH.IcosahedronGeometry(.1,0).scale(1.8,.5,.7)),mat(0x9fb4bd,{metalness:.5,roughness:.35}),L.fish.length*4,false),shoal=IM(gc('shoal',()=>new TH.CircleGeometry(.46,18).rotateX(-Math.PI/2)),fogify(new TH.MeshBasicMaterial({color:0x1d4c63,transparent:true,opacity:.35,depthWrite:false})),L.fish.length,false);
- let fi=0,si2=0;for(const e of L.fish){place(reg(e,shoal,si2++,e.tx+.5,-.17,e.ty+.5,1,0,1));for(let q=0;q<4;q++){const a=e.v*11+q*1.6,rec=reg(e,fishM,fi++,e.tx+.5+Math.cos(a)*.24,-.2,e.ty+.5+Math.sin(a)*.24,1,-a,1);rec.kind='f';place(rec)}}
+ const fishM=IM(fishG(),mat(0x5b7078,{metalness:.35,roughness:.4}),L.fish.length*7,false),shoal=IM(gc('shoal',()=>new TH.CircleGeometry(.46,18).rotateX(-Math.PI/2)),fogify(new TH.MeshBasicMaterial({color:0x1d4c63,transparent:true,opacity:.35,depthWrite:false})),L.fish.length,false);
+ const nada=[];let fi=0,si2=0;for(const e of L.fish){place(reg(e,shoal,si2++,e.tx+.5,-.17,e.ty+.5,1,0,1));for(let q=0;q<7;q++){const rec=reg(e,fishM,fi++,e.tx+.5,-.17,e.ty+.5,.62+.12*((q*5)%4),0,1);rec.kind='f';rec.cx=e.tx+.5;rec.cz=e.ty+.5;rec.a0=e.v*11+q*.62+(q%3)*.5;rec.r=.13+.3*((q*.38+e.v)%1);rec.w=.32+.07*(q%3);nada.push(rec)}}
+ const mueve=t=>{for(const r of nada){const a=r.a0+t*r.w,k=r.r+.03*Math.sin(t*1.1+r.a0*3);r.x=r.cx+Math.cos(a)*k;r.z=r.cz+Math.sin(a)*k;r.ry=-a-Math.PI/2+.18*Math.sin(t*5+r.a0*7);place(r)}fishM.instanceMatrix.needsUpdate=true};mueve(0);let nT=0;fishM.onBeforeRender=()=>{const t=performance.now()/1000;if(nada.length&&t-nT>.03){nT=t;mueve(t)}};
  R._fish=fishM;
  for(const im of instMeshes){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
  stumps=new TH.InstancedMesh(gc('stumpG',()=>{const k=new ART.Kit();k.add(new TH.CylinderGeometry(.08,.1,.1,7).translate(0,.05,0),'bark',0xffffff,0,0,0);return k.geos().bark}),ART.M.bark,L.tree.length+10);stumps.count=0;stumps.receiveShadow=true;resRoot.add(stumps);
@@ -797,7 +800,7 @@ R.icon=function(key0){let key=key0,bt=0;if(key0[0]==='b'||key0[0]==='u'){try{bt=
  else if(k==='b'){m=buildModel(t,0,null,bt)}
  else if(k==='r'){m=new TH.Group();if(t==='tree'){m.add(P(cylG(.055,.09,.55,6),mat(C.WOOD_D)));m.add(P(pine1G(),mat(0x2f5a34)));m.add(P(pine2G(),mat(0x2f5a34)))}
   else if(t==='berry'){m.add(P(bushG(),mat(0x3f6a33)));for(let i=0;i<7;i++)m.add(P(sphG(.05,0),mat(0xc0263b),Math.cos(i)*.27,.2+(i%3)*.1,Math.sin(i)*.27))}
-  else if(t==='fish'||t==='shorefish'){for(let i=0;i<4;i++){const f=P(gc('fishG',()=>new TH.IcosahedronGeometry(.1,0).scale(1.8,.5,.7)),mat(0x9fb4bd,{metalness:.5,roughness:.35}),Math.cos(i*1.6)*.2,.05*i,Math.sin(i*1.6)*.2,-i*1.6);m.add(f)}}
+  else if(t==='fish'||t==='shorefish'){for(let i=0;i<4;i++){const f=P(fishG(),mat(0x7f959c,{metalness:.35,roughness:.4}),Math.cos(i*1.6)*.2,.05*i,Math.sin(i*1.6)*.2,-i*1.6);m.add(f)}}
   else if(t==='relic'){m.add(relicModel())}
   else{const c=t==='gold'?0x8a7a5c:0xb3b0a6;for(let i=0;i<3;i++)m.add(P(rockG(),mat(c),Math.cos(i*2.1)*.2,.05,Math.sin(i*2.1)*.2,i));if(t==='gold')for(let i=0;i<4;i++)m.add(P(nugG(),mat(C.GOLD,{metalness:.75,roughness:.3,emissive:0x3a2800}),Math.cos(i*1.6)*.25,.2,Math.sin(i*1.6)*.25))}}
  iconS.add(m);const box=new TH.Box3().setFromObject(m),sph=box.getBoundingSphere(new TH.Sphere());
