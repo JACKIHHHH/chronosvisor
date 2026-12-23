@@ -6,4 +6,4 @@
 
 **Misiones reescritas.** Los 18 textos son nuevos, más cortos y con datos históricos concretos. Tus misiones superadas y tus partidas guardadas se conservan.
 
-Para jugar en red, todos los jugadores necesitan la 8.2.
+En red puedes jugar con quien tenga la 8.1.

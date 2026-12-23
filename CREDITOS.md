@@ -9,6 +9,8 @@
 ## Datos geográficos
 - **Relieve**: AWS Terrain Tiles (formato *terrarium* de Mapzen). Fuentes: SRTM y GMTED (USGS), ETOPO1 (NOAA), EU-DEM (Copernicus, © Unión Europea), Geoscience Australia, NRCan (Canadá), INEGI (México), Kartverket (Noruega), LINZ (Nueva Zelanda), DEM de Austria y ArcticDEM. Ver [atribución de Mapzen](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 - **Ríos y lagos**: [Natural Earth](https://www.naturalearthdata.com) — dominio público.
+- **Cartas de la campaña**: costa, ríos y lagos de [Natural Earth](https://www.naturalearthdata.com) 1:10m — dominio público.
+- **Tipografías**: Forum y Archivo — SIL Open Font License 1.1.
 - **Color del suelo**: NASA *Blue Marble: Next Generation* (NASA Earth Observatory) — dominio público.
 
 ## Música y efectos de sonido
