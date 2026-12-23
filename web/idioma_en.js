@@ -1168,6 +1168,44 @@ Anfitrión|Host
 anfitrión|host
 tú|you
 (tú)|(you)
+Entrenar 5|Train 5
+Pantalla táctil|Touch screen
+Para jugar a pantalla completa y sin conexión: pulsa Compartir y «Añadir a pantalla de inicio».|To play full screen and offline: tap Share and “Add to Home Screen”.
+Guardando el juego para jugar sin conexión: {} %|Saving the game for offline play: {}%
+Listo para jugar sin conexión.|Ready to play offline.
+Hay una versión nueva: se instalará al volver a abrir el juego.|There is a new version: it will install next time you open the game.
+Entendido|Got it
+∞ Continuo|∞ Continuous
+Construir aquí|Build here
+Cuadro|Box
+Cola|Queue
+Crear grupo|Make group
+Soltar|Deselect
+Arrastra un dedo por el mapa para trazar el muro|Drag a finger across the map to draw the wall
+Arrastra un dedo para encerrar a tus tropas|Drag a finger to box in your troops
+Cola activada: las órdenes se encadenan y puedes sumar unidades|Queue on: orders are chained and you can add units
+Cola desactivada|Queue off
+Un toque|Tap
+Doble toque|Double tap
+Mantener|Hold
+Panel|Panel
+Selecciona. Con tropas seleccionadas, da la orden: mover, atacar, recolectar o construir.|Selects. With troops selected, gives the order: move, attack, gather or build.
+Selecciona todas las unidades de ese tipo en pantalla.|Selects every unit of that type on screen.
+Un dedo mueve el mapa. Dos dedos lo mueven, lo amplían y lo giran.|One finger moves the map. Two fingers move, zoom and rotate it.
+Sobre el mapa, da la orden también sobre tus edificios (entrar, punto de reunión). Si arrastras sin soltar, abres un cuadro de selección.|On the map, gives the order on your own buildings too (enter, rally point). Drag without lifting to open a selection box.
+El siguiente arrastre encierra a las tropas.|The next drag boxes in your troops.
+Encadena órdenes y edificios, y suma unidades a la selección.|Chains orders and buildings, and adds units to the selection.
+Mantén pulsado un botón para ver su ficha, entrenar cinco o activar la producción continua.|Hold a button to see its details, train five or turn on continuous production.
+Toca tu centro urbano y después el botón del aldeano para entrenarlo. Cada aldeano cuesta 50 de comida.|Tap your town centre and then the villager button to train one. Each villager costs 50 food.
+Toca un aldeano para seleccionarlo y después los arbustos de bayas rojas. Para elegir varios, pulsa «Cuadro» y enciérralos con el dedo.|Tap a villager to select it and then the red berry bushes. To pick several, tap “Box” and draw around them.
+Selecciona otro aldeano y toca un árbol para talar madera. Arrastra un dedo para mover el mapa y usa dos para ampliar.|Select another villager and tap a tree to chop wood. Drag one finger to move the map and use two to zoom.
+Con un aldeano seleccionado, toca Casa, arrastra el edificio hasta su sitio y pulsa «Construir aquí». Cada casa da 5 de población.|With a villager selected, tap House, drag the building into place and tap “Build here”. Each house gives 5 population.
+Construye un almacén junto al bosque: los aldeanos entregarán la madera antes.|Build a storehouse next to the forest: villagers will deliver wood sooner.
+Con un aldeano seleccionado, toca el botón de las espadas cruzadas para ver los edificios militares y construye un cuartel.|With a villager selected, tap the crossed swords button to see the military buildings and build a barracks.
+Toca el cuartel y entrena tres hombres de armas. Mantén pulsado un botón para ver su ficha y entrenar varios a la vez.|Tap the barracks and train three men-at-arms. Hold a button to see its details and train several at once.
+Pulsa «Cuadro», encierra a tus tropas y toca «Crear grupo». Después bastará con tocar su número para seleccionarlas.|Tap “Box”, draw around your troops and tap “Make group”. After that, tapping their number selects them.
+Protege la aldea: con aldeanos seleccionados, toca Empalizada y arrastra un dedo por el suelo para trazar un muro.|Protect the village: with villagers selected, tap Palisade and drag a finger along the ground to draw a wall.
+¡Listo! El rival ya no esperará. Selecciona tu ejército, toca el botón de atacar y avanzar y después su territorio. Con «Cola» encadenas órdenes.|Ready! The rival will wait no longer. Select your army, tap the attack-move button and then their territory. With “Queue” you chain orders.
 {} (tú)|{} (you)
 {} de élite|Elite {}
 Todos|Everyone

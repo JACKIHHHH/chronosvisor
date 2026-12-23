@@ -20,8 +20,9 @@ let simAcc=0,REC=null,uiT=0,miniT=0,terT=0,ambT=0,pings=[],curCmds=[],cmdSig=nul
 const AGESHORT=['Oscura','Feudal','Castillos','Imperial','Industrial','Mundial','Atómica','Información','Futuro'];
 const cfg={pop:'200',startAge:'0',civ:'iberos',map:'continental',size:'medium',nAI:1,teams:'ffa',diff:'normal',win:'standard',reveal:'normal',weather:'on'};
 const DEFKEYS={grid:'QWERTASDFGZXCVB'.split(''),idle:'.',tc:'H',army:'M',pause:'P',chat:'Enter',save:'F5'};
+const TACT=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&'ontouchstart'in window);
 const LN=window.CHRONO_LANG,TR=s=>LN?LN.t(s):s,EN=()=>!!LN&&LN.lang==='en';
-const opts={lang:/^(es|gl|ca|eu|ast)/i.test(navigator.language||'es')?'es':'en',quality:'high',music:55,sfx:80,cam:100,edge:true,day:false,fpsCap:60,fps:false,voices:true,cb:false,ui:100,ao:true,shake:true,name:'Jugador',keys:JSON.parse(JSON.stringify(DEFKEYS))};
+const opts={lang:/^(es|gl|ca|eu|ast)/i.test(navigator.language||'es')?'es':'en',quality:TACT?'medium':'high',music:55,sfx:80,cam:100,edge:true,day:false,fpsCap:60,fps:false,voices:true,cb:false,ui:100,ao:true,shake:true,name:'Jugador',keys:JSON.parse(JSON.stringify(DEFKEYS))};
 const tut={on:false,i:0,done:false};
 const keys={},mouse={x:0,y:0,down:false,sx:0,sy:0,drag:false,inside:false};
 const RICON={
@@ -33,7 +34,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 // ---------- almacenamiento (app nativa o navegador)
 const Store={cb:{},n:0,get native(){return!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.store)},
- req(m){return new Promise(res=>{if(!this.native){try{if(m.op==='write'){localStorage.setItem('imperia_'+m.key,m.data);res(true)}else res(localStorage.getItem('imperia_'+m.key))}catch(e){res(null)}return}
+ db(){return this._db||(this._db=new Promise(ok=>{try{const q=indexedDB.open('chronosvisor',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}}))},
+ idb(m){return this.db().then(d=>d?new Promise(ok=>{const w=m.op==='write',s=d.transaction('k',w?'readwrite':'readonly').objectStore('k'),q=w?s.put(m.data,m.key):s.get(m.key);q.onsuccess=()=>ok(w?true:q.result==null?this.old(m):q.result);q.onerror=()=>ok(this.old(m))}):this.old(m)).catch(()=>this.old(m))},
+ old(m){try{if(m.op==='write'){localStorage.setItem('imperia_'+m.key,m.data);return true}return localStorage.getItem('imperia_'+m.key)}catch(e){return null}},
+ req(m){if(!this.native&&TACT)return this.idb(m);return new Promise(res=>{if(!this.native){try{if(m.op==='write'){localStorage.setItem('imperia_'+m.key,m.data);res(true)}else res(localStorage.getItem('imperia_'+m.key))}catch(e){res(null)}return}
   const id=++this.n;this.cb[id]=res;try{window.webkit.messageHandlers.store.postMessage(Object.assign({id},m))}catch(e){delete this.cb[id];res(null)}})},
  write(key,data){return this.req({op:'write',key,data})},read(key){return this.req({op:'read',key})}};
 window.__storeReply=(id,data)=>{const f=Store.cb[id];delete Store.cb[id];if(f)f(data)};
@@ -206,13 +210,13 @@ function refreshCmds(){curCmds=commands();const p=PME(),el=$('cmds');
    b.innerHTML=`<img src="${R.icon(c.icon)}" alt=""><span class="k">${c.id==='del'?'Supr':esc(keyName(gridKey(c.slot)))}</span>`;b.dataset.id=c.id;b.setAttribute('aria-label',c.name);
    b.addEventListener('click',ev=>{AU.init();const cc=curCmds.find(x=>x.id===c.id);if(cc)runCmd(cc,ev)});
    b.addEventListener('contextmenu',ev=>{const cc=curCmds.find(x=>x.id===c.id);if(cc&&cc.alt&&!cc.off){cc.alt();sfx('click');cmdSig=null;refreshUI()}});
-   b.addEventListener('mouseenter',()=>{tipCmd=c.id;showTip()});b.addEventListener('mouseleave',()=>{tipCmd=null;$('tip').hidden=true});el.appendChild(b)}
+   b.addEventListener('mouseenter',()=>{if(performance.now()-tch.t<900)return;tipCmd=c.id;showTip()});touchCmd(b,c.id);b.addEventListener('mouseleave',()=>{tipCmd=null;$('tip').hidden=true});el.appendChild(b)}
   if(tipCmd&&!curCmds.some(c=>c.id===tipCmd)){tipCmd=null;$('tip').hidden=true}}
  const hint=tut.on&&curHint();
  for(const b of el.children){const c=curCmds.find(x=>x.id===b.dataset.id);if(!c)continue;b.classList.toggle('poor',!!c.cost&&!I.canAfford(p,c.cost));b.classList.toggle('on',!!c.on||c.id==='b:'+bm||(c.id==='amove'&&amode)||(c.id==='patrol'&&pmode));b.classList.toggle('hint',!!hint&&c.id===hint);if(!!c.rep!==b.classList.contains('rep')){b.classList.toggle('rep',!!c.rep);const q=b.querySelector('.inf');if(c.rep&&!q)b.insertAdjacentHTML('beforeend','<span class="inf">∞</span>');else if(!c.rep&&q)q.remove()}}
  if(tipCmd&&!paused)showTip()}
 function showTip(){const c=curCmds.find(x=>x.id===tipCmd),t=$('tip');if(!c){t.hidden=true;return}const p=PME();
- t.innerHTML=`<div class="tn">${esc(c.name)}<span class="tk">${c.id==='del'?'Supr':esc(keyName(gridKey(c.slot)))}</span></div>${c.cost?costHTML(c.cost,p):''}<div class="td">${c.desc||''}${c.time?` <span style="color:var(--dim)">· ${c.time} s</span>`:''}</div>${c.strong?`<div class="td" style="color:#b9dca8">${c.strong}</div>`:''}${c.off&&c.req?`<div class="tr">${c.req}</div>`:''}`;
+ t.innerHTML=`<div class="tn">${esc(c.name)}<span class="tk">${c.id==='del'?'Supr':esc(keyName(gridKey(c.slot)))}</span></div>${c.cost?costHTML(c.cost,p):''}<div class="td">${c.desc||''}${c.time?` <span style="color:var(--dim)">· ${c.time} s</span>`:''}</div>${c.strong?`<div class="td" style="color:#b9dca8">${c.strong}</div>`:''}${c.off&&c.req?`<div class="tr">${c.req}</div>`:''}${tch.tip&&!c.off&&(c.alt||c.id.startsWith('u:'))?`<div class="tt"><button data-tx="5">Entrenar 5</button>${c.alt?`<button data-tx="alt"${c.rep?' class="on"':''}>∞ Continuo</button>`:''}</div>`:''}`;
  t.hidden=false;const b=[...$('cmds').children].find(x=>x.dataset.id===tipCmd);if(!b)return;const r=b.getBoundingClientRect();t.style.left=Math.max(8,Math.min(innerWidth-268,r.left+r.width/2-130))+'px';t.style.top=(r.top-t.offsetHeight-10)+'px'}
 // poderes de era: botones con recarga; clic y luego un punto del mapa
 let pwmode=null;
@@ -311,12 +315,16 @@ cv.addEventListener('mousedown',ev=>{AU.init();if(ev.button===1){ev.preventDefau
  if(ev.button===2||(ev.button===0&&ev.ctrlKey)){rightClick(ev);return}
  if(ev.button!==0)return;
  if(bm){if(B[bm].wall&&!B[bm].gate){wallDrag=tileAtMouse();return}place(ev.shiftKey);return}
- if(pwmode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){cmd({c:'power',k:pwmode,x:w.x*T,y:w.z*T});R.marker(w.x,w.z,0xff6a55)}pwmode=null;document.body.classList.remove('targeting');drawPowers(true);return}
- if(dmode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){const ids=own().filter(u=>u.type==='airlift').map(u=>u.id);cmd({c:'right',ids,x:w.x*T,y:w.z*T,tgt:null,q:ev.shiftKey});R.marker(w.x,w.z,0x9fd4ff);sfx('cmd')}dmode=false;cmdSig=null;return}
- if(pmode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){cmd({c:'patrol',ids:sel,x:w.x*T,y:w.z*T,q:ev.shiftKey});R.marker(w.x,w.z,0x8fd0ff);sfx('cmd');ackFor('move')}if(!ev.shiftKey){pmode=false;cmdSig=null}return}
- if(amode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){cmd({c:'amove',ids:sel,x:w.x*T,y:w.z*T,q:ev.shiftKey});R.marker(w.x,w.z,0xff6a55);sfx('cmd');ackFor('atk')}if(!ev.shiftKey){amode=false;pmode=false;cmdSig=null}return}
+ if(aim(ev))return;
  mouse.down=true;mouse.sx=ev.clientX;mouse.sy=ev.clientY;mouse.drag=false});
-window.addEventListener('mousemove',ev=>{if(midDrag!=null){if(!(ev.buttons&4))midDrag=null;else{R.rotate(-(ev.clientX-midDrag)*.0055);midDrag=ev.clientX}}mouse.x=ev.clientX;mouse.y=ev.clientY;mouse.inside=true;if(mouse.down&&Math.hypot(mouse.x-mouse.sx,mouse.y-mouse.sy)>6)mouse.drag=true});
+// poder, paracaídas, patrulla o avance pendientes de un punto del mapa
+function aim(ev){
+ if(pwmode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){cmd({c:'power',k:pwmode,x:w.x*T,y:w.z*T});R.marker(w.x,w.z,0xff6a55)}pwmode=null;document.body.classList.remove('targeting');drawPowers(true);return true}
+ if(dmode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){const ids=own().filter(u=>u.type==='airlift').map(u=>u.id);cmd({c:'right',ids,x:w.x*T,y:w.z*T,tgt:null,q:ev.shiftKey});R.marker(w.x,w.z,0x9fd4ff);sfx('cmd')}dmode=false;cmdSig=null;return true}
+ if(pmode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){cmd({c:'patrol',ids:sel,x:w.x*T,y:w.z*T,q:ev.shiftKey});R.marker(w.x,w.z,0x8fd0ff);sfx('cmd');ackFor('move')}if(!ev.shiftKey){pmode=false;cmdSig=null}return true}
+ if(amode){const w=R.screenToWorld(ev.clientX,ev.clientY);if(w){cmd({c:'amove',ids:sel,x:w.x*T,y:w.z*T,q:ev.shiftKey});R.marker(w.x,w.z,0xff6a55);sfx('cmd');ackFor('atk')}if(!ev.shiftKey){amode=false;pmode=false;cmdSig=null}return true}
+ return false}
+window.addEventListener('mousemove',ev=>{if(performance.now()-tch.t<900)return;if(midDrag!=null){if(!(ev.buttons&4))midDrag=null;else{R.rotate(-(ev.clientX-midDrag)*.0055);midDrag=ev.clientX}}mouse.x=ev.clientX;mouse.y=ev.clientY;mouse.inside=true;if(mouse.down&&Math.hypot(mouse.x-mouse.sx,mouse.y-mouse.sy)>6)mouse.drag=true});
 document.addEventListener('mouseleave',()=>{mouse.inside=false});
 window.addEventListener('mouseup',ev=>{if(ev.button===1)midDrag=null;if(mode!=='play')return;
  if(wallDrag&&ev.button===0){const e=tileAtMouse()||wallDrag;cmd({c:'wall',b:bm,tiles:I.wallLine(wallDrag[0],wallDrag[1],e[0],e[1]),ids:sel,q:ev.shiftKey});wallDrag=null;if(!ev.shiftKey){bm=null;R.setGhost(null);cmdSig=null}return}
@@ -366,6 +374,61 @@ function camKeys(dt){let ax=0,ay=0;if(keys.ArrowLeft)ax-=1;if(keys.ArrowRight)ax
  if(keys.PageUp)R.rotate(dt*1.6);if(keys.PageDown)R.rotate(-dt*1.6);
  if(ax||ay)R.move(ax,ay,dt*1.4*opts.cam/100)}
 
+// ---------- pantalla táctil (iPad)
+// un dedo: toca para seleccionar u ordenar, arrastra para mover el mapa, mantén pulsado para ordenar o abrir un cuadro de selección; dos dedos: mover, ampliar y girar
+const tch={t:-1e9,m:null,q:false,box:false,tip:false,last:0,lx:0,ly:0,bm:null,noClick:0},tev=(x,y)=>({clientX:x,clientY:y,button:0,shiftKey:tch.q,ctrlKey:false});
+function touchOn(){tch.t=performance.now();mouse.inside=false;if(!document.body.classList.contains('touch')){document.body.classList.add('touch');touchBar()}}
+function hit(x,y){let e=entAtScreen(x,y);if(e)return[e,x,y];for(const r of[12,22])for(let i=0;i<8;i++){const X=x+Math.cos(i*.785)*r,Y=y+Math.sin(i*.785)*r;e=entAtScreen(X,Y);if(e&&e.kind!=='res')return[e,X,Y]}return[null,x,y]}
+function tap(x,y){const ev=tev(x,y);if(aim(ev)){touchBar();return}const [e,X,Y]=hit(x,y),now=performance.now(),dbl=now-tch.last<340&&Math.hypot(x-tch.lx,y-tch.ly)<34;tch.last=now;tch.lx=x;tch.ly=y;mouse.sx=X;mouse.sy=Y;
+ const o=own(),us=o.filter(q=>q.kind==='unit'),mine=e&&e.owner===ME(),vs=us.some(q=>q.type==='villager');
+ if(dbl&&mine&&e.kind==='unit'){clickSelect(false,2);return}
+ if(tch.q&&mine&&e.kind==='unit'&&us.length){clickSelect(true,0);return}
+ const work=mine&&vs&&e.kind==='bld'&&(e.bp<1||e.hp<e.maxhp||B[e.type].farm||(B[e.type].drop&&us.some(q=>q.carry&&q.carry.a>0)));
+ if(us.length&&!G.spectate&&!G.replay&&(!mine||work)){rightClick(tev(X,Y));return}
+ clickSelect(false,0)}
+const T1=t=>({x:t.clientX,y:t.clientY});
+function two(ts){const a=ts[0],b=ts[1],dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;return{k:'two',d:Math.hypot(dx,dy)||1,a:Math.atan2(dy,dx),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,r:0}}
+function grab(x0,y0,x1,y1){const a=R.screenToWorld(x0,y0),b=R.screenToWorld(x1,y1);if(a&&b&&Math.hypot(a.x-b.x,a.z-b.z)<40)R.centerOn(R.view.tx+a.x-b.x,R.view.tz+a.z-b.z);else R.pan(x1-x0,y1-y0)}
+function tEnd(){if(tch.m)clearTimeout(tch.m.h);tch.m=null;mouse.down=false;mouse.drag=false}
+cv.addEventListener('touchstart',ev=>{ev.preventDefault();touchOn();AU.init();hideTip();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(inputBlocked())return;
+ if(ev.touches.length>=2){tEnd();wallDrag=null;tch.m=two(ev.touches);return}
+ const {x,y}=T1(ev.touches[0]),m=tch.m={k:null,x,y,sx:x,sy:y};
+ if(bm){if(B[bm].wall&&!B[bm].gate){m.k='wall';mouse.x=x;mouse.y=y;wallDrag=tileAtMouse()}else{m.k='ghost';m.ox=mouse.x-x;m.oy=mouse.y-y;if(Math.hypot(m.ox,m.oy)>90){m.ox=0;m.oy=-50;mouse.x=x;mouse.y=y-50}}return}
+ if(tch.box){m.k='box';mouse.down=true;mouse.drag=false;mouse.sx=mouse.x=x;mouse.sy=mouse.y=y;return}
+ if(!pwmode&&!amode&&!pmode&&!dmode)m.h=setTimeout(()=>{if(tch.m!==m||m.k)return;m.k='long';mouse.down=true;mouse.drag=false;mouse.sx=mouse.x=m.x;mouse.sy=mouse.y=m.y;const w=R.screenToWorld(m.x,m.y);if(w)R.marker(w.x,w.z,0xffffff)},380)},{passive:false});
+cv.addEventListener('touchmove',ev=>{ev.preventDefault();tch.t=performance.now();const m=tch.m;if(!m||mode!=='play')return;
+ if(m.k==='two'){if(ev.touches.length<2)return;const n=two(ev.touches);let da=n.a-m.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;m.r+=da;R.zoom(m.d/n.d);if(Math.abs(m.r)>.16)R.rotate(da);grab(m.x,m.y,n.x,n.y);n.r=m.r;tch.m=n;return}
+ const {x,y}=T1(ev.touches[0]);
+ if(!m.k&&Math.hypot(x-m.sx,y-m.sy)>9){m.k='pan';clearTimeout(m.h)}
+ if(m.k==='pan')grab(m.x,m.y,x,y);else if(m.k==='ghost'){mouse.x=x+m.ox;mouse.y=y+m.oy}else if(m.k){mouse.x=x;mouse.y=y;if(Math.hypot(x-mouse.sx,y-mouse.sy)>10)mouse.drag=true}
+ m.x=x;m.y=y},{passive:false});
+cv.addEventListener('touchend',ev=>{ev.preventDefault();tch.t=performance.now();const m=tch.m;if(!m)return;if(ev.touches.length){if(m.k==='two')tch.m={k:'fin'};return}
+ const drag=mouse.drag;clearTimeout(m.h);tch.m=null;mouse.down=false;if(mode!=='play'||inputBlocked()){mouse.drag=false;return}
+ if(!m.k)tap(m.sx,m.sy);
+ else if(m.k==='wall'&&wallDrag&&bm){const e=tileAtMouse()||wallDrag;cmd({c:'wall',b:bm,tiles:I.wallLine(wallDrag[0],wallDrag[1],e[0],e[1]),ids:sel,q:tch.q});wallDrag=null;if(!tch.q){bm=null;R.setGhost(null);cmdSig=null}}
+ else if(m.k==='long'||m.k==='box'){if(drag)boxSelect(tch.q);else if(m.k==='long'){const h=hit(m.x,m.y);rightClick(tev(h[1],h[2]))}tch.box=false}
+ mouse.drag=false;touchBar()},{passive:false});
+cv.addEventListener('touchcancel',()=>{tEnd();wallDrag=null});
+for(const k of['gesturestart','gesturechange'])document.addEventListener(k,ev=>ev.preventDefault());
+mini.addEventListener('touchstart',ev=>{ev.preventDefault();touchOn();if(mode!=='play'||(paused&&!mp()))return;const w=miniToWorld(ev.touches[0]);R.centerOn(w.x,w.z)},{passive:false});
+mini.addEventListener('touchmove',ev=>{ev.preventDefault();if(mode!=='play')return;const w=miniToWorld(ev.touches[0]);R.centerOn(w.x,w.z)},{passive:false});
+// botones del panel: toque = orden; pulsación larga = ficha con sus opciones
+function hideTip(){if(tch.tip){tch.tip=false;tipCmd=null;$('tip').hidden=true;$('tip').classList.remove('tact')}}
+function touchCmd(b,id){let h=0;b.addEventListener('touchstart',()=>{touchOn();if(tipCmd!==id)hideTip();clearTimeout(h);h=setTimeout(()=>{tch.tip=true;tipCmd=id;$('tip').classList.add('tact');showTip();tch.noClick=performance.now()+900},360)},{passive:true});
+ for(const k of['touchend','touchcancel','touchmove'])b.addEventListener(k,ev=>{if(k!=='touchmove')clearTimeout(h)},{passive:true});b.addEventListener('click',ev=>{if(performance.now()<tch.noClick){ev.stopImmediatePropagation();tch.noClick=0}},true)}
+$('tip').addEventListener('click',ev=>{const b=ev.target.closest('[data-tx]'),c=curCmds.find(x=>x.id===tipCmd);if(!b||!c)return;if(b.dataset.tx==='alt'&&c.alt)c.alt();else runCmd(c,{shiftKey:true});sfx('click');cmdSig=null;hideTip();refreshUI()});
+function touchBar(){const el=$('tbar');if(!el||!document.body.classList.contains('touch'))return;const place_=bm&&!(B[bm].wall&&!B[bm].gate),any=sel.length||bm||amode||pmode||dmode||pwmode,us=G&&own().some(e=>e.kind==='unit');
+ const L=place_?[['ok','Construir aquí','pri'],['no','Cancelar','']]:bm?[['q','Cola',tch.q?'on':''],['no','Cancelar','']]:[['box','Cuadro',tch.box?'on':''],['q','Cola',tch.q?'on':'']].concat(us?[['grp','Crear grupo','']]:[],any?[['no',amode||pmode||dmode||pwmode?'Cancelar':'Soltar','']]:[]);
+ const h=L.map(([k,n,c])=>`<button data-k="${k}" class="${c}">${n}</button>`).join('');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.classList.toggle('mid',!!place_)}
+function touchTick(){if(!document.body.classList.contains('touch'))return;if(bm!==tch.bm){tch.bm=bm;if(bm){mouse.x=innerWidth/2;mouse.y=innerHeight*.42;if(B[bm].wall&&!B[bm].gate)toast('Arrastra un dedo por el mapa para trazar el muro')}}touchBar()}
+$('tbar').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b||mode!=='play')return;const k=b.dataset.k;sfx('click');
+ if(k==='ok')place(tch.q);else if(k==='box'){tch.box=!tch.box;if(tch.box)toast('Arrastra un dedo para encerrar a tus tropas')}else if(k==='q'){tch.q=!tch.q;toast(tch.q?'Cola activada: las órdenes se encadenan y puedes sumar unidades':'Cola desactivada')}
+ else if(k==='grp'){const ids=own().filter(e=>e.kind==='unit').map(e=>e.id);let n=1;while(n<9&&groups[n]&&groups[n].length)n++;groups[n]=ids;toast('Grupo '+n+' asignado');refreshGroups()}
+ else if(k==='no'){if(bm){bm=null;wallDrag=null;R.setGhost(null)}else if(pwmode){pwmode=null;document.body.classList.remove('targeting');drawPowers(true)}else if(amode||pmode||dmode){amode=pmode=dmode=false}else setSel([]);cmdSig=null}
+ refreshUI();touchBar()});
+if(TACT){document.body.classList.add('touch');let wl=null;const awake=()=>{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})};document.addEventListener('touchend',()=>{if(!wl||wl.released)awake()},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!mp()&&G&&!G.over&&$('pause').hidden)pause()});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+
 // ---------- chat (multijugador)
 function openChat(){const c=$('chat');c.hidden=false;const i=$('chatIn');i.value='';i.focus()}
 $('chatIn').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();const t=ev.target.value;ev.target.value='';$('chat').hidden=true;ev.target.blur();if(t.trim())Net.chat(t)}else if(ev.key==='Escape'){$('chat').hidden=true;ev.target.blur()}ev.stopPropagation()});
@@ -378,21 +441,21 @@ function chatLine(from,text,pl){const col=pl>=0&&G&&G.players[pl]?PCOLORS[pl]:'v
 const cnt=t=>G.list.filter(e=>!e.dead&&e.owner===ME()&&e.type===t).length,built=t=>G.bl.some(e=>!e.dead&&e.owner===ME()&&e.type===t&&e.bp>=1),placed=t=>cnt(t)>0;
 const gath=rt=>G.ul.some(e=>!e.dead&&e.owner===ME()&&e.type==='villager'&&e.o.t==='gather'&&e.o.rt===rt);
 const TUT=[
- {t:()=>`Haz clic sobre tu centro urbano y pulsa ${gridKey(0)} para entrenar un aldeano. Cada aldeano cuesta 50 de comida.`,ok:()=>PME().stats.trained>=1||G.bl.some(e=>e.owner===ME()&&e.type==='tc'&&e.q.length),hint:'u:villager'},
- {t:()=>'Arrastra un rectángulo sobre dos aldeanos para seleccionarlos y haz clic derecho sobre los arbustos de bayas rojas.',ok:()=>gath('food')},
- {t:()=>'Selecciona otro aldeano y haz clic derecho sobre un árbol para talar madera.',ok:()=>gath('wood')},
- {t:()=>`Con un aldeano seleccionado, pulsa ${gridKey(0)} (Casa) y haz clic en el suelo. Cada casa da 5 de población.`,ok:()=>placed('house'),hint:'b:house'},
- {t:()=>`Construye un almacén (${gridKey(2)}) junto al bosque: los aldeanos entregarán la madera antes.`,ok:()=>placed('store'),hint:'b:store'},
- {t:()=>`Pulsa ${gridKey(10)} para ver los edificios militares y construye un cuartel (${gridKey(0)}).`,ok:()=>built('barracks'),hint:()=>page===1?'b:barracks':'page'},
- {t:()=>'Selecciona el cuartel y entrena tres hombres de armas.',ok:()=>cnt('militia')>=3,hint:'u:militia'},
- {t:()=>`Asígnales un grupo: selecciónalos y pulsa ⌘ 1. Luego pulsa 1 para recuperarlos, o ${keyName(opts.keys.army)} para todo el ejército.`,ok:()=>!!(groups[1]&&groups[1].length)},
+ {tt:'Toca tu centro urbano y después el botón del aldeano para entrenarlo. Cada aldeano cuesta 50 de comida.',t:()=>`Haz clic sobre tu centro urbano y pulsa ${gridKey(0)} para entrenar un aldeano. Cada aldeano cuesta 50 de comida.`,ok:()=>PME().stats.trained>=1||G.bl.some(e=>e.owner===ME()&&e.type==='tc'&&e.q.length),hint:'u:villager'},
+ {tt:'Toca un aldeano para seleccionarlo y después los arbustos de bayas rojas. Para elegir varios, pulsa «Cuadro» y enciérralos con el dedo.',t:()=>'Arrastra un rectángulo sobre dos aldeanos para seleccionarlos y haz clic derecho sobre los arbustos de bayas rojas.',ok:()=>gath('food')},
+ {tt:'Selecciona otro aldeano y toca un árbol para talar madera. Arrastra un dedo para mover el mapa y usa dos para ampliar.',t:()=>'Selecciona otro aldeano y haz clic derecho sobre un árbol para talar madera.',ok:()=>gath('wood')},
+ {tt:'Con un aldeano seleccionado, toca Casa, arrastra el edificio hasta su sitio y pulsa «Construir aquí». Cada casa da 5 de población.',t:()=>`Con un aldeano seleccionado, pulsa ${gridKey(0)} (Casa) y haz clic en el suelo. Cada casa da 5 de población.`,ok:()=>placed('house'),hint:'b:house'},
+ {tt:'Construye un almacén junto al bosque: los aldeanos entregarán la madera antes.',t:()=>`Construye un almacén (${gridKey(2)}) junto al bosque: los aldeanos entregarán la madera antes.`,ok:()=>placed('store'),hint:'b:store'},
+ {tt:'Con un aldeano seleccionado, toca el botón de las espadas cruzadas para ver los edificios militares y construye un cuartel.',t:()=>`Pulsa ${gridKey(10)} para ver los edificios militares y construye un cuartel (${gridKey(0)}).`,ok:()=>built('barracks'),hint:()=>page===1?'b:barracks':'page'},
+ {tt:'Toca el cuartel y entrena tres hombres de armas. Mantén pulsado un botón para ver su ficha y entrenar varios a la vez.',t:()=>'Selecciona el cuartel y entrena tres hombres de armas.',ok:()=>cnt('militia')>=3,hint:'u:militia'},
+ {tt:'Pulsa «Cuadro», encierra a tus tropas y toca «Crear grupo». Después bastará con tocar su número para seleccionarlas.',t:()=>`Asígnales un grupo: selecciónalos y pulsa ⌘ 1. Luego pulsa 1 para recuperarlos, o ${keyName(opts.keys.army)} para todo el ejército.`,ok:()=>!!(groups[1]&&groups[1].length)},
  {t:()=>'Reúne 500 de comida y avanza a la Edad Feudal desde el centro urbano.',ok:()=>PME().age>=1||PME().aging,hint:'age'},
  {t:()=>'Construye una herrería (página militar) e investiga Forja para mejorar el ataque.',ok:()=>!!(PME().tech.forge||PME().tq.forge),hint:()=>built('smith')?'t:forge':page===1?'b:smith':'page'},
- {t:()=>`Protege la aldea: con aldeanos seleccionados pulsa ${gridKey(7)} (Empalizada) y arrastra sobre el suelo para trazar un muro.`,ok:()=>cnt('palisade')>=5,hint:()=>page?'page':'b:palisade'},
- {t:()=>`¡Listo! El rival ya no esperará. Selecciona tu ejército, pulsa ${gridKey(5)} y haz clic en su territorio. Mayús + clic derecho encadena órdenes.`,ok:()=>false,final:true}
+ {tt:'Protege la aldea: con aldeanos seleccionados, toca Empalizada y arrastra un dedo por el suelo para trazar un muro.',t:()=>`Protege la aldea: con aldeanos seleccionados pulsa ${gridKey(7)} (Empalizada) y arrastra sobre el suelo para trazar un muro.`,ok:()=>cnt('palisade')>=5,hint:()=>page?'page':'b:palisade'},
+ {tt:'¡Listo! El rival ya no esperará. Selecciona tu ejército, toca el botón de atacar y avanzar y después su territorio. Con «Cola» encadenas órdenes.',t:()=>`¡Listo! El rival ya no esperará. Selecciona tu ejército, pulsa ${gridKey(5)} y haz clic en su territorio. Mayús + clic derecho encadena órdenes.`,ok:()=>false,final:true}
 ];
 function curHint(){const s=TUT[tut.i];if(!s||!s.hint)return null;return typeof s.hint==='function'?s.hint():s.hint}
-function showTut(){$('tut').hidden=!tut.on;if(!tut.on)return;const s=TUT[tut.i];$('tutStep').textContent=s.final?'Tutorial completado':'Tutorial · paso '+(tut.i+1)+' de '+(TUT.length-1);$('tutTxt').textContent=s.t();
+function showTut(){$('tut').hidden=!tut.on;if(!tut.on)return;const s=TUT[tut.i];$('tutStep').textContent=s.final?'Tutorial completado':'Tutorial · paso '+(tut.i+1)+' de '+(TUT.length-1);$('tutTxt').textContent=TACT&&s.tt?s.tt:s.t();
  $('tutBar').style.width=(tut.i/(TUT.length-1)*100)+'%';$('tutSkip').textContent=s.final?'Cerrar':'Saltar tutorial';cmdSig=null}
 function tutCheck(){if(!tut.on)return;const s=TUT[tut.i];if(s&&s.ok()){tut.i++;sfx('tech');if(TUT[tut.i].final){for(const k in G.ai)G.ai[k].passive=false;const A=G.ai[1];if(A)A.next=G.t+180}showTut()}}
 $('tutSkip').onclick=()=>{tut.on=false;for(const k in G.ai)G.ai[k].passive=false;$('tut').hidden=true;cmdSig=null};
@@ -755,7 +818,7 @@ function loop(now,id){if(id!=null&&id!==chain)return;
     if(bm&&$('pause').hidden)R.setGhost(bm,ghostTiles());else R.setGhost(null)}
   }
   if(!document.hidden&&mode!=='menu'){R.render(dt,G);drawOverlay()}
-  if(mode==='play'){uiT-=dt;if(uiT<=0){uiT=.12;refreshUI();tutCheck()}achT-=dt;if(achT<=0){achT=4;achTick()}scnT-=dt;if(scnT<=0){scnT=.5;drawScn();if(G.replay&&$('rpT'))$('rpT').textContent=fmtT(G.replay.tick/30)+' / '+fmtT(G.replay.len/30)}if(!mp()&&!G.over&&!G.replay&&G.t-(G.autoT||0)>=60){G.autoT=G.t;autoSave()}miniT-=dt;if(miniT<=0){miniT=.2;drawMini()}terT-=dt;if(terT<=0){terT=3;miniTerrain()}
+  if(mode==='play'){uiT-=dt;if(uiT<=0){uiT=.12;refreshUI();touchTick();tutCheck()}achT-=dt;if(achT<=0){achT=4;achTick()}scnT-=dt;if(scnT<=0){scnT=.5;drawScn();if(G.replay&&$('rpT'))$('rpT').textContent=fmtT(G.replay.tick/30)+' / '+fmtT(G.replay.len/30)}if(!mp()&&!G.over&&!G.replay&&G.t-(G.autoT||0)>=60){G.autoT=G.t;autoSave()}miniT-=dt;if(miniT<=0){miniT=.2;drawMini()}terT-=dt;if(terT<=0){terT=3;miniTerrain()}
    ambT-=dt;if(ambT<=0&&(!paused||mp())){ambT=.3+Math.random()*.25;ambient()}}
   fpsN++;fpsT+=dt;if(fpsT>=.5){if(opts.fps)$('fps').textContent=Math.round(fpsN/fpsT)+' fps';fpsN=0;fpsT=0}
  }catch(err){console.error(err&&err.stack||err);if(!window.__imperr){window.__imperr=1;toast('Error: '+err.message,true)}}
@@ -771,7 +834,7 @@ async function boot(){R.init(cv);R.onThunder=()=>{if(mode==='play')setTimeout(()
  try{cq=JSON.parse(await Store.read('conquest')||'null')||null}catch(e){cq=null}
  try{const s=JSON.parse(await Store.read('setup')||'null');if(s)for(const k in cfg)if(s[k]!=null&&(k!=='map'||MAPS[s[k]]))cfg[k]=s[k]}catch(e){}
  if(ED)await ED.init({Store,sfx,esc,toast:(t,b)=>{const m=$('edMsg');m.textContent=t;m.className=b?'bad':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2600);if(b)sfx('err')},R,play:c=>{$('menu').hidden=true;startGame(c);if(c.scnd)startCine(c.scnd)},back:()=>{showMenu()},changed:()=>{if(marks.map){mineList();descs()}}});
- if(LN)LN.start(opts.lang);applyOpts();setupMenu();
+ if(LN)LN.start(opts.lang,TACT);applyOpts();setupMenu();
  for(const t in U)R.icon('u:'+t);for(const t in B)R.icon('b:'+t);for(const t in RDEF)R.icon('r:'+t);R.icon('r:relic');for(const t in TECH)R.icon('t:'+t);
  ['f_box','f_line','f_column','f_wedge','f_spread','stop','amove','patrol','explore','age1','age2','age3','age4','age5','age6','age7','age8','del','page0','page1','page2','upwall','st0','st1','st2','ungar','bell','unload','buy_food','buy_wood','buy_stone','sell_food','sell_wood','sell_stone'].forEach(t=>R.icon('x:'+t));
  showMenu();last=performance.now();requestAnimationFrame(t=>loop(t,chain));

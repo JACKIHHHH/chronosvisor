@@ -122,6 +122,10 @@ function wire(){const c=$('edC');
  $('edUndo').onclick=()=>un(undo,redo);$('edRedo').onclick=()=>un(redo,undo);$('edFair').onclick=()=>{dep.sfx('click');fair()};$('edFit').onclick=fit;$('edSave').onclick=save;$('edShare').onclick=share;$('edOpen').onclick=()=>{dep.sfx('click');start()};
  $('edPlay').onclick=()=>{if(save())playData(toData(M))};$('edExit').onclick=()=>{dep.sfx('click');if(!saved&&!confirmOnce($('edExit')))return;close()};
  c.addEventListener('contextmenu',e=>e.preventDefault());
+ const pt=new Map();let pz=null;const pair=()=>{const [a,b]=[...pt.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+ for(const k of['pointerup','pointercancel'])c.addEventListener(k,e=>{pt.delete(e.pointerId);if(pz){if(!pt.size)pz=null;e.stopImmediatePropagation()}});
+ c.addEventListener('pointerdown',e=>{if(!M||e.pointerType!=='touch')return;pt.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pt.size===2){if(drag&&!drag.pan&&undo.length){M=undo.pop();dirty=true;side()}drag=null;cur=null;pz=pair();e.stopImmediatePropagation()}else if(pt.size>2||pz)e.stopImmediatePropagation()});
+ c.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!pz)return;e.stopImmediatePropagation();if(pt.size<2)return;const n=pair(),r=c.getBoundingClientRect(),k=Math.max(2,Math.min(48,view.k*n.d/pz.d)),f=k/view.k;view.x=n.x-r.left-(pz.x-r.left-view.x)*f;view.y=n.y-r.top-(pz.y-r.top-view.y)*f;view.k=k;pz=n;req()});
  c.addEventListener('pointerdown',e=>{if(!M)return;c.setPointerCapture(e.pointerId);const [x,y]=toTile(e);if(e.button===1||e.button===2||e.altKey||space){drag={pan:true,x:e.clientX,y:e.clientY};return}if(e.button!==0)return;
   if(tool==='base'){const b=baseAt(x,y);if(b>=0){snap();drag={base:b,ox:x-M.bases[b][0],oy:y-M.bases[b][1]};return}}
   const inside=x>=0&&y>=0&&x<M.n&&y<M.n;if(!inside)return;snap();if(['base','ent','erase'].includes(tool)){drag={one:tool!=='base',lx:x,ly:y};click(x,y)}else{flatH=M.hgt[y*M.n+x];drag={paint:true,lx:x,ly:y};dab(x,y,true)}req()});

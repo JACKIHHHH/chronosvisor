@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chronosvisor: La guerra de las eras</title>
 <style>
 :root{
@@ -273,6 +273,17 @@ body.inmenu:not(.intitle) #menubg{filter:brightness(.5) saturate(.9) blur(3px)}
 #edMsg{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:9px 18px;border-radius:4px 14px 4px 14px;background:rgba(20,18,14,.94);border:1px solid rgba(240,212,147,.4);font-size:13.5px;z-index:3}#edMsg.bad{border-color:#d9786a;color:#f3b3a6}
 #edDlg{position:absolute;z-index:4}#edDlg .box{width:min(640px,calc(100% - 32px))}#edList{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:38vh;overflow:auto}#edList .edhelp{grid-column:1/-1;margin:4px 0}.edm{display:flex;gap:11px;padding:8px;border-radius:4px 12px 4px 12px;border:1px solid rgba(240,212,147,.14);background:rgba(255,255,255,.03)}.edm canvas{width:74px;height:74px;border-radius:3px 8px 3px 8px;flex:none}.edm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.edm>div{min-width:0}.edm small{display:block;margin:1px 0 6px}.edm .btn.sm{padding:4px 8px;font-size:11.5px;margin-right:4px}.ednew{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ednew .edl{grid-template-columns:1fr;gap:4px;margin:0}.ederr{color:#f0a08c;min-height:18px;font-size:13px}
 @media (max-width:1050px){#editor{grid-template-columns:196px 1fr 222px}.edtop input{width:140px}}
+#howT,.tcm{display:none!important}body.touch .kbm{display:none!important}body.touch .tcm{display:block!important}
+/* pantalla táctil */
+#tbar{display:none}body.touch{touch-action:none;-webkit-touch-callout:none}body.touch *{-webkit-tap-highlight-color:transparent}body.touch button,body.touch input,body.touch select{touch-action:manipulation}body.touch :is(.box,.card,.setup,#campList,#achList,.edl1,.edr1,#treeTab,.klist,.slots,#mSetup,#edList,.achbox){touch-action:pan-y}
+body.touch #how{display:none}body.touch #howT{display:grid!important}body.touch .cb .k,body.touch #tip .tk,body.touch.touch #shelterBtn b,body.touch #menu .foot{display:none}
+body.touch:not(.inmenu) #tbar{display:flex;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(218px + env(safe-area-inset-bottom));gap:8px;z-index:7}body.touch:not(.inmenu) #tbar.mid{right:auto;left:50%;transform:translateX(-50%)}
+#tbar button{min-height:48px;padding:0 18px;border-radius:11px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);font-size:14.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}#tbar button.on{background:rgba(216,180,106,.28);border-color:var(--acc);color:var(--acc-2)}#tbar button.pri{background:linear-gradient(180deg,#ecc984,#c89a48);color:#1a1510;border-color:transparent;padding:0 26px}
+#tip.tact{pointer-events:auto}#tip .tt{display:flex;gap:8px;margin-top:10px}#tip .tt button{flex:1;min-height:44px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,255,255,.07);font-weight:600}#tip .tt button.on{border-color:#8affd0;color:#8affd0}
+body.touch .bottom{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}body.touch .chip{min-height:40px;padding:3px 13px}body.touch .ib{min-height:40px;min-width:46px;padding:4px 14px;font-size:14px}body.touch .res{min-width:70px}body.touch #prod .pc{width:48px;height:48px}body.touch #prod .pc img{width:42px;height:42px}body.touch #quick .qb{min-height:44px}
+body.touch .seg button{min-height:40px;padding:8px 14px;font-size:14px}body.touch .btn{min-height:46px}body.touch .btn.sm{min-height:42px;padding:8px 14px}body.touch .tgl{transform:scale(1.2);transform-origin:left}body.touch .grp{min-height:48px;min-width:48px}body.touch input[type=range]{height:36px}body.touch select,body.touch .edg button{min-height:42px}body.touch .edents button{min-height:40px}body.touch input,body.touch textarea{font-size:16px!important}
+@media (max-width:1240px){body.touch #cmds{grid-template-columns:repeat(5,50px);grid-template-rows:repeat(3,50px)}body.touch .cb img{width:42px;height:42px}body.touch:not(.inmenu) #tbar{bottom:calc(206px + env(safe-area-inset-bottom))}body.touch .resbar{gap:0}body.touch .res{min-width:0;padding:3px 8px}}
+@media (max-width:900px){body.touch .minip{width:164px;height:164px}body.touch #mini{width:150px;height:150px}body.touch .info{padding:10px 12px;font-size:12px}body.touch .portrait{display:none}body.touch #quick .qb span{font-size:12px}body.touch .sep{display:none}}
 #campList .chp{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px 2px;color:var(--acc);font:400 19px var(--disp);letter-spacing:.03em}#campList .chp:first-child{padding-top:0}#campList .chp span{font:600 11px var(--ui,inherit);color:var(--mut)}
 #campList .cm{display:flex;gap:10px;align-items:center;text-align:left;padding:9px 12px;border-radius:4px 12px 4px 12px;border:1px solid rgba(240,212,147,.14);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit}
 #campList .cm:hover{border-color:rgba(240,212,147,.4)}#campList .cm.on{border-color:var(--acc);background:rgba(240,212,147,.1)}
@@ -424,6 +435,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
  </footer>
 </div>
 <div id="tip" hidden></div>
+<div id="tbar"></div>
 
 <div id="menubg"></div>
 <div id="menu" class="screen hasbg" hidden>
@@ -442,7 +454,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <button class="mb" data-go="load"><span>Cargar partida</span><small>Ranuras guardadas</small></button>
    <button class="mb" data-go="ach"><span>Logros</span><small>Tu perfil</small></button>
    <button class="mb" data-go="opt"><span>Opciones</span><small>Sonido, gráficos, voz</small></button>
-   <button class="mb" data-go="how"><span>Controles</span><small>Teclado y ratón</small></button>
+   <button class="mb" data-go="how"><span>Controles</span><small class="kbm">Teclado y ratón</small><small class="tcm">Pantalla táctil</small></button>
    <button class="mb quit" data-go="quit" id="mQuit"><span>Salir</span><small>Cerrar Chronosvisor</small></button>
   </nav>
  </div>
@@ -501,6 +513,15 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
 
 <div id="help" class="screen center" hidden>
  <div class="box"><div class="eyebrow">Ayuda</div><h2>Controles</h2>
+  <div class="help" id="howT">
+   <kbd>Un toque</kbd><span>Selecciona. Con tropas seleccionadas, da la orden: mover, atacar, recolectar o construir.</span>
+   <kbd>Doble toque</kbd><span>Selecciona todas las unidades de ese tipo en pantalla.</span>
+   <kbd>Arrastrar</kbd><span>Un dedo mueve el mapa. Dos dedos lo mueven, lo amplían y lo giran.</span>
+   <kbd>Mantener</kbd><span>Sobre el mapa, da la orden también sobre tus edificios (entrar, punto de reunión). Si arrastras sin soltar, abres un cuadro de selección.</span>
+   <kbd>Cuadro</kbd><span>El siguiente arrastre encierra a las tropas.</span>
+   <kbd>Cola</kbd><span>Encadena órdenes y edificios, y suma unidades a la selección.</span>
+   <kbd>Panel</kbd><span>Mantén pulsado un botón para ver su ficha, entrenar cinco o activar la producción continua.</span>
+  </div>
   <div class="help" id="how">
    <kbd>Clic</kbd><span>Seleccionar. Arrastra para seleccionar varias unidades; doble clic selecciona todas las del mismo tipo.</span>
    <kbd>Clic derecho</kbd><span>Mover, recolectar, construir, atacar, curar o convertir (también Ctrl + clic).</span>

@@ -14,11 +14,15 @@ function tr(t,inner){if(!letters.test(t))return t;const c=cache.get(t);if(c!=nul
  if(r==null){if(L.miss&&!inner)L.miss.add(s);else if(L.miss)L.miss.add('  '+s);r=s}
  r=a+r+z;if(cache.size>6000)cache.clear();cache.set(t,r);return r}
 const AT=['title','placeholder','aria-label'];
-function text(n){const v=n.data;if(!v||n.__en===v)return;const p=n.parentNode;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;const r=tr(v);n.__en=r;if(r!==v)n.data=r}
-function attrs(e){for(const k of AT){const v=e.getAttribute&&e.getAttribute(k);if(v&&letters.test(v)){const o=e.__ea||(e.__ea={});if(o[k]===v)continue;const r=tr(v);o[k]=r;if(r!==v)e.setAttribute(k,r)}}}
+function text(n){const v=n.data;if(!v||n.__en===v)return;const p=n.parentNode;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;const r=L.t(v);n.__en=r;if(r!==v)n.data=r}
+function attrs(e){for(const k of AT){const v=e.getAttribute&&e.getAttribute(k);if(v&&letters.test(v)){const o=e.__ea||(e.__ea={});if(o[k]===v)continue;const r=L.t(v);o[k]=r;if(r!==v)e.setAttribute(k,r)}}}
 function walk(e){if(e.nodeType===3){text(e);return}if(e.nodeType!==1)return;attrs(e);for(let c=e.firstChild;c;c=c.nextSibling)walk(c)}
-L.t=s=>L.lang==='en'&&typeof s==='string'?tr(s):s;
-L.start=function(lang){L.lang=lang==='en'?'en':'es';document.documentElement.lang=L.lang;if(L.lang!=='en'||L.on)return;L.on=true;load();walk(document.body);
+// en pantalla táctil, los textos hablan de tocar y no de hacer clic
+const TOC={es:[[/ ?Mayús \+ clic entrena cinco\. Clic derecho: producción continua\./g,' Mantén pulsado el botón para entrenar cinco o producir sin parar.'],[/Mayús \+ clic encarga tres\./g,'Con «Cola» encargas tres.'],[/Mayús \+ clic lo quita\./g,''],[/También con clic derecho en el mapa\./g,''],[/Con Mayús/g,'Con «Cola»'],[/[Hh]az clic dos veces o pulsa Supr dos veces/g,m=>m[0]==='H'?'Toca dos veces':'toca dos veces'],[/Pulsa Supr otra vez/g,'Toca otra vez'],[/Clic derecho sobre |Haz clic derecho en |Clic derecho en |Haz clic en |Haz clic sobre |Clic en /g,'Toca '],[/haz clic derecho sobre |haz clic derecho en |haz clic en |clic derecho sobre |con clic derecho sobre /g,'toca '],[/Con clic derecho en el mapa/g,'Al tocar el mapa'],[/con clic derecho/g,'con un toque'],[/Haz clic/g,'Toca'],[/haz clic/g,'toca'],[/Clic derecho/g,'Un toque'],[/clic derecho/g,'un toque'],[/Clic o Esc para saltar/g,'Toca para saltar'],[/ Toca el mapa para fijar un punto de reunión\./g,' Mantén pulsado el mapa para fijar un punto de reunión.']],
+ en:[[/ ?Shift \+ click trains five\. Right-click: continuous production\./g,' Hold the button to train five or produce without stopping.'],[/Shift \+ click orders three\./g,'With “Queue” you order three.'],[/Shift \+ click removes it\./g,''],[/Right-clicking the map also works\./g,''],[/Hold Shift/g,'Use “Queue”'],[/press Del twice/g,'tap twice'],[/Press Del again/g,'Tap again'],[/Click or Esc to skip/g,'Tap to skip'],[/ Right-click the map to set a rally point\./g,' Hold on the map to set a rally point.'],[/Right-click(ing)?/g,(m,g)=>g?'Tapping':'Tap'],[/right-click(ing)?/g,(m,g)=>g?'tapping':'tap'],[/Click/g,'Tap'],[/click/g,'tap']]};
+function toc(s){if(!/clic|Mayús|Supr|Shift|Del /i.test(s))return s;for(const [a,b] of TOC[L.lang])s=s.replace(a,b);return s}
+L.t=s=>typeof s!=='string'?s:L.lang==='en'?(L.touch?toc(tr(s)):tr(s)):L.touch?toc(s):s;
+L.start=function(lang,touch){L.touch=!!touch;L.lang=lang==='en'?'en':'es';document.documentElement.lang=L.lang;if((L.lang!=='en'&&!L.touch)||L.on)return;L.on=true;load();walk(document.body);
  new MutationObserver(M=>{for(const m of M){if(m.type==='characterData')text(m.target);else if(m.type==='attributes')attrs(m.target);else for(const n of m.addedNodes)walk(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})};
 root.CHRONO_LANG=L;
 })(window);
