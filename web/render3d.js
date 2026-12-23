@@ -187,14 +187,14 @@ function buildTerrain(G){
  const cd=coastDistT(G),dd=new Uint8Array(n*4);for(let i=0;i<n;i++){const v=G.ter[i]===1?Math.min(255,Math.round(cd[i]/5*255)):0;dd[i*4]=v;dd[i*4+1]=WI.seaD[i]<=1.5?255:0;dd[i*4+3]=255}
  if(depthTex)depthTex.dispose();depthTex=new TH.DataTexture(dd,MW,MH);depthTex.magFilter=depthTex.minFilter=TH.LinearFilter;depthTex.needsUpdate=true;
  const wn=T2.wn;wn.repeat.set(MW/5,MH/5);
- waterMat=new TH.MeshStandardMaterial({color:0xffffff,roughness:.07,metalness:0,transparent:true,opacity:1,normalMap:wn,normalScale:new TH.Vector2(.45,.45),envMapIntensity:1.15});
+ waterMat=new TH.MeshStandardMaterial({color:0xffffff,roughness:.07,metalness:0,transparent:true,opacity:1,normalMap:wn,normalScale:new TH.Vector2(.45,.45),envMapIntensity:.72});
  fogify(waterMat);const pw=waterMat.onBeforeCompile;const WU={tDepth:{value:depthTex},uTime:ART.timeU,uMap2:mapU};
  waterMat.onBeforeCompile=sh=>{pw(sh);Object.assign(sh.uniforms,WU);
   sh.vertexShader='attribute float aFoam;attribute vec2 aFlow;varying float vFoam;varying vec2 vFlow;varying vec2 vWUv;\nuniform vec2 uMap2;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFoam=aFoam;vFlow=aFlow;vWUv=(modelMatrix*vec4(position,1.)).xz/uMap2;');
   sh.fragmentShader='uniform sampler2D tDepth;uniform float uTime;uniform vec2 uMap2;varying vec2 vWUv;varying float vFoam;varying vec2 vFlow;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec4 dpt=texture2D(tDepth,vWUv);float dp=dpt.r,seaK=dpt.g;
   vec3 shallow=vec3(.10,.23,.21),mid=vec3(.026,.115,.14),deep=vec3(.007,.042,.072);
-  vec3 wc=mix(shallow,mid,smoothstep(.0,.35,dp));wc=mix(wc,deep,smoothstep(.35,1.,dp));wc=mix(vec3(.045,.10,.085),wc,seaK);
+  vec3 wc=mix(shallow,mid,smoothstep(.0,.35,dp));wc=mix(wc,deep,smoothstep(.35,1.,dp));wc=mix(vec3(.028,.095,.092),wc,seaK);
   vec2 wp=vWUv*uMap2;
   // espuma: rompientes que avanzan hacia la orilla, deshechas por el propio oleaje
   float fn=texture2D(normalMap,wp*.55+uTime*.012).r*.55+texture2D(normalMap,wp*1.7-uTime*.02).g*.45;float sw=fract(uTime*.11-dp*3.4+fn*.35);
@@ -205,7 +205,7 @@ function buildTerrain(G){
   fo+=vFoam*(.35+.75*streak);
   diffuseColor.rgb=mix(wc,vec3(.92,.95,.93),clamp(fo,0.,1.)*.85);
   float od=max(max(-vWUv.x,vWUv.x-1.)*uMap2.x,max(-vWUv.y,vWUv.y-1.)*uMap2.y);diffuseColor.rgb*=1.-.8*smoothstep(0.,6.,od);
-  diffuseColor.a=mix(mix(.70,.42,seaK),.96,smoothstep(0.,.42,dp))+fo*.4;`)
+  diffuseColor.a=mix(mix(.84,.46,seaK),.96,smoothstep(0.,.42,dp))+fo*.4;`)
    .replace('#include <normal_fragment_maps>',`{vec2 q=vWUv*uMap2;vec3 a=texture2D(normalMap,q*.21+vec2(uTime*.011,uTime*.007)).xyz,b=texture2D(normalMap,q.yx*.47+vec2(-uTime*.017,uTime*.012)).xyz,c=texture2D(normalMap,q*1.25+vec2(uTime*.03,-uTime*.022)).xyz;
     vec2 wv=((a.xy-.5)*2.4+(b.xy-.5)*1.9+(c.xy-.5)*1.3)*mix(.5,1.,seaK);normal=normalize((viewMatrix*vec4(normalize(vec3(wv.x,1.,wv.y)),0.)).xyz);}`)};
  waterMat.customProgramCacheKey=()=>'water8';

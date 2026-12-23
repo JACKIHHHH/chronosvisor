@@ -41,9 +41,9 @@ function makeMaterials(tex){
   sh.fragmentShader=`varying vec3 vTint,vP0;varying float vGlow;
 float ch3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float cn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ch3(i),ch3(i+vec3(1,0,0)),f.x),mix(ch3(i+vec3(0,1,0)),ch3(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch3(i+vec3(0,0,1)),ch3(i+vec3(1,0,1)),f.x),mix(ch3(i+vec3(0,1,1)),ch3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-`+sh.fragmentShader.replace('#include <color_fragment>',`float cw=cn3(vP0*17.)*.55+cn3(vP0*46.)*.45;diffuseColor.rgb*=vTint*(.66+.6*cw)*mix(.7,1.,smoothstep(.0,.24,vP0.y));`)
+`+sh.fragmentShader.replace('#include <color_fragment>',`float cw=cn3(vP0*17.)*.55+cn3(vP0*46.)*.45;diffuseColor.rgb*=vTint*(.8+.36*cw)*mix(.7,1.,smoothstep(.0,.24,vP0.y));`)
    // arrugas y grosor de la tela: relieve por derivadas, sin texturas
-   .replace('#include <normal_fragment_maps>',`{float hf=cn3(vP0*vec3(34.,9.,34.))*.014+cn3(vP0*vec3(70.,40.,70.))*.004;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hf)*r1+dFdy(hf)*r2);normal=normalize(abs(dt)*normal-gg);}`)
+   .replace('#include <normal_fragment_maps>',`{float hf=cn3(vP0*vec3(34.,9.,34.))*.006+cn3(vP0*vec3(70.,40.,70.))*.002;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hf)*r1+dFdy(hf)*r2);normal=normalize(abs(dt)*normal-gg);}`)
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vTint*vGlow*1.8;')};
  m.customProgramCacheKey=()=>'vat3';
  const d=new TH.MeshDepthMaterial({depthPacking:TH.RGBADepthPacking});
