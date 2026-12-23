@@ -25,7 +25,7 @@ Segunda tanda del 23-12-2026. Todo lo marcado está hecho y probado.
 
 ## Pulido
 - [x] **Juego en inglés**: Opciones → Idioma. Las voces grabadas solo están en español; en inglés habla la voz del sistema.
-- [x] Mongoles suavizados: del 67 % de victorias al 46 % (56 partidas de IA contra IA).
+- [x] Mongoles suavizados: del 67 % de victorias al 42 % (84 partidas de IA contra IA).
 - [x] Dibujado más ligero en batallas grandes: sombras con menos muestras y geometría simplificada, y suavizado de bordes 2× en pantallas Retina. Medido en el Mac con Electron: aldea 65 → 83 fps, batalla de 200 unidades 44 → 50 (y con más resolución), mapa gigante 67 → 87.
 - [x] Iconos de unidades más grandes y menú que se adapta a pantallas pequeñas.
 
