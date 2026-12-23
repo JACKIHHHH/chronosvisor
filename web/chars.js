@@ -11,7 +11,7 @@ const VHEAD=`
 uniform highp sampler2D uVat;
 attribute vec4 aSkin;attribute vec4 aW;attribute vec4 aCol;attribute float aPart;
 attribute vec4 iClip;attribute vec4 iMisc;attribute vec3 iTeam;attribute vec3 iCarry;
-varying vec3 vTint;varying float vGlow;varying vec3 vTeamC;mat4 vS;
+varying vec3 vTint,vP0;varying float vGlow;varying vec3 vTeamC;mat4 vS;
 vec4 vatRow(int x,int y0,int y1,float a){return mix(texelFetch(uVat,ivec2(x,y0),0),texelFetch(uVat,ivec2(x,y1),0),a);}
 mat4 vatBone(float b,int y0,int y1,float a){int x=int(b)*3;vec4 r0=vatRow(x,y0,y1,a),r1=vatRow(x+1,y0,y1,a),r2=vatRow(x+2,y0,y1,a);
  return mat4(vec4(r0.x,r1.x,r2.x,0.),vec4(r0.y,r1.y,r2.y,0.),vec4(r0.z,r1.z,r2.z,0.),vec4(r0.w,r1.w,r2.w,1.));}

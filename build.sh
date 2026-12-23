@@ -14,7 +14,7 @@ lipo -create build/imperia-arm64 build/imperia-x86 -output "$APP/Contents/MacOS/
 
 echo "› Copiando juego"
 mkdir -p "$APP/Contents/Resources/web/voces" "$APP/Contents/Resources/web/musica" "$APP/Contents/Resources/web/sfx"; cp -R web/voces/ "$APP/Contents/Resources/web/voces/" 2>/dev/null || true; cp -R web/musica/ "$APP/Contents/Resources/web/musica/" 2>/dev/null || true; cp -R web/sfx/ "$APP/Contents/Resources/web/sfx/" 2>/dev/null || true
-cp web/index.html web/three.min.js web/game.js web/art.js web/art_eras.js web/art_units.js web/chars_data.js web/chars.js web/maps_data.js web/nature_data.js web/nature.js web/terrain_data.js web/render3d.js web/audio.js web/net.js web/ui.js web/campaign.js web/editor.js web/idioma.js web/idioma_en.js web/conquest.js web/logros.js web/carta.js web/cartas_data.js "$APP/Contents/Resources/web/"
+cp web/index.html web/three.min.js web/game.js web/materiales_data.js web/art.js web/art_eras.js web/art_units.js web/chars_data.js web/chars.js web/maps_data.js web/nature_data.js web/nature.js web/terrain_data.js web/render3d.js web/audio.js web/net.js web/ui.js web/campaign.js web/editor.js web/idioma.js web/idioma_en.js web/conquest.js web/logros.js web/carta.js web/cartas_data.js "$APP/Contents/Resources/web/"
 
 cp -R web/menu web/fuentes "$APP/Contents/Resources/web/"
 

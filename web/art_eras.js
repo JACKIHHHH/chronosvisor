@@ -52,6 +52,8 @@ A.initEras=function(){const t0=performance.now();
  M.holo=new TH.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42,blending:TH.AdditiveBlending,depthWrite:false,side:TH.DoubleSide,toneMapped:false});
  M.holoWire=new TH.MeshBasicMaterial({color:0x5fe6ff,wireframe:true,transparent:true,opacity:.55,depthWrite:false,toneMapped:false});
  M.green=std({map:M.leaf&&M.leaf.map,roughness:.9});
+ if(root.CHRONO_MATERIALES)for(const k of['brick','marble','zinc','rust','concrete','asphalt'])A.foto(M[k],k,k==='zinc'?{rough:.62}:k==='marble'?{rough:.7}:null);
+ for(const k of['brick','marble','concrete'])A.patina(M[k],.85,.8);for(const k of['zinc','rust'])A.patina(M[k],.7,0);A.patina(M.asphalt,.7,0);A.patina(M.steel,.55,.45);A.patina(M.panel,.4,.35);A.patina(M.camo,.5,.2);A.patina(M.poly,.2,.25);
  A.msEras=performance.now()-t0};
 
 // ---------- estilo por edad
