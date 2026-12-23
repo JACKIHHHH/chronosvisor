@@ -1,5 +1,7 @@
 # Chronosvisor: La guerra de las eras
 
+**[Web del juego](https://jackihhhh.github.io/chronosvisor/)**
+
 Juego de estrategia en tiempo real en 3D, en español e inglés, para **macOS** y **Windows**: nueve edades de la Edad Oscura al año 2100, mapas de continentes con relieve y ríos reales, campaña, partidas contra la IA, multijugador por Internet y en red local.
 
 ![Menú principal](docs/menu.jpg)

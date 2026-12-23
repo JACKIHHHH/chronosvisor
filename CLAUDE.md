@@ -49,3 +49,5 @@ Añade `test_<mejora>.js` por cada mejora nueva (simulación sin render). Para l
 6. Deja la memoria en la bóveda: `~/Movies/claude/md/40 Informática y tecnología/Informes Claude/memoria_<fecha>_chronosvisor-<v>.md` y su línea en `_INDICE.md`.
 
 Servidor online (Cloudflare Worker): `online/` (ver `online/README.md`); si cambia el protocolo de `net.js`, redespliega el Worker y prueba `test_net.js` y `pruebas/mp_online.sh`.
+
+Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al publicar una versión, actualiza en su `index.html` los enlaces de descarga, los tamaños y el número de versión.
