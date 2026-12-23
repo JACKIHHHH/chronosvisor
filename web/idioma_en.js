@@ -83,7 +83,7 @@ Mundial|World War
 Atómica|Atomic
 Información|Information
 Futuro|Future
-Siglo V|5th century
+Siglo V|5th c.
 Siglo XIII|13th century
 s. V|5th c.
 s. XI|11th c.
@@ -554,11 +554,8 @@ Mediano|Medium
 Grande|Large
 Enorme|Huge
 Gigante|Giant
-El despertar de Iberia|The awakening of Iberia
 Tú|You
 Reino franco|Frankish kingdom
-El Chronosvisor se enciende por primera vez. La imagen tiembla y aparece la península ibérica tras la caída de Roma.|The Chronosvisor lights up for the first time. The image flickers and the Iberian peninsula appears after the fall of Rome.
-Un pequeño poblado necesita crecer. Reúne comida y madera, levanta un cuartel y lleva a tu pueblo a la Edad Feudal antes de que los francos se fijen en vosotros.|A small settlement needs to grow. Gather food and wood, raise a barracks and lead your people to the Feudal Age before the Franks take notice.
 Ten 12 aldeanos|Have 12 villagers
 Construye un cuartel|Build a barracks
 Avanza a la Edad Feudal|Advance to the Feudal Age
@@ -567,9 +564,6 @@ Construye casas: cada una da espacio para cinco personas más.|Build houses: eac
 Con 500 de comida podrás avanzar a la Edad Feudal desde el centro urbano.|With 500 food you can advance to the Feudal Age from the town centre.
 Crónica|Chronicle
 La Compañía Catalana|The Catalan Company
-Señores de Anatolia|Lords of Anatolia
-Los almogávares, infantería ligera temida en todo el Mediterráneo, cruzan el mar como mercenarios al servicio de Bizancio.|The almogavars, light infantry feared across the Mediterranean, cross the sea as mercenaries in the service of Byzantium.
-El enemigo se ha atrincherado tras un castillo. Forma una compañía de almogávares en tu propio castillo y derriba su fortaleza.|The enemy has dug in behind a castle. Raise a company of almogavars in your own castle and bring down their fortress.
 Entrena 10 almogávares|Train 10 almogavars
 Destruye el castillo enemigo|Destroy the enemy castle
 Construye un castillo (pestaña militar de los aldeanos) para entrenar almogávares.|Build a castle (villagers' military page) to train almogavars.
@@ -577,66 +571,43 @@ Construye un castillo (pestaña militar de los aldeanos) para entrenar almogáva
 Granada|Granada
 Corona de Aragón|Crown of Aragon
 Reino nazarí|Nasrid kingdom
-Final de la Reconquista. Granada es el último reino nazarí de la península, protegido por fortalezas y torres.|The end of the Reconquista. Granada is the last Nasrid kingdom on the peninsula, protected by fortresses and towers.
-Con tu aliado aragonés, rinde sus dos fortalezas y su centro urbano antes de que pasen 40 minutos.|With your Aragonese ally, take its two fortresses and its town centre within 40 minutes.
 Destruye las fortalezas nazaríes|Destroy the Nasrid fortresses
 Toma el centro urbano de Granada|Take the town centre of Granada
 Las bombardas del taller de asedio derriban murallas y castillos.|Bombards from the siege workshop bring down walls and castles.
 Quedan {} minutos.|{} minutes left.
 ¡Solo 2 minutos!|Only 2 minutes!
 Flota francesa|French fleet
-Frente al cabo de Trafalgar, la flota combinada hispano-francesa se enfrenta a la armada británica.|Off Cape Trafalgar, the combined Spanish and French fleet faces the British navy.
-Domina el mar: construye muelles y hunde 12 buques enemigos. Protege tu ciudad.|Rule the sea: build docks and sink 12 enemy ships. Protect your city.
 Hunde 12 barcos británicos|Sink 12 British ships
 Construye muelles en la costa y entrena buques de guerra.|Build docks on the coast and train warships.
 ¡Buques británicos a la vista!|British ships in sight!
 El Dos de Mayo|The Second of May
 Ejército imperial francés|French Imperial Army
-Madrid se levanta contra las tropas napoleónicas. Empieza la guerra de la Independencia.|Madrid rises against Napoleon's troops. The Peninsular War begins.
-Resiste 15 minutos las oleadas francesas sin perder tu centro urbano. Cada oleada será mayor que la anterior.|Hold out for 15 minutes against the French waves without losing your town centre. Each wave will be bigger than the last.
 Resiste {} minutos|Hold out for {} minutes
 Fortifica tu ciudad: torres, murallas y tropas. La primera oleada llega en dos minutos.|Fortify your city: towers, walls and troops. The first wave arrives in two minutes.
 ¡Las tropas francesas avanzan!|The French troops are advancing!
 ¡Aguanta! Ya falta poco.|Hold on! Not long now.
-Frente occidental|Western Front
 Fuerza Expedicionaria|Expeditionary Force
 Imperio alemán|German Empire
-Europa está en guerra y el frente se ha estancado en las trincheras.|Europe is at war and the front is bogged down in the trenches.
-Rompe el frente: destruye los dos búnkeres de mando enemigos antes de 45 minutos.|Break the front: destroy both enemy command bunkers within 45 minutes.
 Destruye los búnkeres de mando enemigos|Destroy the enemy command bunkers
-Los obuses y los tanques son la clave para romper las defensas.|Howitzers and tanks are the key to breaking the defences.
 Carrera atómica|Atomic race
 Bloque occidental|Western Bloc
 Bloque oriental|Eastern Bloc
-Empieza la era espacial. Las grandes potencias compiten por un logro que cambie la historia.|The space age begins. The great powers compete for an achievement that will change history.
-Construye una maravilla y mantenla en pie 5 minutos. Los dos bloques intentarán impedirlo.|Build a wonder and keep it standing for 5 minutes. Both blocs will try to stop you.
 Construye una maravilla y defiéndela 5 minutos|Build a wonder and defend it for 5 minutes
 Una maravilla cuesta 1000 de madera, oro y piedra. Protégela con defensas.|A wonder costs 1000 wood, gold and stone. Protect it with defences.
-La guerra de la información|The information war
 Aliado|Ally
 Consorcio del Norte|Northern Consortium
 Consorcio del Sur|Southern Consortium
-Drones, satélites y misiles guiados. Dos consorcios quieren controlar Asia.|Drones, satellites and guided missiles. Two consortiums want to control Asia.
-Con tu aliado, derrota a los dos consorcios.|With your ally, defeat both consortiums.
 Derrota a los dos consorcios|Defeat both consortiums
 Los misiles guiados (cuartel) destrozan tanques; los tiradores de precisión, la infantería.|Guided missiles (barracks) wreck tanks; snipers wreck infantry.
 Dominio de Oceanía|Dominion of Oceania
 Federación del Pacífico|Pacific Federation
-El Chronosvisor muestra el futuro: exosoldados, mechs y cañones de plasma.|The Chronosvisor shows the future: exo-soldiers, mechs and plasma cannons.
-Dos potencias luchan por el último continente. Derrótalas a ambas para cerrar la crónica.|Two powers fight for the last continent. Defeat them both to close the chronicle.
 Derrota a las dos potencias|Defeat both powers
-Última misión. Los cañones de riel derriban cualquier fortaleza.|Final mission. Railguns bring down any fortress.
-Junio del año 793. Unas velas aparecen frente a la costa de Northumbria, donde un monasterio guarda sus tesoros sin apenas defensas.|June 793. Sails appear off the coast of Northumbria, where a monastery keeps its treasures with hardly any defences.
-Cruza el mar con tus barcos, saquea el monasterio y vuelve con el botín: 1500 de oro en tus arcas.|Cross the sea with your ships, sack the monastery and return with the loot: 1500 gold in your coffers.
 Ten un barco de transporte|Have a transport ship
 Saquea el monasterio|Sack the monastery
 Reúne 1500 de oro|Gather 1500 gold
 Construye un muelle, entrena un transporte y embarca a tus berserkers con clic derecho.|Build a dock, train a transport and board your berserkers with a right-click.
 Los berserkers se curan solos: retíralos un momento si van mal.|Berserkers heal themselves: pull them back for a moment if things go badly.
-El asedio de París|The siege of Paris
 Carlos el Calvo|Charles the Bald
-Finales de marzo del 845. Una flota de 120 barcos remonta el Sena. Las crónicas llaman Reginherus a su jefe; las sagas lo confundirán con Ragnar Lodbrok.|Late March 845. A fleet of 120 ships sails up the Seine. The chronicles call its leader Reginherus; the sagas will confuse him with Ragnar Lothbrok.
-Llama a tu héroe, abate a las tropas del rey y derriba el castillo. Los francos pagarán por la paz.|Call your hero, beat the king's troops and bring down the castle. The Franks will pay for peace.
 Llama a Ragnar en tu castillo|Call Ragnar at your castle
 Derrota a 25 soldados francos|Defeat 25 Frankish soldiers
 Destruye el castillo de París|Destroy the castle of Paris
@@ -644,29 +615,19 @@ Un héroe hace más fuertes a las tropas que luchan a su lado. Entrénalo en el 
 ¡El rey franco envía a su caballería!|The Frankish king sends his cavalry!
 El gran ejército|The great army
 Jefes daneses|Danish chieftains
-Las bandas dispersas se han unido en un gran ejército. Ya no vienen a saquear: vienen a quedarse.|The scattered bands have joined into a great army. They no longer come to raid: they come to stay.
-En noviembre del 866 cae York. Con tus aliados daneses, somete a los dos reinos anglosajones.|In November 866 York falls. With your Danish allies, subdue the two Anglo-Saxon kingdoms.
 Derrota a Northumbria y a Mercia|Defeat Northumbria and Mercia
-Coordina el ataque con tus aliados: si os defendéis por separado, os vencerán por separado.|Coordinate the attack with your allies: if you fight apart, you will be beaten apart.
 La colina roja|The red hill
 Castilla|Castile
-Alhamar, primer emir nazarí, elige una colina de tierra roja sobre Granada para levantar su palacio.|Muhammad I, the first Nasrid emir, chooses a hill of red earth above Granada to raise his palace.
-Construye la Alhambra, tu maravilla, y mantenla en pie cinco minutos. Castilla no se quedará mirando.|Build the Alhambra, your wonder, and keep it standing for five minutes. Castile will not just watch.
 Levanta la Alhambra (maravilla) y defiéndela 5 minutos|Raise the Alhambra (wonder) and defend it for 5 minutes
 Tus aldeanos extraen el oro más rápido. Reúne 1000 de madera, oro y piedra para la maravilla.|Your villagers mine gold faster. Gather 1000 wood, gold and stone for the wonder.
 ¡Los castellanos atacan la colina!|The Castilians are attacking the hill!
-El desastre de Moclín|The disaster of Moclín
 Infante Sancho|Infante Sancho
-Junio de 1280. El infante Sancho entra en la Vega de Granada con los caballeros de la Orden de Santiago.|June 1280. Infante Sancho enters the plain of Granada with the knights of the Order of Santiago.
-Atráelos y rodéalos con tus jinetes zenetes: derrota a 15 jinetes castellanos antes de que pase media hora.|Lure them in and surround them with your Zenata riders: defeat 15 Castilian horsemen within half an hour.
 Entrena 8 jinetes zenetes|Train 8 Zenata riders
 Derrota a 15 jinetes castellanos|Defeat 15 Castilian horsemen
 Los jinetes zenetes lanzan jabalinas: dispara y retírate, no te dejes alcanzar.|Zenata riders throw javelins: shoot and fall back, don't get caught.
 ¡La caballería de Santiago se acerca!|The cavalry of Santiago approaches!
 La Axarquía|The Axarquía
 Ejército castellano|Castilian army
-Marzo de 1483. Tres mil jinetes y mil infantes castellanos se internan en los montes de Málaga. Los esperáis en los barrancos.|March 1483. Three thousand Castilian horse and a thousand foot enter the hills of Málaga. You wait for them in the ravines.
-Aguanta 14 minutos el avance castellano y derrota a 40 soldados.|Withstand the Castilian advance for 14 minutes and defeat 40 soldiers.
 Derrota a {} soldados|Defeat {} soldiers
 Derrota a {} soldados enemigos|Defeat {} enemy soldiers
 Tus torres y castillos tienen más alcance que los suyos. Aprovecha el terreno alto.|Your towers and castles outrange theirs. Use the high ground.
@@ -675,23 +636,14 @@ Tus torres y castillos tienen más alcance que los suyos. Aprovecha el terreno a
 Un solo pueblo|One people
 Tribu rival del este|Rival eastern tribe
 Tribu rival del oeste|Rival western tribe
-La estepa está partida en tribus enfrentadas. Temuyín quiere reunirlas bajo una sola bandera.|The steppe is split into feuding tribes. Temujin wants to unite them under one banner.
-Vence a las dos tribus rivales. Después, la gran asamblea te dará un nombre nuevo: Gengis Kan.|Defeat the two rival tribes. Then the great assembly will give you a new name: Genghis Khan.
 Somete a las dos tribus rivales|Subdue both rival tribes
-Tu caballería es la más rápida del juego: explora, golpea y desaparece.|Your cavalry is the fastest in the game: scout, strike and vanish.
 Samarcanda|Samarkand
-Imperio corasmio|Khwarazmian Empire
-Bujará ha caído en febrero. Ahora le toca a la capital corasmia, Samarcanda, defendida por una gran guarnición y una ciudadela.|Bukhara fell in February. Now it is the turn of the Khwarazmian capital, Samarkand, defended by a large garrison and a citadel.
-Los ingenieros de asedio viajan con tu ejército. Derriba la ciudadela y las torres antes de 35 minutos.|Siege engineers travel with your army. Bring down the citadel and the towers within 35 minutes.
 Derriba la ciudadela|Bring down the citadel
 Destruye todas las torres|Destroy every tower
 Los mangudai destrozan las máquinas de asedio; para los muros necesitarás arietes.|Mangudai wreck siege engines; for the walls you will need rams.
 ¡La guarnición hace una salida!|The garrison is making a sortie!
-El puente de Mohi|The bridge at Mohi
 Reino de Hungría|Kingdom of Hungary
 Caballeros aliados|Allied knights
-Abril de 1241. El ejército de Batu Kan se repliega hasta el río Sajó y espera allí al rey Bela IV de Hungría.|April 1241. Batu Khan's army withdraws to the river Sajó and waits there for King Béla IV of Hungary.
-Llama a tu héroe, derrota a 60 soldados y arrasa el centro urbano húngaro.|Call your hero, defeat 60 soldiers and raze the Hungarian town centre.
 Llama a tu héroe|Call your hero
 Destruye los centros urbanos húngaros|Destroy the Hungarian town centres
 Finge la retirada: dispara mientras cabalgas y haz que la caballería pesada te persiga.|Feign retreat: shoot as you ride and make the heavy cavalry chase you.
@@ -1169,6 +1121,115 @@ anfitrión|host
 tú|you
 (tú)|(you)
 Entrenar 5|Train 5
+Versión 8.2|Version 8.2
+Editor de mapas|Map editor
+Otro mapa|Another map
+Superada|Completed
+Época|Age
+Aliados|Allies
+Límite|Time limit
+Nueve edades|Nine ages
+Has ganado la conquista|You have won the conquest
+Has perdido la conquista|You have lost the conquest
+Son quince territorios y cinco civilizaciones. En tu turno eliges un territorio vecino y juegas la batalla en su mapa. Luego mueven los demás, y alguno puede atacarte. Cada dos turnos se avanza de época.|There are fifteen territories and five civilisations. On your turn you pick a neighbouring territory and fight the battle on its map. Then the others move, and one of them may attack you. The age advances every two turns.
+Tierra de nadie|No man’s land
+El Somme|The Somme
+Los consorcios|The consortiums
+El último continente|The last continent
+París|Paris
+Moclín|Moclín
+Temuyín|Temüjin
+Mohi|Mohi
+Beyes de Anatolia|Beys of Anatolia
+Corasmia|Khwarazm
+Roma ya no cobra impuestos en el valle, pero tampoco manda soldados. Tienes un centro urbano, unas chozas por levantar y vecinos con ganas de comer.|Rome no longer collects taxes in the valley, but it sends no soldiers either. You have a town centre, some huts still to build and hungry neighbours.
+Junta a doce aldeanos, construye un cuartel y pasa a la Edad Feudal. Los francos están al norte y todavía no han reparado en ti.|Gather twelve villagers, build a barracks and reach the Feudal Age. The Franks are to the north and have not noticed you yet.
+En septiembre Roger de Flor ha desembarcado en Constantinopla con cuatro mil almogávares y mil quinientos jinetes. El emperador los ha contratado para echar a los turcos de Anatolia.|In September Roger de Flor landed in Constantinople with four thousand almogavars and fifteen hundred horsemen. The emperor has hired them to drive the Turks out of Anatolia.
+El enemigo te espera detrás de un castillo. Levanta el tuyo, reúne a diez almogávares y tira abajo el suyo.|The enemy is waiting behind a castle. Build your own, gather ten almogavars and bring theirs down.
+Los Reyes Católicos llevan acampados desde la primavera pasada frente a la Alhambra. Boabdil negocia a escondidas, pero las murallas siguen en pie.|The Catholic Monarchs have been camped before the Alhambra since last spring. Boabdil is negotiating in secret, but the walls still stand.
+Ataca con los aragoneses: hay que derribar las dos fortalezas y tomar el centro urbano en 40 minutos.|Attack alongside the Aragonese: bring down both fortresses and take the town centre within 40 minutes.
+Treinta y tres navíos españoles y franceses han salido de Cádiz. Nelson tiene veintisiete y viene derecho a partir la línea.|Thirty-three Spanish and French ships of the line have left Cádiz. Nelson has twenty-seven and is heading straight for the line to break it.
+Haz muelles, arma una flota y hunde doce barcos británicos. Si cae tu ciudad, se acabó.|Build docks, fit out a fleet and sink twelve British ships. If your city falls, it is over.
+Madrid se ha echado a la calle con navajas y tijeras contra la caballería de Murat. Esta noche fusilarán a los que cojan.|Madrid has taken to the streets with knives and scissors against Murat’s cavalry. Tonight they will shoot everyone they catch.
+Los franceses vuelven cada dos minutos y medio, y cada vez son más. Aguanta quince minutos sin perder el centro urbano.|The French come back every two and a half minutes, more of them each time. Hold for fifteen minutes without losing the town centre.
+El 1 de julio los británicos tuvieron 57 000 bajas en un solo día y apenas avanzaron. Ahora os toca a vosotros.|On 1 July the British took 57,000 casualties in a single day and barely advanced. Now it is your turn.
+Detrás de las trincheras hay dos búnkeres de mando. Destrúyelos en 45 minutos. Solo con infantería no llegarás.|There are two command bunkers behind the trenches. Destroy them within 45 minutes. Infantry alone will not get you there.
+Octubre de 1957. El Sputnik da una vuelta a la Tierra cada hora y media, y cualquiera con una radio de onda corta puede oírlo.|October 1957. Sputnik circles the Earth every hour and a half, and anyone with a short-wave radio can hear it.
+Levanta una maravilla y defiéndela cinco minutos. Los dos bloques irán a por ella en cuanto la vean.|Build a wonder and defend it for five minutes. Both blocs will go for it as soon as they see it.
+Dos consorcios se han repartido los puertos y los satélites del continente. Los ejércitos también son suyos.|Two consortiums have divided up the ports and satellites of the continent. The armies are theirs too.
+Tienes un aliado, pero no podrá con ellos solo. Acaba con los dos.|You have an ally, but he cannot handle them alone. Finish both of them.
+Quedan dos potencias en Oceanía. Ninguna ha contestado a tus mensajes.|Two powers remain in Oceania. Neither has answered your messages.
+Derrota a las dos. No hay límite de tiempo, así que empieza por la que tengas más cerca.|Defeat both. There is no time limit, so start with whichever is closer.
+8 de junio. En Lindisfarne hay un monasterio rico, una marea que lo deja aislado dos veces al día y casi nadie para defenderlo.|8 June. Lindisfarne has a rich monastery, a tide that cuts it off twice a day and hardly anyone to defend it.
+Haz un muelle, embarca a tus berserkers y saquea el monasterio. No vuelvas con menos de 1500 de oro.|Build a dock, embark your berserkers and sack the monastery. Do not come back with less than 1500 gold.
+Ciento veinte barcos suben por el Sena. Carlos el Calvo ha partido su ejército en dos, una mitad en cada orilla.|A hundred and twenty ships are sailing up the Seine. Charles the Bald has split his army in two, one half on each bank.
+Llama a Ragnar, acaba con 25 francos y derriba el castillo. Los de verdad cobraron siete mil libras de plata por marcharse.|Summon Ragnar, kill 25 Franks and bring down the castle. The real ones were paid seven thousand pounds of silver to leave.
+Los daneses han pasado el invierno en Anglia Oriental y han conseguido caballos. Este año no piensan volver a casa.|The Danes have wintered in East Anglia and got themselves horses. This year they have no plans to go home.
+El 1 de noviembre toman York. Derrota a Northumbria y a Mercia con ayuda de los jefes daneses.|On 1 November they take York. Defeat Northumbria and Mercia with the help of the Danish chieftains.
+Alhamar acaba de entrar en Granada y quiere vivir en la colina de enfrente, la de tierra roja. Allí solo hay una fortaleza vieja.|Alhamar has just entered Granada and wants to live on the hill opposite, the one with red earth. All that stands there is an old fortress.
+Levanta la Alhambra, que es tu maravilla, y consérvala cinco minutos. Los castellanos atacarán antes de que la termines.|Build the Alhambra, which is your wonder, and keep it for five minutes. The Castilians will attack before you finish it.
+El infante Sancho ha entrado en junio a talar la Vega. Con él viene Gonzalo Ruiz Girón, maestre de Santiago, y casi todos los caballeros de la orden.|In June Prince Sancho came in to lay waste to the Vega. With him are Gonzalo Ruiz Girón, Master of Santiago, and almost every knight of the order.
+Los caballeros persiguen todo lo que huye. Deja que sigan a tus jinetes zenetes y derrota a quince en menos de media hora.|Knights chase anything that runs. Let them follow your Zenata riders and defeat fifteen in under half an hour.
+Cuatro mil castellanos, tres mil de ellos a caballo, se han metido en los montes de Málaga. El marqués de Cádiz ya les dijo que era mala idea.|Four thousand Castilians, three thousand of them mounted, have gone into the hills of Málaga. The Marquis of Cádiz told them it was a bad idea.
+Espéralos en los barrancos. Aguanta catorce minutos y derrota a cuarenta.|Wait for them in the ravines. Hold for fourteen minutes and defeat forty.
+Quedan dos tribus que no obedecen a Temuyín. Una acampa al este y la otra al oeste.|Two tribes still do not obey Temüjin. One is camped to the east and the other to the west.
+Somételas. Después los jefes se reunirán junto al río Onon y le llamarán Gengis Kan.|Subdue them. Then the chiefs will gather by the river Onon and call him Genghis Khan.
+Bujará cayó en febrero. Samarcanda tiene murallas, una ciudadela y veinte elefantes de guerra.|Bukhara fell in February. Samarkand has walls, a citadel and twenty war elephants.
+Llevas ingenieros de asedio. Derriba la ciudadela y todas las torres en 35 minutos.|You have siege engineers with you. Bring down the citadel and every tower within 35 minutes.
+Bela IV ha acampado junto al Sajó con los carros atados en círculo. Para llegar hasta él solo hay un puente.|Béla IV has camped by the Sajó with his wagons lashed in a circle. There is only one bridge to reach him.
+Subotai busca un vado río abajo. Llama a tu héroe, acaba con sesenta soldados y arrasa los centros urbanos húngaros.|Subutai is looking for a ford downstream. Summon your hero, kill sixty soldiers and raze the Hungarian town centres.
+Los cañones de riel derriban cualquier fortaleza.|Rail guns bring down any fortress.
+Los obuses y los tanques abren las defensas. La infantería va detrás.|Howitzers and tanks open up the defences. Infantry goes in behind.
+Ataca a la vez que tus aliados y empieza por Northumbria, que está peor defendida.|Attack at the same time as your allies and start with Northumbria, which is less well defended.
+Tu caballería es la más rápida del juego. Ataca y retírate antes de que te rodeen.|Your cavalry is the fastest in the game. Strike and pull back before they surround you.
+Carta de la misión|Mission chart
+milla|mile
+millas|miles
+O|W
+Atlántico|Atlantic
+Mar Negro|Black Sea
+Egeo|Aegean
+Mar de Alborán|Alboran Sea
+Golfo de Cádiz|Gulf of Cádiz
+Cantábrico|Bay of Biscay
+Canal de la Mancha|English Channel
+Golfo de México|Gulf of Mexico
+Pacífico|Pacific
+Mar de China Oriental|East China Sea
+Mar del Coral|Coral Sea
+Mar de Tasmania|Tasman Sea
+Mar del Norte|North Sea
+Lago Baikal|Lake Baikal
+Danubio|Danube
+Tolosa|Toulouse
+Constantinopla|Constantinople
+Filadelfia|Philadelphia
+Éfeso|Ephesus
+Cícico|Cyzicus
+Galípoli|Gallipoli
+21 de octubre|21 October
+Cabo Trafalgar|Cape Trafalgar
+Tánger|Tangier
+Bayona|Bayonne
+Verdún|Verdun
+Cabo Cañaveral|Cape Canaveral
+La Habana|Havana
+Nueva Orleans|New Orleans
+Shanghái|Shanghai
+Pekín|Beijing
+Seúl|Seoul
+Tokio|Tokyo
+Sídney|Sydney
+Edimburgo|Edinburgh
+Ruan|Rouen
+Londres|London
+La Alhambra|The Alhambra
+Lomas de Cútar|Hills of Cútar
+Río Onon|River Onon
+Karakórum|Karakorum
+Ulán Bator|Ulaanbaatar
+Bujará|Bukhara
+Balj|Balkh
 Pantalla táctil|Touch screen
 Para jugar a pantalla completa y sin conexión: pulsa Compartir y «Añadir a pantalla de inicio».|To play full screen and offline: tap Share and “Add to Home Screen”.
 Guardando el juego para jugar sin conexión: {} %|Saving the game for offline play: {}%

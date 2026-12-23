@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.1** (ver `docs/ROADMAP-8.1.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.2** (ver `docs/ROADMAP-8.2.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -59,3 +59,9 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 - iOS ignora `volume` y solo deja sonar audio desbloqueado con un toque: `mk/free/setV/getV` en audio.js reutilizan una reserva de elementos con su `GainNode`. No usar `new Audio` directamente.
 - En pantalla táctil las partidas van a IndexedDB (localStorage se queda corto en Safari).
 - Prueba: `SRV=<pid del servidor> node pruebas/ipad.js http://127.0.0.1:8931/jugar/ <capturas>` con Playwright WebKit en el Mac.
+
+## Aspecto de los menús (8.2)
+- Una hoja lisa de tinta (`#10222d`) a la izquierda y el juego detrás; acento ocre de carta náutica (`#dfc88f`), anotaciones en magenta (`#a92873`). Letras: Forum para títulos y Archivo para el resto (`web/fuentes/`). **Sin** degradados, cristal, brillos, rótulos en mayúsculas espaciadas, iconos decorativos ni ilustraciones generadas.
+- El fondo del menú son capturas del propio motor, una por edad (`web/menu/0..8.webp`).
+- Campaña: `carta.js` dibuja la carta de cada misión (nombres y movimientos en `N`); la costa sale de `cartas_data.js`, generado con `tools/gen_cartas.py`. Una misión nueva necesita su entrada en los dos sitios.
+- Textos de misión: dos párrafos cortos, con un dato concreto y comprobado en el primero y la orden en el segundo. Nada de frases de tráiler.

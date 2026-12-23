@@ -479,14 +479,13 @@ function startMP(c,seed){AU.init();G=I.newGame(c,seed);if(c.spec)G.spectate=true
  const tc=G.bl.find(e=>e.owner===ME()&&e.type==='tc');setSel(tc?[tc.id]:[]);toast('Partida en red · '+G.players.length+' jugadores. Intro para chatear.');say('Que comience la batalla',true)}
 function pause(){if(mode!=='play'||G.over)return;if(!mp())paused=true;tipCmd=null;$('pause').hidden=false;$('tip').hidden=true;$('pauseEye').textContent=mp()?'Menú · la partida sigue en marcha':'Partida en pausa';$('mpPause').textContent=Net.paused?'Reanudar para todos':'Pausar para todos'}
 function resume(){paused=false;$('pause').hidden=true}
-// el título y la versión se colocan sobre la cartela y el recuadro de la ilustración (misma escala que background-size:cover)
 // en el menú (y sus pantallas: multijugador, opciones, sala…) se ve la ilustración y no se dibuja el 3D
 const menuArt=()=>{const im=mode==='menu',it=im&&!$('menu').hidden&&!$('mTitle').hidden,b=document.body.classList;if(b.contains('inmenu')!==im)b.toggle('inmenu',im);if(b.contains('intitle')!==it)b.toggle('intitle',it);return im};
-function placeMenuArt(){const W=innerWidth,H=innerHeight,iw=2576,ih=1438,s=Math.max(W/iw,H/ih),ox=(W-iw*s)/2,oy=(H-ih*s)/2,m=$('menu').style,px=v=>v+'px';
- m.setProperty('--bx',px(ox+830*s));m.setProperty('--by',px(oy+64*s));m.setProperty('--bw',px(880*s));m.setProperty('--bh',px(168*s));
- m.setProperty('--vx',px(ox+2136*s));m.setProperty('--vy',px(oy+1292*s));m.setProperty('--vw',px(326*s));m.setProperty('--vh',px(80*s))}
-window.addEventListener('resize',placeMenuArt);
-function menuStage(st){$('mTitle').hidden=st!=='title';$('mSetup').hidden=st!=='setup';$('menu').classList.remove('fade');$('menu').classList.toggle('insetup',st==='setup');placeMenuArt()}
+// fondo del menú: la misma aldea en las nueve edades, dibujada con el motor del juego
+let artI=-1,artT=0;const artQ=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function artNext(){const b=$('menubg');artI=(artI+1)%9;const im=new Image();im.alt='';im.src='menu/'+artI+'.webp';const i=artI;(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{const old=[...b.querySelectorAll('img')];b.insertBefore(im,$('menuera'));void im.offsetWidth;im.classList.add('on');$('menuera').textContent=AGES[i];setTimeout(()=>old.forEach(o=>o.remove()),1800)})}
+setInterval(()=>{if(mode==='menu'&&!document.hidden&&!artQ&&performance.now()-artT>9000&&$('menubg').offsetWidth){artT=performance.now();artNext()}},1000);
+function menuStage(st){$('mTitle').hidden=st!=='title';$('mSetup').hidden=st!=='setup';$('menu').classList.remove('fade');$('menu').classList.toggle('insetup',st==='setup');if(artI<0){artT=performance.now();artNext()}}
 function quitApp(){try{window.webkit.messageHandlers.nativeApp.postMessage({cmd:'quit'})}catch(e){window.close()}}
 function showMenu(){if(G&&mode==='play'&&!G.over)autoSave();menuStage('title');AU.scene('menu');AU.ambient(null);lastAuto().then(r=>{const b=$('mCont');if(!b)return;b.hidden=!r;if(r)b.querySelector('small').textContent=CIVS[r.m.civ].name+' · '+AGES[r.m.age]+' · '+fmtT(r.m.t)});if(cine){cine=null;R.reveal=false;document.body.classList.remove('cine');$('cine').classList.remove('on');$('cine').hidden=true}if(Net&&Net.role)Net.leave();mode='menu';paused=false;tut.on=false;$('tut').hidden=true;$('hud').hidden=true;hideScreens();$('menu').hidden=false;$('tip').hidden=true;
  if(!G||!G.menuDemo){G=I.newGame({map:'continental',size:'small',nAI:1,diff:'normal',civ:cfg.civ},Math.floor(Math.random()*1e9));G.menuDemo=true;MW=I.MW;MH=I.MH;G.vis.fill(1);G.exp.fill(1);R.build(G);R.view.tdist=R.view.dist=21}sel=[];R.setSelection([]);R.setGhost(null)}
@@ -495,12 +494,12 @@ const LG=window.CHRONO_LOGROS;let achQ=[],achBusy=false;
 const achOK=()=>LG&&G&&mode==='play'&&!G.replay&&!G.spectate&&!G.cfg.tutorial&&!G.menuDemo;
 function achSave(){Store.write('perfil',JSON.stringify(LG.P))}
 function achShow(l){for(const x of l)achQ.push(x);achNext()}
-function achNext(){if(achBusy||!achQ.length)return;achBusy=true;const l=achQ.shift(),el=$('achPop');el.hidden=true;el.innerHTML=`<div class="ai">${l.ico}</div><div><small>Logro conseguido</small><b>${esc(l.name)}</b><span>${esc(l.desc)}</span></div>`;void el.offsetWidth;el.hidden=false;sfx('tech');setTimeout(()=>{el.hidden=true;achBusy=false;achNext()},4600)}
+function achNext(){if(achBusy||!achQ.length)return;achBusy=true;const l=achQ.shift(),el=$('achPop');el.hidden=true;el.innerHTML=`<div><small>Logro conseguido</small><b>${esc(l.name)}</b><span>${esc(l.desc)}</span></div>`;void el.offsetWidth;el.hidden=false;sfx('tech');setTimeout(()=>{el.hidden=true;achBusy=false;achNext()},4600)}
 function achTick(){if(!achOK())return;const l=LG.check(G,ME(),I);if(l.length){achSave();achShow(l)}}
 function showAch(){AU.init();$('menu').hidden=true;$('ach').hidden=false;const P=LG.P,nf=n=>Math.round(n).toLocaleString('es-ES'),dn=Object.keys(P.done).length,h=P.time/3600,fav=Object.entries(P.civ).sort((a,b)=>b[1]-a[1])[0];
  $('achT').textContent=`Logros · ${dn} de ${LG.L.length}`;
  $('achStats').innerHTML=[['Partidas',nf(P.games)],['Victorias',nf(P.wins)+(P.games?` · ${Math.round(P.wins/P.games*100)} %`:'')],['Tiempo de juego',h>=1?h.toFixed(1).replace('.',',')+' h':Math.round(P.time/60)+' min'],['Enemigos abatidos',nf(P.killed)],['Edificios destruidos',nf(P.razed)],['Edad más alta',ROMAN[P.maxAge]],['Oleadas superadas',P.surv||'—'],['Civilización favorita',fav&&CIVS[fav[0]]?CIVS[fav[0]].name:'—']].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
- $('achList').innerHTML=LG.L.map(l=>`<div class="ac${P.done[l.id]?'':' no'}"><div class="ai">${l.ico}</div><div><b>${esc(l.name)}</b><span>${esc(l.desc)}${P.done[l.id]?' · '+P.done[l.id].split('-').reverse().join('/'):''}</span></div></div>`).join('')}
+ $('achList').innerHTML=LG.L.map(l=>`<div class="ac${P.done[l.id]?'':' no'}"><b>${esc(l.name)}</b>${P.done[l.id]?`<em>${P.done[l.id].split('-').reverse().join('/')}</em>`:''}<span>${esc(l.desc)}</span></div>`).join('')}
 $('achBack').onclick=()=>{sfx('click');$('ach').hidden=true;$('menu').hidden=false};
 function showEnd(win,how){paused=true;if(achOK()&&!G.counted){G.counted=true;const l=LG.finish(G,ME(),I,win,how);achSave();achShow(l)}if(!G.replay)recSave();AU.ambient(null);if(!AU.stinger(win))sfx(win?'win':'lose');const M=G.cfg.scn&&campM(G.cfg.scn)||G.cfg.scnd;say(M?(win?'Misión cumplida':'Misión fracasada'):win?'¡Victoria!':'Hemos sido derrotados',true);
  $('endEye').textContent='Fin de la partida · '+DIFF[G.cfg.diff].name+' · '+(G.cfg.custom?G.cfg.custom.name:MAPS[G.cfg.map].name)+(mp()?' · en red':'');
@@ -561,7 +560,7 @@ async function saveSlot(n,silent){if(!G||mode!=='play'||G.over||mp())return;try{
 async function loadSlot(n){const data=await Store.read('slot'+n);if(!data){toast('Esa ranura está vacía',true);return}
  try{AU.init();G=I.deserialize(data);recStart(null,0,data);R.build(G);setupHUD();tut.on=false;showTut();const tc=G.bl.find(e=>e.owner===ME()&&e.type==='tc')||G.list.find(e=>e.owner===ME());if(tc)R.centerOn(tc.x/T,tc.y/T);setSel([]);toast('Partida cargada')}
  catch(err){toast('No se pudo cargar: '+err.message,true);showMenu()}}
-async function showSlots(saving){$('slotsEye').textContent=saving?'Guardar partida':'Cargar partida';$('slotsTitle').textContent=saving?'Elige una ranura':'Partidas guardadas';
+async function showSlots(saving){$('slotsTitle').textContent=saving?'Guardar partida':'Cargar partida';
  const list=$('slotList');list.innerHTML='<div class="qnote">Leyendo…</div>';$('slots').hidden=false;const rows=[];
  for(const n of saving?[1,2,3]:['A','B',1,2,3]){let m=null;try{m=JSON.parse(await Store.read('slot'+n+'meta')||'null')}catch(e){}
   const d=m?new Date(m.date):null;
@@ -679,8 +678,11 @@ const CAMP=window.CHRONO_CAMPAIGN||[],campM=id=>CAMP.find(m=>m.id===id);let camp
 const isOpen=i=>i===0||CAMP[i-1].ch!==CAMP[i].ch||!!campDone[CAMP[i-1].id]||!!campDone[CAMP[i].id];
 const nextM=M=>{const n=CAMP[CAMP.indexOf(M)+1];return n&&n.ch===M.ch?n:null},chN=m=>CAMP.filter(x=>x.ch===m.ch).indexOf(m)+1;
 function showCamp(){AU.init();hideScreens();$('menu').hidden=true;$('camp').hidden=false;if(!campSel||!isOpen(CAMP.indexOf(campSel))){campSel=CAMP.find((m,i)=>isOpen(i)&&!campDone[m.id])||CAMP[0]}renderCamp()}
-function renderCamp(){$('campList').innerHTML=CAMP.map((m,i)=>`${i===0||CAMP[i-1].ch!==m.ch?`<div class="chp"><b>${esc(m.ch)}</b><span>${CAMP.filter(x=>x.ch===m.ch&&campDone[x.id]).length} / ${CAMP.filter(x=>x.ch===m.ch).length}</span></div>`:''}<button class="cm${m===campSel?' on':''}${campDone[m.id]?' done':''}" data-i="${i}" ${isOpen(i)?'':'disabled'}><span class="n">${campDone[m.id]?'✓':chN(m)}</span><span><b>${esc(m.title)}</b><small>${esc(m.year)} · ${AGES[m.startAge]}</small></span></button>`).join('');
- const m=campSel;$('campBrief').innerHTML=`<div class="yr">${esc(m.year)} · ${AGES[m.startAge]} · ${esc(MAPS[m.map]?MAPS[m.map].name:m.map)}</div><h3>${esc(m.title)}</h3>${m.brief.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="lab">Objetivos</div><ul>${m.objectives.map(o=>`<li>${esc(o.text)}</li>`).join('')}</ul>${(m.lose||[]).some(l=>l.k==='time')?`<p style="color:var(--mut)">Tiempo límite: ${Math.round(m.lose.find(l=>l.k==='time').t/60)} minutos.</p>`:''}<p style="color:var(--mut)">Dificultad: ${DIFF[m.diff].name} · Juegas con: ${esc(CIVS[m.players[0].civ].name)}${m.players.filter(p=>p.team===m.players[0].team).length>1?' · con un aliado':''}</p>`}
+function renderCamp(){const L=$('campList'),y=L.scrollTop;L.innerHTML=CAMP.map((m,i)=>`${i===0||CAMP[i-1].ch!==m.ch?`<div class="chp"><b>${esc(m.ch)}</b><span>${CAMP.filter(x=>x.ch===m.ch&&campDone[x.id]).length} / ${CAMP.filter(x=>x.ch===m.ch).length}</span></div>`:''}<button class="cm${m===campSel?' on':''}" data-i="${i}" ${isOpen(i)?'':'disabled'}><i>${esc(m.year)}</i><span>${esc(m.title)}</span>${campDone[m.id]?'<em>Superada</em>':''}</button>`).join('');L.scrollTop=y;
+ const m=campSel,lim=(m.lose||[]).find(l=>l.k==='time'),al=m.players.slice(1).filter(p=>p.team===m.players[0].team),dl=[['Tu civilización',CIVS[m.players[0].civ].name],...(al.length?[['Aliados',al.map(p=>TR(p.name)).join(', ')]]:[]),['Rivales',m.players.filter(p=>p.team!==m.players[0].team).map(p=>TR(p.name)).join(', ')],['Época',AGES[m.startAge]],...(lim?[['Límite',Math.round(lim.t/60)+' minutos']]:[]),['Dificultad',DIFF[m.diff].name]];
+ $('campBrief').innerHTML=`<div class="yr">${esc(m.year)}</div><h3>${esc(m.title)}</h3>${m.brief.map(p=>`<p>${esc(p)}</p>`).join('')}<h4>Objetivos</h4><ul>${m.objectives.map(o=>`<li>${esc(o.text)}</li>`).join('')}</ul><dl>${dl.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;$('campBrief').scrollTop=0;
+ window.CHRONO_CARTA&&(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('17px Forum'),document.fonts.load('500 13px Archivo')]).catch(()=>{}):Promise.resolve()).then(()=>{if(campSel===m&&!$('camp').hidden)window.CHRONO_CARTA($('campMap'),m.id)})}
+window.addEventListener('resize',()=>{if(!$('camp').hidden&&campSel)renderCamp()});
 $('campList').onclick=ev=>{const b=ev.target.closest('.cm');if(!b||b.disabled)return;sfx('click');campSel=CAMP[+b.dataset.i];renderCamp()};
 $('campPlay').onclick=()=>{sfx('click');playMission(campSel)};$('campBack').onclick=()=>{sfx('click');showMenu()};
 function playMission(m){campSel=m;$('menu').classList.add('fade');hideScreens();setTimeout(()=>{startGame({map:m.map,size:m.size,diff:m.diff,startAge:m.startAge,reveal:m.reveal,win:'scn',scn:m.id,players:m.players,civ:m.players[0].civ,tutorial:false});
@@ -696,10 +698,10 @@ function cqSeg(id,items,key){const el=$(id);el.innerHTML=items.map(([v,n])=>`<bu
  el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;cqSet[key]=b.dataset.v;sfx('click');cqSeg(id,items,key)}}
 function cqBattle(){if(!cq||cq.over)return null;if(cq.pending)return cq.pending;if(!cqSel)return null;return{kind:'atk',to:cqSel,from:Q.attackerFrom(cq,cqSel,cq.civ),civ:cq.own[cqSel]}}
 function renderConq(){const setup=!cq;$('cqSetup').hidden=!setup;$('cqMain').hidden=setup;$('cqNew').hidden=setup;
- if(setup){$('cqTitle').textContent='Domina las cinco civilizaciones';cqSeg('cq-civ',Object.entries(CIVS).filter(([k])=>CQC[k]).map(([k,v])=>[k,v.name]),'civ');cqSeg('cq-era',Q.ERAS.map(a=>[String(a),AGES[a]]),'era');
-  cqSeg('cq-diff',Object.entries(DIFF).map(([k,v])=>[k,v.name]),'diff');$('cqGo').textContent='Empezar';$('cqGo').disabled=false;return}
+ if(setup){$('cqTitle').textContent='Conquista';cqSeg('cq-civ',Object.entries(CIVS).filter(([k])=>CQC[k]).map(([k,v])=>[k,v.name]),'civ');cqSeg('cq-era',Q.ERAS.map(a=>[String(a),AGES[a]]),'era');
+  cqSeg('cq-diff',Object.entries(DIFF).map(([k,v])=>[k,v.name]),'diff');$('cqGo').textContent='Empezar';$('cqMap0').innerHTML=`<path class="land" d="${Q.LAND}"/>`+Q.TER.map(t=>`<circle cx="${t.x}" cy="${t.y}" r="11" fill="${CQC[t.civ]||'#888'}"/><text x="${t.x}" y="${t.y-18}">${esc(t.name)}</text>`).join('');$('cqGo').disabled=false;return}
  const N=cqNames(),era=Q.era(cq),tg=new Set(cq.over||cq.pending?[]:Q.targets(cq)),b=cqBattle();
- $('cqTitle').textContent=cq.over==='win'?'¡El mundo es tuyo!':cq.over==='lose'?'Tu imperio ha caído':'Turno '+(cq.turn+1)+' · '+AGES[era];
+ $('cqTitle').textContent=cq.over==='win'?'Has ganado la conquista':cq.over==='lose'?'Has perdido la conquista':'Turno '+(cq.turn+1)+' · '+AGES[era];
  let svg=`<path class="land" d="${Q.LAND}"/>`;
  const seen=new Set();for(const t of Q.TER)for(const n of Q.adj[t.id]){const k=[t.id,n].sort().join();if(seen.has(k))continue;seen.add(k);const u=Q.byId(n);let x2=u.x;if(Math.abs(u.x-t.x)>500)x2=u.x<t.x?u.x+1000:u.x-1000;
   const hot=b&&((b.to===t.id&&b.from===n)||(b.to===n&&b.from===t.id));svg+=`<line class="lnk${hot?' hot':''}" x1="${t.x}" y1="${t.y}" x2="${x2}" y2="${u.y}"/>`;if(x2!==u.x)svg+=`<line class="lnk${hot?' hot':''}" x1="${u.x}" y1="${u.y}" x2="${t.x+(x2>u.x?-1000:1000)}" y2="${t.y}"/>`}
