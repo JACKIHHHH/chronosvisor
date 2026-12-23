@@ -86,15 +86,17 @@ A.foto=function(m,k,o){const D=MATS&&MATS[k];if(!D||!m)return;o=o||{};const rep=
  if(D.r){m.roughnessMap=foto(D.r,true,rep);m.roughness=o.rough||1}m.needsUpdate=true};
 A.fotoTex=(k,n)=>{const D=MATS&&MATS[k];return D&&D[n||'c']?foto(D[n||'c'],n==='n'):null};
 // paso del tiempo: manchas y desgaste en coordenadas del mundo (rompen la repetición) y zócalo oscurecido por la humedad y el barro
-A.patina=function(m,k,base){const p=m.onBeforeCompile;m.onBeforeCompile=sh=>{p&&p(sh);
+// ruido 3D compartido (32³): la tarjeta gráfica lo interpola sola, mucho más barato que calcularlo por píxel
+A.n3={value:null};A.ruido3=()=>{if(A.n3.value)return A.n3;const N=32,d=new Uint8Array(N*N*N);let q=9137;for(let i=0;i<d.length;i++){q=(q*16807)%2147483647;d[i]=q/2147483647*255}const t=new TH.Data3DTexture(d,N,N,N);t.format=TH.RedFormat;t.type=TH.UnsignedByteType;t.minFilter=t.magFilter=TH.LinearFilter;t.wrapS=t.wrapT=t.wrapR=TH.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;A.n3.value=t;return A.n3};
+A.patina=function(m,k,base){const p=m.onBeforeCompile;m.onBeforeCompile=sh=>{p&&p(sh);sh.uniforms.uN3=A.ruido3();
  sh.vertexShader='varying vec3 vLoc;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLoc=position;');
  sh.fragmentShader=`varying vec3 vLoc;
-float ph3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float pn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ph3(i),ph3(i+vec3(1,0,0)),f.x),mix(ph3(i+vec3(0,1,0)),ph3(i+vec3(1,1,0)),f.x),f.y),mix(mix(ph3(i+vec3(0,0,1)),ph3(i+vec3(1,0,1)),f.x),mix(ph3(i+vec3(0,1,1)),ph3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+precision highp sampler3D;uniform sampler3D uN3;
+float pn3(vec3 x){return texture(uN3,x*.03125).r;}
 `+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float pg=pn3(vFogW*vec3(1.7,1.1,1.7))*.6+pn3(vFogW*vec3(5.3,2.2,5.3))*.4;float pz=smoothstep(.42,.0,vLoc.y+pg*.16-.08);
  diffuseColor.rgb*=mix(1.,.72+.5*pg,${(k||1).toFixed(2)});diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.55,.46),pz*${(base??.8).toFixed(2)});`)};
- const kk=(m.customProgramCacheKey?m.customProgramCacheKey():'')+'pat'+(k||1)+(base??.8);m.customProgramCacheKey=()=>kk;return m};
+ const kk=(m.customProgramCacheKey?m.customProgramCacheKey():'')+'pau'+(k||1)+(base??.8);m.customProgramCacheKey=()=>kk;return m};
 A.init=function(opts){fogify=opts.fogify||fogify;
  const t0=performance.now();
  const T={grass:tex(grassTex()),dirt:tex(dirtTex()),sand:tex(sandTex()),rock:tex(rockTex()),thatch:tex(thatchTex()),tiles:tex(tilesTex()),slate:tex(slateTex()),planks:tex(planksTex(false)),timber:tex(planksTex(true)),
