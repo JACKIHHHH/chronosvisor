@@ -44,11 +44,12 @@ module.exports=async({p,X,shot,tap,tapEl,el,S,ok})=>{
  const fuera=await inside('.top,.bottom>*,#tbar button,#quick>*,#groups');ok(!fuera.length,'interfaz dentro de la pantalla '+fuera.join(';'));
  for(const [a,b] of [['#tbar','.cmdp'],['#tbar','.info'],['#tbar','#quick'],['#groups','#tbar'],['#quick','.minip'],['#tut','#tbar']])ok(!await over(a,b),a+' no pisa '+b);
  // vertical
+ await X(()=>{const t=__imperia.G.bl.find(e=>e.owner===0&&e.type==='tc');__imperia.R.centerOn(t.x/32,t.y/32)});
  await p.setViewportSize({width:834,height:1194});await S(900);await shot('11-vertical');const fv=await inside('.top,.top>*,.bottom>*,#tbar button,#quick>*,#groups');ok(!fv.length,'vertical dentro de la pantalla '+fv.join(';'));for(const [a,b] of [['#tbar','.cmdp'],['#tbar','#quick'],['#groups','#tbar'],['.minip','.cmdp']])ok(!await over(a,b),'vertical: '+a+' no pisa '+b);
  await p.setViewportSize({width:1133,height:744});await S(700);await shot('12-mini');const fm=await inside('.top,.top>*,.bottom>*,#tbar button,#quick>*');ok(!fm.length,'iPad mini dentro '+fm.join(';'));
  await p.setViewportSize({width:1194,height:834});await S(400);
  // fps y guardado
  await X(()=>__imperia.save('A',true));await S(600);const fps=await X(()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;if(performance.now()-t>3000)r(n/3);else requestAnimationFrame(f)};requestAnimationFrame(f)}));console.log('  fps',fps.toFixed(0));
  await X(()=>__imperia.showMenu());await S(700);ok(await X(()=>!document.getElementById('mCont').hidden),'«Continuar» encuentra la partida guardada');
- await tapEl('[data-go=edit]');await S(800);await shot('13-editor');await X(()=>__imperia.showMenu());await S(300);await tapEl('[data-go=camp]');await S(500);await shot('14-campana');await X(()=>__imperia.showMenu());await tapEl('[data-go=opt]').catch(()=>{});await S(500);await shot('15-opciones');
+ await tapEl('[data-go=edit]');await S(800);await tapEl('#editor .btn.pri').catch(()=>{});await S(900);await shot('13-editor');await X(()=>__imperia.showMenu());await S(300);await tapEl('[data-go=camp]');await S(500);await shot('14-campana');await X(()=>__imperia.showMenu());await tapEl('[data-go=opt]').catch(()=>{});await S(500);await shot('15-opciones');
 };

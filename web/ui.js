@@ -379,13 +379,15 @@ function camKeys(dt){let ax=0,ay=0;if(keys.ArrowLeft)ax-=1;if(keys.ArrowRight)ax
 const tch={t:-1e9,m:null,q:false,box:false,tip:false,last:0,lx:0,ly:0,bm:null,noClick:0},tev=(x,y)=>({clientX:x,clientY:y,button:0,shiftKey:tch.q,ctrlKey:false});
 function touchOn(){tch.t=performance.now();mouse.inside=false;if(!document.body.classList.contains('touch')){document.body.classList.add('touch');touchBar()}}
 function hit(x,y){let e=entAtScreen(x,y);if(e)return[e,x,y];for(const r of[12,22])for(let i=0;i<8;i++){const X=x+Math.cos(i*.785)*r,Y=y+Math.sin(i*.785)*r;e=entAtScreen(X,Y);if(e&&e.kind!=='res')return[e,X,Y]}return[null,x,y]}
-function tap(x,y){const ev=tev(x,y);if(aim(ev)){touchBar();return}const [e,X,Y]=hit(x,y),now=performance.now(),dbl=now-tch.last<340&&Math.hypot(x-tch.lx,y-tch.ly)<34;tch.last=now;tch.lx=x;tch.ly=y;mouse.sx=X;mouse.sy=Y;
+function tap(x,y){const ev=tev(x,y);if(aim(ev)){touchBar();return}let [e,X,Y]=hit(x,y);/* sin tropas elegidas, el dedo prefiere una unidad propia cercana al edificio de detrás */if((!e||e.kind!=='unit')&&!own().some(q=>q.kind==='unit')){const n=nearOwn(x,y);if(n){setSel([n.id]);sfx('click');tch.last=performance.now();tch.lx=x;tch.ly=y;return}}
+ const now=performance.now(),dbl=now-tch.last<340&&Math.hypot(x-tch.lx,y-tch.ly)<34;tch.last=now;tch.lx=x;tch.ly=y;mouse.sx=X;mouse.sy=Y;
  const o=own(),us=o.filter(q=>q.kind==='unit'),mine=e&&e.owner===ME(),vs=us.some(q=>q.type==='villager');
- if(dbl&&mine&&e.kind==='unit'){clickSelect(false,2);return}
+ if(dbl&&mine&&e.kind==='unit'){const id=e.id;clickSelect(false,2);if(!sel.length)setSel([id]);return}
  if(tch.q&&mine&&e.kind==='unit'&&us.length){clickSelect(true,0);return}
  const work=mine&&vs&&e.kind==='bld'&&(e.bp<1||e.hp<e.maxhp||B[e.type].farm||(B[e.type].drop&&us.some(q=>q.carry&&q.carry.a>0)));
  if(us.length&&!G.spectate&&!G.replay&&(!mine||work)){rightClick(tev(X,Y));return}
  clickSelect(false,0)}
+const nearOwn=(x,y)=>{let b=null,bd=24;for(const e of G.ul){if(e.dead||e.gar||e.owner!==ME())continue;const p=R.project(e.x/T,.5+R.hAt(e.x/T,e.y/T),e.y/T),d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=e}}return b};
 const T1=t=>({x:t.clientX,y:t.clientY});
 function two(ts){const a=ts[0],b=ts[1],dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;return{k:'two',d:Math.hypot(dx,dy)||1,a:Math.atan2(dy,dx),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,r:0}}
 function grab(x0,y0,x1,y1){const a=R.screenToWorld(x0,y0),b=R.screenToWorld(x1,y1);if(a&&b&&Math.hypot(a.x-b.x,a.z-b.z)<40)R.centerOn(R.view.tx+a.x-b.x,R.view.tz+a.z-b.z);else R.pan(x1-x0,y1-y0)}

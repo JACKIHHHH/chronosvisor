@@ -11,7 +11,11 @@ head='''<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chronosvisor"><meta name="theme-color" content="#0b0d11">
 '''
 assert h.count('</head>')==1 and h.count('</body>')==1
-h=h.replace('</head>',head+'</head>').replace('</body>','<script src="pwa.js"></script>\n</body>');open(p,'w',encoding='utf8').write(h)
+# barra de carga: cuenta los guiones que ya han llegado
+bar='''<div id="loading">CHRONOSVISOR<i id="ldbar" style="position:absolute;left:50%;top:56%;width:220px;margin-left:-110px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden"><i style="display:block;height:100%;width:0;background:#d8b46a;transition:width .3s"></i></i></div>
+<script>(()=>{const b=document.querySelector('#ldbar i');let n=0;const o=e=>{if(e.target.tagName==='SCRIPT'){n++;b.style.width=Math.min(100,n/__N__*100)+'%'}};document.addEventListener('load',o,true)})()</script>'''.replace('__N__',str(h.count('<script src=')+1))
+assert '<div id="loading">CHRONOSVISOR</div>' in h
+h=h.replace('<div id="loading">CHRONOSVISOR</div>',bar).replace('</head>',head+'</head>').replace('</body>','<script src="pwa.js"></script>\n</body>');open(p,'w',encoding='utf8').write(h)
 L=[]
 for d,_,fs in os.walk(O):
     for f in fs:
