@@ -1,10 +1,12 @@
 # Chronosvisor: La guerra de las eras
 
-Juego de estrategia en tiempo real en 3D, en español, para **macOS** y **Windows**: nueve edades de la Edad Oscura al año 2100, mapas de continentes con relieve y ríos reales, campaña, partidas contra la IA, multijugador por Internet y en red local.
+Juego de estrategia en tiempo real en 3D, en español e inglés, para **macOS** y **Windows**: nueve edades de la Edad Oscura al año 2100, mapas de continentes con relieve y ríos reales, campaña, partidas contra la IA, multijugador por Internet y en red local.
 
 ![Menú principal](docs/menu.jpg)
 
 ![Supervivencia contra la horda](docs/horda.jpg)
+
+![Editor de mapas](docs/editor.jpg)
 
 ![Península Ibérica](docs/iberia.jpg)
 
@@ -19,12 +21,14 @@ En **[Releases](../../releases)**:
 
 ## Qué tiene
 
-- **Nuevo en la 8.0**: gráficos renovados, IA más lista, tres civilizaciones, dos modos de juego, veteranía, logros y vista previa del mapa ([detalle](docs/ROADMAP-8.0.md)).
+- **Nuevo en la 8.1**: editor de mapas y escenarios, nueve misiones nuevas, héroes, helicópteros, minas y juego en inglés ([detalle](docs/ROADMAP-8.1.md)).
+- **Editor de mapas y escenarios**: terreno, relieve, recursos, reinos y tropas, con objetivos a elegir y un código de texto para compartir el mapa.
 - **9 edades**: Oscura, Feudal, de los Castillos, Imperial, Industrial, Mundial, Atómica, de la Información y del Futuro (2100), con edificios, unidades, vehículos e interfaz propios de cada una.
 - **Mapas de cinco tamaños**, de Pequeño a **Gigante** (200 × 200 casillas), con mucho más oro, piedra y bancos de peces que antes, y **peces de orilla** que los aldeanos pescan desde tierra.
 - **13 mapas**: 5 generados (Continental, Arabia, Bosque negro, Río, Islas) y 8 continentes con datos reales: Península Ibérica, Europa, Mediterráneo, África, Asia oriental, Norteamérica, Sudamérica y Oceanía. Montañas, ríos, lagos, cascadas, nieve por altitud y color del suelo tomado del satélite.
 - **Personajes animados** (miles en pantalla con instancias en GPU), vegetación por bioma, agua con espuma y cascadas, bloom y resolución dinámica.
-- **Campaña «Crónicas del Chronosvisor»**: 9 misiones, una por edad (de la Iberia del siglo V a 2100), con objetivos, oleadas y límites de tiempo.
+- **Campaña «Crónicas del Chronosvisor»**: 18 misiones: la crónica principal (nueve, una por edad) y capítulos de vikingos, nazaríes y mongoles.
+- **Héroes** (uno por civilización), **helicópteros**, **minas**, **baterías antiaéreas** y murallas que se mejoran y se reparan solas.
 - **Empieza en la época que quieras**: de la Edad Oscura a la del Futuro, con la aldea ya desarrollada.
 - **Modos de victoria**: Estándar (conquista, maravilla o reliquias), Conquista, **Rey de la colina** (domina la zona central cinco minutos en total) y **Supervivencia** (tú y tus aliados contra 25 oleadas cada vez mayores y más modernas; también en red).
 - **Veteranía**: las unidades ganan rangos con sus bajas (3, 8 y 16), hasta +30 % de vida y +24 % de ataque.
@@ -46,6 +50,7 @@ En **[Releases](../../releases)**:
 | ![Himalaya](docs/asia.jpg) | ![Río con cascada](docs/europa.jpg) |
 | ![Nilo](docs/africa.jpg) | ![Amazonas](docs/sudamerica.jpg) |
 | ![Rey de la colina](docs/colina.jpg) | ![Iberia en 2100](docs/futuro.jpg) |
+| ![Helicópteros, en inglés](docs/helicopteros.jpg) | ![Menú](docs/menu.jpg) |
 
 ## Controles básicos
 
@@ -71,7 +76,7 @@ python3 tools/pack_terrain.py  # texturas del suelo → web/terrain_data.js
 node tools/bake_chars.mjs tools/chars.json   # personajes animados → web/chars_data.js
 ```
 
-Pruebas: `node pruebas/test_80.js` (novedades de la 8.0), `node pruebas/test_70.js`, `node pruebas/test_epocas.js`, `test_civs.js`, `test_campana.js`, `test_v3.js`, `test_fuzz.js`, `test_net.js`, `test_eras.js`, `test_mapas.js`, `test_guardado.js`, `test_granjas.js` (simulación determinista, red y mapas).
+Pruebas: `node pruebas/test_81.js` (novedades de la 8.1), `test_idioma.js`, `node pruebas/test_80.js`, `node pruebas/test_70.js`, `node pruebas/test_epocas.js`, `test_civs.js`, `test_campana.js`, `test_v3.js`, `test_fuzz.js`, `test_net.js`, `test_eras.js`, `test_mapas.js`, `test_guardado.js`, `test_granjas.js` (simulación determinista, red y mapas).
 
 ## Servidor online
 

@@ -257,6 +257,23 @@ body.inmenu:not(.intitle) #menubg{filter:brightness(.5) saturate(.9) blur(3px)}
 .box.camp{max-width:1080px;width:min(1080px,94vw)}
 .campgrid{display:grid;grid-template-columns:330px 1fr;gap:18px;margin-top:14px;min-height:420px}
 #campList{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;padding-right:4px}
+#editor{position:fixed;inset:0;z-index:60;display:grid;grid-template:auto 1fr/232px 1fr 262px;background:#101114;color:var(--ink)}#editor[hidden]{display:none}
+.edtop{grid-column:1/-1;display:flex;gap:7px;align-items:center;padding:9px 14px;border-bottom:1px solid rgba(240,212,147,.16);background:linear-gradient(180deg,#1c1a16,#14130f)}.edttl{font:400 25px/1 var(--disp);color:var(--acc);margin-right:8px}.edsp{flex:1}.edtop .btn{white-space:nowrap}.edtop .btn:disabled{opacity:.35;cursor:default}
+.edtop input{width:220px;background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:7px;color:var(--ink);padding:6px 10px;font:inherit;font-size:14px}
+.edl1,.edr1{overflow:auto;padding:4px 14px 18px;background:#15151a}.edl1{border-right:1px solid rgba(240,212,147,.1)}.edr1{border-left:1px solid rgba(240,212,147,.1)}#editor .lab{margin:14px 0 6px}#editor .lab b{color:var(--acc-2)}
+.edg{display:grid;grid-template-columns:1fr 1fr;gap:5px}.edg button{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:3px 9px 3px 9px;border:1px solid rgba(240,212,147,.12);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}.edg button:hover{border-color:rgba(240,212,147,.4)}.edg button.on{border-color:var(--acc);background:rgba(240,212,147,.13);color:var(--acc-2)}.edg i{flex:0 0 14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.edents{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.edents button{padding:1px;border-radius:7px;border:1px solid rgba(240,212,147,.12);background:rgba(255,255,255,.04);cursor:pointer}.edents button.on{border-color:var(--acc);background:rgba(240,212,147,.2)}.edents img{width:100%;display:block}
+.edown{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.edown button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;color:#fff;font:600 12px system-ui;cursor:pointer;text-shadow:0 1px 2px #000}.edown button.on{border-color:#fff}
+#editor .seg button{padding:5px 8px;font-size:12px}#editor input[type=range]{width:100%;accent-color:var(--acc)}.edhelp,#editor small{color:var(--mut);font-size:12.5px;line-height:1.45}
+#editor select,#editor textarea,#editor input[type=number]{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:7px;color:var(--ink);padding:6px 7px;font:inherit;font-size:12.5px;box-sizing:border-box}#editor textarea{resize:vertical;margin-top:8px}#edCode{font:11px/1.4 ui-monospace,monospace!important;word-break:break-all}
+.edk{display:grid;gap:5px}.edk>div{display:grid;grid-template-columns:22px 1fr 84px;gap:5px;align-items:center}.edk i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 11px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.edl{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;margin-top:7px;font-size:12.5px;color:var(--mut)}.edl.chk{grid-template-columns:16px 1fr}.edl input[type=checkbox]{accent-color:var(--acc);margin:0}
+.edp{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:12.5px;line-height:1.4}.edp li{padding-left:16px;position:relative;color:#e2c98a}.edp li:before{content:'';position:absolute;left:1px;top:6px;width:7px;height:7px;border-radius:50%;background:currentColor}.edp li.bad{color:#f0a08c}.edp li.ok{color:#9fce8f}
+.edcw{position:relative;min-width:0;min-height:0;overflow:hidden}#edC{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}#edPos{position:absolute;left:12px;bottom:10px;font-size:12px;color:#e9dfc6;text-shadow:0 1px 3px #000;pointer-events:none}
+#edMsg{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:9px 18px;border-radius:4px 14px 4px 14px;background:rgba(20,18,14,.94);border:1px solid rgba(240,212,147,.4);font-size:13.5px;z-index:3}#edMsg.bad{border-color:#d9786a;color:#f3b3a6}
+#edDlg{position:absolute;z-index:4}#edDlg .box{width:min(640px,calc(100% - 32px))}#edList{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:38vh;overflow:auto}#edList .edhelp{grid-column:1/-1;margin:4px 0}.edm{display:flex;gap:11px;padding:8px;border-radius:4px 12px 4px 12px;border:1px solid rgba(240,212,147,.14);background:rgba(255,255,255,.03)}.edm canvas{width:74px;height:74px;border-radius:3px 8px 3px 8px;flex:none}.edm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.edm>div{min-width:0}.edm small{display:block;margin:1px 0 6px}.edm .btn.sm{padding:4px 8px;font-size:11.5px;margin-right:4px}.ednew{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ednew .edl{grid-template-columns:1fr;gap:4px;margin:0}.ederr{color:#f0a08c;min-height:18px;font-size:13px}
+@media (max-width:1050px){#editor{grid-template-columns:196px 1fr 222px}.edtop input{width:140px}}
+#campList .chp{display:flex;justify-content:space-between;align-items:baseline;padding:12px 4px 2px;color:var(--acc);font:400 19px var(--disp);letter-spacing:.03em}#campList .chp:first-child{padding-top:0}#campList .chp span{font:600 11px var(--ui,inherit);color:var(--mut)}
 #campList .cm{display:flex;gap:10px;align-items:center;text-align:left;padding:9px 12px;border-radius:4px 12px 4px 12px;border:1px solid rgba(240,212,147,.14);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit}
 #campList .cm:hover{border-color:rgba(240,212,147,.4)}#campList .cm.on{border-color:var(--acc);background:rgba(240,212,147,.1)}
 #campList .cm[disabled]{opacity:.38;cursor:default}
@@ -295,7 +312,8 @@ body.targeting #c3d{cursor:crosshair}
 .pvt i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 10px}.pvt i:first-of-type{margin-left:0}
 #pvNew{align-self:flex-start}.sprev .actions{margin:4px 0 0;display:flex;gap:10px}.sprev #start{flex:1}.sprev #howBtn{display:none}
 @media (max-width:980px){.sgrid{grid-template-columns:1fr}.sgrid .setup{max-height:none}.pvw{max-width:320px}}
-#menu.hasbg>.ver{z-index:0}@media (max-width:1560px){#menu.hasbg .mb{min-width:0;padding:12px 13px}#menu.hasbg .mb small{display:none}}
+#menu.hasbg>.ver{z-index:0}@media (max-width:1560px){#menu.hasbg .mb{min-width:0;padding:11px 12px;font-size:14px}#menu.hasbg .mb small{display:none}#menu.hasbg>.ver{left:auto!important;right:12px;top:10px!important;bottom:auto;width:auto!important;height:auto!important;padding:5px 11px;border-radius:9px;background:rgba(10,10,12,.55);color:#e9dcbc}}
+#menu.hasbg .mnav{flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw;box-sizing:border-box}
 /* producción en curso de todo el reino */
 #prod{position:fixed;left:12px;top:66px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(520px,48vw);z-index:5}
 #prod .pc{position:relative;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);cursor:pointer;overflow:hidden}
@@ -416,8 +434,9 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
   <nav class="mnav">
    <button class="mb" data-go="cont" id="mCont" hidden><span>Continuar</span><small>Última partida</small></button>
    <button class="mb pri" data-go="play"><span>Jugar</span><small>Partida contra la IA</small></button>
-   <button class="mb" data-go="camp"><span>Campaña</span><small>9 misiones</small></button>
+   <button class="mb" data-go="camp"><span>Campaña</span><small>18 misiones</small></button>
    <button class="mb" data-go="conq"><span>Conquista</span><small>El mundo por turnos</small></button>
+   <button class="mb" data-go="edit"><span>Editor</span><small>Crea mapas y escenarios</small></button>
    <button class="mb" data-go="mp"><span>Multijugador</span><small>Internet y red local</small></button>
    <button class="mb" data-go="tut"><span>Tutorial</span><small>Aprende lo básico</small></button>
    <button class="mb" data-go="load"><span>Cargar partida</span><small>Ranuras guardadas</small></button>
@@ -427,7 +446,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <button class="mb quit" data-go="quit" id="mQuit"><span>Salir</span><small>Cerrar Chronosvisor</small></button>
   </nav>
  </div>
- <div class="ver">CHRONOSVISOR 8.0</div>
+ <div class="ver">CHRONOSVISOR 8.1</div>
  <div class="card" id="mSetup" hidden>
   <div class="eyebrow">Nueva partida</div>
   <h1>CHRONOSVISOR</h1>
@@ -438,6 +457,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <div class="hintline" id="civDesc"></div>
    <div class="lab">Mapa</div><div class="seg" id="s-map"></div>
    <div class="hintline" id="mapDesc"></div>
+   <div class="lab" id="lab-mine" hidden>Mis mapas</div><div class="seg" id="s-mine" hidden></div>
    <div class="lab">Tamaño</div><div class="seg" id="s-size"></div>
    <div class="lab">Rivales</div><div class="seg" id="s-nai"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button></div>
    <div class="lab">Modo</div><div class="seg" id="s-teams"><button data-v="ffa">Todos contra todos</button><button data-v="teams">Por equipos</button></div>
@@ -502,6 +522,13 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
   <div class="actions"><button class="btn pri" id="helpBack">Volver</button></div></div>
 </div>
 
+<div id="editor" hidden>
+ <header class="edtop"><b class="edttl">Editor</b><input id="edName" maxlength="40" aria-label="Nombre del mapa"><button class="btn sm" id="edOpen">Mapas</button><span class="edsp"></span><button class="btn sm" id="edUndo" title="Deshacer (⌘Z)">↶</button><button class="btn sm" id="edRedo" title="Rehacer (⇧⌘Z)">↷</button><button class="btn sm" id="edFair" title="Reparte madera, comida, oro y piedra alrededor de cada reino">Repartir recursos</button><button class="btn sm" id="edFit">Encajar</button><button class="btn sm" id="edShare">Compartir</button><button class="btn sm" id="edSave">Guardar</button><button class="btn sm pri" id="edPlay">Jugar</button><button class="btn sm" id="edExit">Salir</button></header>
+ <aside class="edl1" id="edTools"></aside><div class="edcw"><canvas id="edC"></canvas><div id="edPos"></div></div><aside class="edr1" id="edSide"></aside>
+ <div id="edMsg" hidden></div>
+ <div id="edDlg" class="screen center" hidden></div>
+</div>
+
 <div id="ach" class="screen center" hidden>
  <div class="box wide achbox"><div class="eyebrow">Tu perfil</div><h2 id="achT">Logros</h2>
   <div id="achStats"></div><div id="achList"></div>
@@ -522,6 +549,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
   <div class="eyebrow">Ajustes</div>
   <h2>Opciones</h2>
   <div class="opts">
+   <div class="lab">Idioma · Language</div><div class="seg" id="o-lang"><button data-v="es">Español</button><button data-v="en">English</button></div>
    <div class="lab">Calidad gráfica</div><div class="seg" id="o-quality"><button data-v="high">Alta</button><button data-v="medium">Media</button><button data-v="low">Baja</button></div>
    <div class="lab">Música</div><input type="range" id="o-music" min="0" max="100">
    <div class="lab">Efectos</div><input type="range" id="o-sfx" min="0" max="100">
@@ -647,6 +675,9 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
 <script src="net.js"></script>
 <script src="voces/index.js"></script>
 <script src="logros.js"></script>
+<script src="idioma_en.js"></script>
+<script src="idioma.js"></script>
+<script src="editor.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

@@ -6,14 +6,16 @@ const A=root.ImperiaArt,TH=root.THREE;if(!A)return;
 const {box,cyl,cylC,cone,sph,Kit,M,PC}=A._;
 const DARK=0x24262a,GUN=0x3a3d42,OLIVE=0x7a8a50,OLIVE2=0x606c40,SAND=0xb8a47a,GREY=0x7c828a,LGREY=0xb4bac2,WHITE=0xe8ecef,TIRE=0x1c1c1e,WOOD=0x8a6443,BRASS=0xc8a040,CYAN=0x39f0ff;
 const km=(mat)=>M[mat]||M.matte;
-function mesh(build){const k=new Kit();build(k);const g=new TH.Group();const gs=k.geos();for(const m in gs){const me=new TH.Mesh(gs[m],km(m));me.castShadow=true;me.receiveShadow=true;g.add(me)}return g}
+// piezas finas que no aportan sombra visible: cada una costaba un dibujado más en la pasada de sombras
+const NOSH={glass:1,neon:1,cloth:1,paint:1,rubber:1,window:1};
+function mesh(build){const k=new Kit();build(k);const g=new TH.Group();const gs=k.geos();for(const m in gs){const me=new TH.Mesh(gs[m],km(m));me.castShadow=!NOSH[m];me.receiveShadow=true;g.add(me)}return g}
 function pivot(x,y,z){const g=new TH.Group();g.position.set(x,y,z);return g}
 const cache=new Map();
 function cached(key,build){let g=cache.get(key);if(!g){g=mesh(build);cache.set(key,g)}return g.clone()}
 // ---------- piezas
 function tireK(k,r,w){k.add(new TH.CylinderGeometry(r,r,w,14).rotateX(Math.PI/2),'rubber',TIRE,0,0,0);k.add(new TH.CylinderGeometry(r*.55,r*.55,w+.01,10).rotateX(Math.PI/2),'metal',GREY,0,0,0)}
 function spokedK(k,r,w,col){k.add(new TH.TorusGeometry(r,.02,5,16),'planks',col||WOOD,0,0,0);k.add(new TH.CylinderGeometry(.03,.03,w,8).rotateX(Math.PI/2),'metal',0x505358,0,0,0);for(let i=0;i<6;i++)k.add(box(.014,r*2,.014),'planks',col||WOOD,0,0,0,0,0,i*Math.PI/6)}
-function wheels(parts,list,build,key){parts.wheels=parts.wheels||[];for(const [x,y,z] of list){const w=pivot(x,y,z);w.add(cached(key,build));parts.body.add(w);parts.wheels.push(w)}}
+function wheels(parts,list,build,key){parts.wheels=parts.wheels||[];for(const [x,y,z] of list){const w=pivot(x,y,z);const cw=cached(key,build);cw.traverse(o=>{o.castShadow=false});w.add(cw);parts.body.add(w);parts.wheels.push(w)}}
 function trackK(k,L,h,w,z,col){return runningGear(k,{L,h,w,z,n:5,r:h*.3,sprocket:'rear',ret:1,col:col===0x444||col===0x3a3a3a?0x4a4e48:col})}
 function barrelK(k,len,r,x,y,z,col,mat){k.add(new TH.CylinderGeometry(r,r*1.05,len,10).rotateZ(-Math.PI/2),mat||'metal',col||GUN,x+len/2,y,z)}
 function carriageK(k,col){k.add(box(.62,.06,.08),'planks',col||WOOD,-.2,.2,.13,0,0,-.25);k.add(box(.62,.06,.08),'planks',col||WOOD,-.2,.2,-.13,0,0,-.25);k.add(box(.12,.1,.34),'planks',col||WOOD,.08,.3,0);k.add(box(.08,.05,.3),'planks',col||WOOD,-.46,.08,0)}
@@ -318,8 +320,26 @@ function carrierK(parts,pc,tier){parts.ship=true;parts.legs=[];if(tier<6)tier=5;
  if(tier>=7){k.add(box(.22,.16,.01),'metal',0x3a3e44,-.2,.82,z0-.07);k.add(box(.5,.012,.012),'neon',CYAN,-.3,.725,z0-.08)}
  for(const [x,z] of[[1.3,-.36],[-1.55,-.36],[1.2,.36],[-1.5,.32]]){k.add(cyl(.05,.06,.06,8),'steel',GUN,x,.42,z);barrelK(k,.16,.012,x,.46,z,GUN)}
  k.add(box(.28,.012,.2),'cloth',pc,-.3,.73,z0)}))}
+// 8.1: helicópteros (de combate, furtivo y cañonera con turbinas)
+function heli(parts,pc,tier){parts.plane=true;parts.low=true;parts.rotors=[];const C1=tier===6?0x5c6a4a:tier===7?0x4a5058:0xe8ecef,C2=tier===6?0x4c583e:tier===7?0x3c4248:0xb4bac2,mt=tier===6?'steel':tier===7?'panel':'poly';parts.body.add(mesh(k=>{
+ k.add(sideG([[.62,-.02],[.5,-.13],[-.2,-.14],[-.42,-.02],[-1.02,.05],[-1.04,.11],[-.36,.17],[-.1,.2],[.14,.19],[.34,.1],[.56,.05]],.2,.02),mt,C1,0,0,0);
+ k.add(sph(.1,14,10).scale(1.9,1,.95),'glass',0x26394a,.36,.07,0);k.add(box(.03,.14,.2),mt,C2,.22,.1,0);
+ k.add(topG([[.16,-.5],[.02,-.52],[-.12,-.5],[-.12,.5],[.02,.52],[.16,.5]],.035,0,0),mt,C2,-.02,-.02,0);
+ for(const z of[.3,-.3]){k.add(cylC(.055,.055,.3,12).rotateZ(-Math.PI/2),'metal',DARK,.02,-.08,z);for(let i=0;i<5;i++){const a=i*1.256;k.add(cylC(.011,.011,.01,5).rotateZ(-Math.PI/2),'metal',LGREY,.175,-.08+Math.cos(a)*.032,z+Math.sin(a)*.032)}}
+ for(const z of[.46,-.46])for(const y of[-.05,-.1])k.add(cylC(.018,.018,.36,8).rotateZ(-Math.PI/2),'steel',0xd8d4c8,.04,y,z);
+ for(const z of[.13,-.13])k.add(cylC(.065,.055,.4,12).rotateZ(-Math.PI/2),mt,C2,-.12,.17,z);
+ k.add(sideG([[-1.06,.05],[-.92,.05],[-1.0,.36],[-1.1,.36]],.03),mt,C1,0,0,0);k.add(box(.12,.018,.44),mt,C2,-.94,.1,0);
+ k.add(cyl(.05,.05,.05,10),'metal',DARK,.42,-.19,0);barrelK(k,.26,.014,.42,-.18,0,DARK);k.add(cyl(.028,.04,.1,10),'metal',DARK,-.02,.2,0);
+ if(tier===6)for(const z of[.17,-.17]){k.add(box(.7,.018,.02),'metal',DARK,.02,-.3,z);for(const x of[.22,-.2])k.add(cyl(.01,.01,.17,5),'metal',DARK,x,-.3,z*.9)}
+ if(tier===8){k.add(box(.9,.014,.03),'neon',CYAN,-.1,-.02,.125);k.add(box(.9,.014,.03),'neon',CYAN,-.1,-.02,-.125);k.add(cylC(.05,.05,.06,10).rotateZ(-Math.PI/2),'neon',0xb06bff,-.34,.17,.13);k.add(cylC(.05,.05,.06,10).rotateZ(-Math.PI/2),'neon',0xb06bff,-.34,.17,-.13)}
+ k.add(box(.2,.014,.14),'cloth',pc,-.2,.215,0);k.add(box(.12,.1,.215),'cloth',pc,-.62,.03,0);lightsK(k,.62,-.05,0)}));
+ const r=pivot(-.02,.31,0);r.add(cached('hrot'+tier,k=>{for(let i=0;i<(tier===6?2:3);i++)k.add(box(1.6,.012,.06).rotateY(i*Math.PI/(tier===6?2:3)),'poly',tier===8?0x9aa0a8:0x1c1e22,0,0,0);k.add(cyl(.05,.05,.04,10),'metal',DARK,0,-.02,0)}));parts.body.add(r);parts.rotors.push(r);
+ const tr=pivot(-1.03,.3,.05);tr.add(cached('hrot2',k=>{k.add(box(.03,.34,.01),'poly',0x1c1e22,0,0,0);k.add(box(.34,.03,.01),'poly',0x1c1e22,0,0,0)}));parts.body.add(tr);parts.tailRot=tr}
+// héroe: estandarte dorado con el color del reino y aureola en el suelo
+A.heroMark=function(g,o,age){const pc=PC[o%8];const f=mesh(k=>{k.add(cyl(.014,.014,1.25,6),'metal',0xe0b84a,-.3,.2,-.02);k.add(sph(.035,10,8),'gold',0xffffff,-.3,1.47,-.02);k.add(box(.02,.36,.3),'cloth',pc,-.3,1.2,.14);k.add(box(.024,.05,.3),'gold',0xffffff,-.3,1.38,.14);k.add(box(.024,.1,.1),'gold',0xffffff,-.3,1.2,.14)});
+ g.add(f);const r=new TH.Mesh(new TH.RingGeometry(.42,.5,40).rotateX(-Math.PI/2),new TH.MeshBasicMaterial({color:0xffd56a,transparent:true,opacity:.55,depthWrite:false,blending:TH.AdditiveBlending}));r.position.y=.035;r.renderOrder=2;g.add(r);return g};
 // qué edad concreta usa cada tipo (null = modelo clásico)
-const STEPS={airlift:[0,6,7,8],carrier:[0,6,7,8],fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[3,4,5,6,7,8],transport:[3,4,5,7],fishship:[4,5,7]};
+const STEPS={heli:[0,7,8],airlift:[0,6,7,8],carrier:[0,6,7,8],fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[3,4,5,6,7,8],transport:[3,4,5,7],fishship:[4,5,7]};
 A.unitEraTier=function(type,age){const s=STEPS[type];if(!s)return null;let t=null;for(const v of s)if(age>=v)t=v;return t};
 A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)return null;const g=new TH.Group(),body=new TH.Group();g.add(body);const parts={body};const pc=PC[o%8];
  switch(type){
@@ -331,12 +351,13 @@ A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)
  case'fighter':fighter(parts,pc,tier);break;
  case'bomber':bomber(parts,pc,tier);break;
  case'airlift':airlift(parts,pc,tier);break;
+ case'heli':heli(parts,pc,Math.max(6,tier));break;
  case'carrier':carrierK(parts,pc,tier);break;
  case'aagun':aaGun(parts,pc,tier);break;
  case'sub':subK(parts,pc,tier);break;
  case'battleship':battleship(parts,pc,tier);break;
  default:shipEra(parts,pc,type,tier)}
  const ring=new TH.Mesh(new TH.RingGeometry(.3,.37,32).rotateX(-Math.PI/2),new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false}));ring.position.y=.03;ring.visible=false;ring.renderOrder=2;g.add(ring);parts.ring=ring;
- ring.scale.setScalar(type==='carrier'?3.3:type==='airlift'?2.4:type==='battleship'?3:type==='galley'||type==='transport'||type==='sub'||type==='bomber'?2.3:type==='fishship'||type==='fighter'?1.6:1.6);
+ ring.scale.setScalar(type==='carrier'?3.3:type==='airlift'?2.4:type==='battleship'?3:type==='galley'||type==='transport'||type==='sub'||type==='bomber'?2.3:type==='fishship'||type==='fighter'||type==='heli'?1.7:1.6);
  g.userData.parts=parts;g.userData.era=tier;return g};
 })(window);

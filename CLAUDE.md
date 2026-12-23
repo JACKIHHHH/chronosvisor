@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.0** (ver `docs/ROADMAP-8.0.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.1** (ver `docs/ROADMAP-8.1.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -27,12 +27,14 @@ Claves de la simulación:
 - 7.0: `G.trT` (casillas con árbol, transitables), `passable()` deja pasar árboles y montañas; mejoras por edades en `TLINES`/`SLINES` con efectos `fx` (ver `fxOf`, `fxC`, `fxS`); `CARRIER_N`, `deckPos`, `doBomb`, `paraDrop`. El protocolo de red es `v:7`: un anfitrión 7.0 rechaza clientes de otra versión.
 - 8.0: IA nueva en `aiGrow` (expansión), `aiAir`, `aiRetreat`, `aiTarget`/`aiAlarm`; `G.ai[i].v=7` hace que un jugador use la IA antigua (solo para comparar con `pruebas/duelo.js`). Modos `cfg.win:'hill'|'survival'` → `G.hill`, `G.surv` (la horda es un jugador con `horde:true`, sin base). Veteranía: `u.kl`, `u.vet`, `uMax(e)` (usa siempre `uMax`, no `uMaxHp`, para una unidad concreta). Unidades nuevas sin modelo propio: `U[x].look`. Protocolo de red `v:8`.
 - 8.0 render: partículas en GPU (`psAdd`, `puff`, `blast`), entorno PMREM (`buildSky`), oclusión ambiental y gradación por edad en `renderBloom`. Los logros están en `web/logros.js`.
+- 8.1: `editor.js` (mapas `{v:1,n,ter,hgt,res,bases,ents,biome,rules}` → `cfg.custom`, `genCustom`, `checkCustom`; escenario propio en `cfg.scnd`). `U.x.low` = vuela bajo (le dispara la infantería de tiro y las torres); `B.x.trap` = mina (`mineTick`, invisible en `isVisible`); `p.hero` = id del héroe vivo; `B.x.airOnly` = solo antiaéreo. En la campaña, `setup[].wave:{guard:s}` retiene a la IA esos segundos. Red `v:9`.
+- 8.1 idioma: el código se escribe en español; `idioma.js` traduce el DOM con `idioma_en.js` (`español|inglés`, `{}` = hueco). **Cada texto nuevo de la interfaz necesita su línea**; `test_idioma.js` avisa de los que faltan. Texto fuera del DOM (canvas, voz): `TR(s)`.
 - Al añadir un fichero a `web/`, añádelo también a `build.sh`, `deploy.sh` y `windows/build_win.sh`.
 - Determinismo: usa `rnd()` (sembrado), nunca `Math.random()` en la simulación.
 
 ## Pruebas (obligatorias antes de dar algo por hecho)
 ```sh
-cd pruebas && for t in test_80 test_70 test_70ia test_epocas test_civs test_campana test_v3 test_fuzz test_net test_eras test_mapas test_guardado test_granjas; do node $t.js || echo "FALLA $t"; done
+cd pruebas && for t in test_81 test_idioma test_80 test_70 test_70ia test_epocas test_civs test_campana test_v3 test_fuzz test_net test_eras test_mapas test_guardado test_granjas; do node $t.js || echo "FALLA $t"; done
 ```
 Fallos ya conocidos y anteriores a la 7.0: `test_v2.js` (usa `I.placeWall`, que ya no se exporta). `test_paso` y `test_atascos` usan `Math.random`: compara varias ejecuciones.
 `duelo.js` enfrenta IA contra IA (`v`: 8.0 contra 7.0; `c`: equilibrio entre civilizaciones).

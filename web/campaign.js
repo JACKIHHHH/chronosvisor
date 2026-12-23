@@ -1,4 +1,4 @@
-// Chronosvisor — campaña «Crónicas del Chronosvisor»: nueve misiones, una por edad.
+// Chronosvisor — campaña «Crónicas del Chronosvisor»: la crónica principal (nueve misiones, una por edad) y capítulos de tres misiones para vikingos, nazaríes y mongoles.
 // Solo datos: el motor de escenarios está en game.js (scnInit / scnTick) y la interfaz en ui.js.
 // objetivos: age · units · build · trained · kill · destroy · eliminate · survive · gather · wonder · relics
 // derrota:   time (límite en s) · lost (perder todos los edificios de un tipo)
@@ -91,8 +91,99 @@ const C=[
  objectives:[{k:'eliminate',text:'Derrota a las dos potencias'}],
  lose:[{k:'lost',type:'tc'}],
  setup:[{owner:0,res:{food:600,gold:600}}],
- events:[{t:5,msg:'Última misión. Los cañones de riel derriban cualquier fortaleza.',say:true}]}
+ events:[{t:5,msg:'Última misión. Los cañones de riel derriban cualquier fortaleza.',say:true}]},
+
+// ---------- 8.1: capítulos de las civilizaciones nuevas (cada capítulo se desbloquea por separado)
+{id:'v1',ch:'Vikingos',title:'Lindisfarne',year:'793',map:'islas',size:'small',diff:'easy',startAge:2,reveal:'explored',
+ players:[{civ:'vikingos',team:0,ai:false,name:'Tú'},{civ:'britanos',team:1,ai:true,name:'Northumbria'}],
+ brief:['Junio del año 793. Unas velas aparecen frente a la costa de Northumbria, donde un monasterio guarda sus tesoros sin apenas defensas.',
+  'Cruza el mar con tus barcos, saquea el monasterio y vuelve con el botín: 1500 de oro en tus arcas.'],
+ objectives:[{k:'units',type:'transport',n:1,text:'Ten un barco de transporte'},{k:'destroy',type:'monastery',owner:1,text:'Saquea el monasterio'},{k:'gather',r:'gold',n:1500,text:'Reúne 1500 de oro'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{wood:700,food:400},units:[['berserker',4]]},{owner:1,passive:true,blds:[['monastery',1,5,14,.1]],units:[['militia',4]]}],
+ events:[{t:5,msg:'Construye un muelle, entrena un transporte y embarca a tus berserkers con clic derecho.',say:true},
+  {t:240,msg:'Los berserkers se curan solos: retíralos un momento si van mal.'}]},
+
+{id:'v2',ch:'Vikingos',title:'El asedio de París',year:'845',map:'rio',size:'medium',diff:'normal',startAge:2,reveal:'explored',
+ players:[{civ:'vikingos',team:0,ai:false,name:'Tú'},{civ:'francos',team:1,ai:true,name:'Carlos el Calvo'}],
+ brief:['Finales de marzo del 845. Una flota de 120 barcos remonta el Sena. Las crónicas llaman Reginherus a su jefe; las sagas lo confundirán con Ragnar Lodbrok.',
+  'Llama a tu héroe, abate a las tropas del rey y derriba el castillo. Los francos pagarán por la paz.'],
+ objectives:[{k:'trained',type:'hero',n:1,text:'Llama a Ragnar en tu castillo'},{k:'kill',any:true,n:25,text:'Derrota a 25 soldados francos'},{k:'destroy',type:'castle',owner:1,text:'Destruye el castillo de París'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{stone:600,gold:500,food:400}},{owner:1,blds:[['castle',1,4,11,.18],['tower',2,4,10,.3]],units:[['militia',6],['archer',5]],wave:{guard:600}}],
+ events:[{t:5,msg:'Un héroe hace más fuertes a las tropas que luchan a su lado. Entrénalo en el castillo.',say:true},
+  {t:480,wave:{owner:1,units:[['knight',4],['militia',5]],alert:'¡El rey franco envía a su caballería!'}}]},
+
+{id:'v3',ch:'Vikingos',title:'El gran ejército',year:'866',map:'europa',size:'medium',diff:'hard',startAge:2,reveal:'normal',
+ players:[{civ:'vikingos',team:0,ai:false,name:'Tú'},{civ:'vikingos',team:0,ai:true,name:'Jefes daneses'},{civ:'britanos',team:1,ai:true,name:'Northumbria'},{civ:'britanos',team:1,ai:true,name:'Mercia'}],
+ brief:['Las bandas dispersas se han unido en un gran ejército. Ya no vienen a saquear: vienen a quedarse.',
+  'En noviembre del 866 cae York. Con tus aliados daneses, somete a los dos reinos anglosajones.'],
+ objectives:[{k:'eliminate',text:'Derrota a Northumbria y a Mercia'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{gold:400,food:400}},{owner:2,blds:[['tower',2,5,12,.3]]},{owner:3,blds:[['castle',1,4,12,.2]]}],
+ events:[{t:5,msg:'Coordina el ataque con tus aliados: si os defendéis por separado, os vencerán por separado.',say:true}]},
+
+{id:'n1',ch:'Nazaríes',title:'La colina roja',year:'Siglo XIII',map:'iberia',size:'small',diff:'easy',startAge:2,reveal:'normal',
+ players:[{civ:'nazaries',team:0,ai:false,name:'Tú'},{civ:'iberos',team:1,ai:true,name:'Castilla'}],
+ brief:['Alhamar, primer emir nazarí, elige una colina de tierra roja sobre Granada para levantar su palacio.',
+  'Construye la Alhambra, tu maravilla, y mantenla en pie cinco minutos. Castilla no se quedará mirando.'],
+ objectives:[{k:'wonder',text:'Levanta la Alhambra (maravilla) y defiéndela 5 minutos'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{wood:500,stone:700,gold:500}}],
+ events:[{t:5,msg:'Tus aldeanos extraen el oro más rápido. Reúne 1000 de madera, oro y piedra para la maravilla.',say:true},
+  {t:540,every:240,from:540,wave:{owner:1,units:[['militia',4],['archer',2]],grow:2,alert:'¡Los castellanos atacan la colina!'}}]},
+
+{id:'n2',ch:'Nazaríes',title:'El desastre de Moclín',year:'1280',map:'iberia',size:'medium',diff:'normal',startAge:2,reveal:'explored',
+ players:[{civ:'nazaries',team:0,ai:false,name:'Tú'},{civ:'iberos',team:1,ai:true,name:'Infante Sancho'}],
+ brief:['Junio de 1280. El infante Sancho entra en la Vega de Granada con los caballeros de la Orden de Santiago.',
+  'Atráelos y rodéalos con tus jinetes zenetes: derrota a 15 jinetes castellanos antes de que pase media hora.'],
+ objectives:[{k:'trained',type:'jinete',n:8,text:'Entrena 8 jinetes zenetes'},{k:'kill',cls:'cav',n:15,text:'Derrota a 15 jinetes castellanos'}],
+ lose:[{k:'lost',type:'tc'},{k:'time',t:1800}],
+ setup:[{owner:0,res:{stone:600,food:500,gold:500}},{owner:1,passive:true}],
+ events:[{t:5,msg:'Los jinetes zenetes lanzan jabalinas: dispara y retírate, no te dejes alcanzar.',say:true},
+  {t:300,every:200,from:300,wave:{owner:1,units:[['knight',4],['scout',2]],grow:2,alert:'¡La caballería de Santiago se acerca!'}},
+  {t:1500,msg:'Quedan 5 minutos.',warn:true}]},
+
+{id:'n3',ch:'Nazaríes',title:'La Axarquía',year:'1483',map:'mediterraneo',size:'medium',diff:'hard',startAge:3,reveal:'explored',
+ players:[{civ:'nazaries',team:0,ai:false,name:'Tú'},{civ:'iberos',team:1,ai:true,name:'Ejército castellano'}],
+ brief:['Marzo de 1483. Tres mil jinetes y mil infantes castellanos se internan en los montes de Málaga. Los esperáis en los barrancos.',
+  'Aguanta 14 minutos el avance castellano y derrota a 40 soldados.'],
+ objectives:[{k:'survive',t:840,text:'Resiste 14 minutos'},{k:'kill',any:true,n:40,text:'Derrota a 40 soldados'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{stone:500,wood:300}},{owner:1,passive:true}],
+ events:[{t:5,msg:'Tus torres y castillos tienen más alcance que los suyos. Aprovecha el terreno alto.',say:true},
+  {t:130,every:125,from:130,wave:{owner:1,units:[['knight',4],['militia',3]],grow:2,alert:'¡Los castellanos entran en el barranco!'}},
+  {t:600,msg:'¡Se desmoralizan! Aguanta un poco más.'}]},
+
+{id:'g1',ch:'Mongoles',title:'Un solo pueblo',year:'1206',map:'arabia',size:'medium',diff:'normal',startAge:1,reveal:'normal',
+ players:[{civ:'mongoles',team:0,ai:false,name:'Tú'},{civ:'mongoles',team:1,ai:true,name:'Tribu rival del este'},{civ:'mongoles',team:2,ai:true,name:'Tribu rival del oeste'}],
+ brief:['La estepa está partida en tribus enfrentadas. Temuyín quiere reunirlas bajo una sola bandera.',
+  'Vence a las dos tribus rivales. Después, la gran asamblea te dará un nombre nuevo: Gengis Kan.'],
+ objectives:[{k:'eliminate',text:'Somete a las dos tribus rivales'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{food:400,gold:300}}],
+ events:[{t:5,msg:'Tu caballería es la más rápida del juego: explora, golpea y desaparece.',say:true}]},
+
+{id:'g2',ch:'Mongoles',title:'Samarcanda',year:'1220',map:'asia',size:'medium',diff:'normal',startAge:2,reveal:'explored',
+ players:[{civ:'mongoles',team:0,ai:false,name:'Tú'},{civ:'bizantinos',team:1,ai:true,name:'Imperio corasmio'}],
+ brief:['Bujará ha caído en febrero. Ahora le toca a la capital corasmia, Samarcanda, defendida por una gran guarnición y una ciudadela.',
+  'Los ingenieros de asedio viajan con tu ejército. Derriba la ciudadela y las torres antes de 35 minutos.'],
+ objectives:[{k:'destroy',type:'castle',owner:1,text:'Derriba la ciudadela'},{k:'destroy',type:'tower',owner:1,text:'Destruye todas las torres'}],
+ lose:[{k:'lost',type:'tc'},{k:'time',t:2100}],
+ setup:[{owner:0,res:{wood:500,gold:500},units:[['ram',1]]},{owner:1,blds:[['castle',1,4,10,.15],['tower',4,4,12,.3]],units:[['militia',8],['archer',6]],wave:{guard:600}}],
+ events:[{t:5,msg:'Los mangudai destrozan las máquinas de asedio; para los muros necesitarás arietes.',say:true},
+  {t:360,wave:{owner:1,units:[['knight',5],['militia',4]],alert:'¡La guarnición hace una salida!'}},{t:1800,msg:'Quedan 5 minutos.',warn:true}]},
+
+{id:'g3',ch:'Mongoles',title:'El puente de Mohi',year:'1241',map:'europa',size:'medium',diff:'hard',startAge:2,reveal:'normal',
+ players:[{civ:'mongoles',team:0,ai:false,name:'Tú'},{civ:'teutones',team:1,ai:true,name:'Reino de Hungría'},{civ:'francos',team:1,ai:true,name:'Caballeros aliados'}],
+ brief:['Abril de 1241. El ejército de Batu Kan se repliega hasta el río Sajó y espera allí al rey Bela IV de Hungría.',
+  'Llama a tu héroe, derrota a 60 soldados y arrasa el centro urbano húngaro.'],
+ objectives:[{k:'trained',type:'hero',n:1,text:'Llama a tu héroe'},{k:'kill',any:true,n:60,text:'Derrota a 60 soldados'},{k:'destroy',type:'tc',owner:1,text:'Destruye los centros urbanos húngaros'}],
+ lose:[{k:'lost',type:'tc'}],
+ setup:[{owner:0,res:{stone:600,gold:500,food:400}}],
+ events:[{t:5,msg:'Finge la retirada: dispara mientras cabalgas y haz que la caballería pesada te persiga.',say:true},
+  {t:600,every:300,from:600,wave:{owner:2,units:[['knight',5],['spear',3]],grow:2,alert:'¡Cargan los caballeros!'}}]}
 ];
-for(const m of C){m.win='scn';m.scn=m.id}
+for(const m of C){m.ch=m.ch||'Crónica';m.win='scn';m.scn=m.id}
 root.CHRONO_CAMPAIGN=C;
 })(typeof window!=='undefined'?window:globalThis);

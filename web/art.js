@@ -267,7 +267,7 @@ function building(type,o,tier,dir){const k=new Kit(),ud={};const tile=tier>0?'ti
   ud.doorGeo=true;break}
  }
  return{k,ud}}
-A.building=function(type,o,tier,dir){if(type==='airfield')tier=Math.max(5,tier||0);const {k,ud}=(tier>=3&&A.eraBuilding)?A.eraBuilding(type,o,tier,dir||0):building(type,o,tier||0,dir||0);const g=k.build();
+A.building=function(type,o,tier,dir){if(type==='airfield'||type==='sam')tier=Math.max(5,tier||0);if(type==='mine')tier=Math.max(4,tier||0);const {k,ud}=(tier>=3&&A.eraBuilding)?A.eraBuilding(type,o,tier,dir||0):building(type,o,tier||0,dir||0);const g=k.build();
  if(ud.doorGeo){const ry=dir?Math.PI/2:0;const d=new TH.Group();d.rotation.y=ry;const dk=new Kit();dk.add(box(.44,.9,.07,3),'planks',0xffffff,0,0,0);dk.add(box(.45,.05,.08),'metal',0x3a3632,0,.3,0);dk.add(box(.45,.05,.08),'metal',0x3a3632,0,.65,0);const dm=dk.build();d.add(dm);g.add(d);ud.door=d}
  if(tier>=3&&A.eraDecor)A.eraDecor(g,ud);g.userData=Object.assign(g.userData||{},ud);return g};
 

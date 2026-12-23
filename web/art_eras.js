@@ -208,6 +208,15 @@ function build(type,o,t,dir){const k=new Kit(),ud={};seed(311+type.length*7+t*31
    k.add(cyl(.2,.6,2.2,24),'poly',0xffffff,0,0,0);for(let i=0;i<3;i++)k.add(new TH.TorusGeometry(.45-i*.12,.02,6,40).rotateX(Math.PI/2),'neon',NEON[t],0,.6+i*.6,0);
    k.add(new TH.OctahedronGeometry(.22,0),'neon',0x9ff8ff,0,2.5,0);ud.holo=[0,2.5,0,.4];for(let i=0;i<3;i++){const a=i/3*Math.PI*2;k.add(cyl(.03,.05,.9,6),'poly',0xffffff,Math.cos(a)*.45,1.6,Math.sin(a)*.45,0,Math.cos(a)*.3,-Math.sin(a)*.3)}}
   break}
+ case'mine':{const fut=t>=7;k.add(cyl(.2,.24,.07,16),fut?'poly':'steel',fut?0x9aa0a8:0x4a5038,0,.0,0);k.add(cyl(.09,.11,.05,12),'steel',0x2e3226,0,.07,0);if(fut)k.add(cyl(.05,.05,.015,10),'neon',t>=8?0xb06bff:0xff3a30,0,.12,0);else for(let i=0;i<3;i++){const a=i*2.09;k.add(cyl(.008,.008,.09,4),'metal',0x8a8a80,Math.cos(a)*.05,.1,Math.sin(a)*.05)}
+  k.add(box(.06,.02,.06),'cloth',PC[o%8],.13,.07,0);break}
+ case'sam':{pad(k,t,1.9,1.9,.04);const fut=t>=8,col=fut?0xe8ecef:t>=7?0x7c828a:0x66704c,mt=fut?'poly':t>=7?'panel':'steel';
+  if(t<=6){for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.13;if(Math.abs(Math.sin(a/2))<.2)continue;k.add(box(.2,.2,.4,2),'cloth',0xb09a70,Math.cos(a)*.82,.04,Math.sin(a)*.82,-a)}}
+  k.add(cyl(.42,.52,.22,12),fut?'poly':'concrete',fut?0xffffff:0xd0cabc,0,.05,0);k.add(cyl(.2,.28,.26,12),mt,col,0,.27,0);
+  if(fut){k.add(new TH.SphereGeometry(.34,20,12),mt,col,0,.72,0);k.add(new TH.CylinderGeometry(.07,.09,.8,12).rotateZ(-.9),mt,0xb4bac2,.3,1.0,0);k.add(new TH.SphereGeometry(.085,12,8),'neon',0xff5050,.62,1.25,0);k.add(new TH.TorusGeometry(.44,.02,6,40).rotateX(Math.PI/2),'neon',NEON[t],0,.42,0)}
+  else{for(const z of[.2,-.2]){k.add(box(.12,.4,.05),mt,col,0,.45,z)}
+   for(let i=0;i<2;i++)for(let j=0;j<2;j++){const y=.86+i*.17,z=-.11+j*.22;k.add(new TH.CylinderGeometry(.055,.055,.86,10).rotateZ(-.95),t>=7?'panel':'steel',0xe8e4d8,.05-i*.1,y,z);k.add(new TH.ConeGeometry(.055,.16,10).rotateZ(-.95),'steel',0xb03a2a,.05-i*.1+Math.sin(.95)*.51,y+Math.cos(.95)*.51,z)}}
+  k.add(cyl(.02,.02,.7,5),'steel',0xb4bac2,-.62,.05,-.62);ud.dish=[-.62,.85,-.62];flag(k,o,.66,.66,.8,.05);break}
  case'airfield':{pad(k,t,3.95,3.95,.04);const fut=t>=8,asph=fut?0x2a2e36:0x3a3c40;
   k.add(box(3.9,.03,.95,4),'concrete',asph,0,.05,.95);for(let i=0;i<7;i++)k.add(box(.28,.012,.05),fut?'neon':'matte',fut?0x39f0ff:0xf0f0e8,-1.55+i*.52,.07,.95);
   for(const x of[-1.9,1.9])k.add(box(.06,.012,.9),'matte',0xf0f0e8,x,.07,.95);

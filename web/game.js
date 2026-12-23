@@ -15,14 +15,14 @@ const PCOLORS=['#4a86e8','#e0553f','#e2b534','#9a6ae0','#2bb3a3','#e86fb6','#8cc
 const WONDER_T=300,RELIC_T=300;
 
 const CIVS={
- iberos:{name:'Íberos',uu:'almogavar',desc:'Los aldeanos construyen un 30 % más rápido. Los piqueros cuestan un 25 % menos. Unidad única: almogávar. Era moderna: infantería un 15 % más rápida; guerrilleros, legionarios e Infantería de Marina.'},
- francos:{name:'Francos',uu:'axeman',desc:'Caballería con +20 % de vida (hasta la Edad Mundial). Las granjas rinden un 18 % más. Unidad única: lanzador de hachas. Era moderna: artillería con +15 % de ataque y +1 de alcance; cañón de 75 y obús CAESAR.'},
- britanos:{name:'Britanos',uu:'longbow',desc:'Arqueros con +1 de alcance. La galería de tiro entrena un 25 % más rápido. Unidad única: arquero largo. Era moderna: buques de guerra con +25 % de vida y +1 de alcance; ametralladoras Vickers y francotiradores del SAS.'},
- teutones:{name:'Teutones',uu:'tknight',desc:'Infantería con +1 de armadura. Torres, castillos y centros urbanos con +2 de ataque. Unidad única: caballero teutónico. Era moderna: vehículos blindados con +15 % de vida; carros Panzer y Leopard.'},
- bizantinos:{name:'Bizantinos',uu:'cataphract',desc:'Edificios con +20 % de vida. Los monjes curan el doble de rápido. Unidad única: catafracto. Era moderna: defensas con +25 % de ataque y médicos que curan aún más; blindados ligeros y drones pesados.'},
- vikingos:{name:'Vikingos',uu:'berserker',desc:'Infantería con +15 % de vida. Los barcos cuestan un 20 % menos. Unidad única: berserker, que se cura solo. Era moderna: cazadores de montaña y comandos árticos que también se recuperan sin ayuda.'},
- nazaries:{name:'Nazaríes',uu:'jinete',desc:'Investigan un 20 % más rápido y extraen el oro un 15 % más rápido. Torres y castillos con +1 de alcance. Unidad única: jinete zenete, caballería ligera con jabalina. Era moderna: exploración y drones con +15 % de ataque.'},
- mongoles:{name:'Mongoles',uu:'mangudai',desc:'Caballería y blindados un 5 % más rápidos. El establo entrena un 10 % más rápido. Unidad única: mangudai, arquero a caballo temible contra el asedio. Era moderna: blindados de reconocimiento de gran movilidad.'}
+ iberos:{hero:'El Cid',name:'Íberos',uu:'almogavar',desc:'Los aldeanos construyen un 30 % más rápido. Los piqueros cuestan un 25 % menos. Unidad única: almogávar. Era moderna: infantería un 15 % más rápida; guerrilleros, legionarios e Infantería de Marina.'},
+ francos:{hero:'Juana de Arco',name:'Francos',uu:'axeman',desc:'Caballería con +20 % de vida (hasta la Edad Mundial). Las granjas rinden un 18 % más. Unidad única: lanzador de hachas. Era moderna: artillería con +15 % de ataque y +1 de alcance; cañón de 75 y obús CAESAR.'},
+ britanos:{hero:'Ricardo Corazón de León',name:'Britanos',uu:'longbow',desc:'Arqueros con +1 de alcance. La galería de tiro entrena un 25 % más rápido. Unidad única: arquero largo. Era moderna: buques de guerra con +25 % de vida y +1 de alcance; ametralladoras Vickers y francotiradores del SAS.'},
+ teutones:{hero:'Federico Barbarroja',name:'Teutones',uu:'tknight',desc:'Infantería con +1 de armadura. Torres, castillos y centros urbanos con +2 de ataque. Unidad única: caballero teutónico. Era moderna: vehículos blindados con +15 % de vida; carros Panzer y Leopard.'},
+ bizantinos:{hero:'Belisario',name:'Bizantinos',uu:'cataphract',desc:'Edificios con +20 % de vida. Los monjes curan el doble de rápido. Unidad única: catafracto. Era moderna: defensas con +25 % de ataque y médicos que curan aún más; blindados ligeros y drones pesados.'},
+ vikingos:{hero:'Ragnar Lodbrok',name:'Vikingos',uu:'berserker',desc:'Infantería con +15 % de vida. Los barcos cuestan un 20 % menos. Unidad única: berserker, que se cura solo. Era moderna: cazadores de montaña y comandos árticos que también se recuperan sin ayuda.'},
+ nazaries:{hero:'Alhamar',name:'Nazaríes',uu:'jinete',desc:'Investigan un 20 % más rápido y extraen el oro un 15 % más rápido. Torres y castillos con +1 de alcance. Unidad única: jinete zenete, caballería ligera con jabalina. Era moderna: exploración y drones con +15 % de ataque.'},
+ mongoles:{hero:'Gengis Kan',name:'Mongoles',uu:'mangudai',desc:'Caballería y blindados un 4 % más rápidos. El establo entrena un 5 % más rápido. Unidad única: mangudai, arquero a caballo temible contra el asedio. Era moderna: blindados de reconocimiento de gran movilidad.'}
 };
 const MAPS={
  continental:{name:'Continental',desc:'Lagos con peces, bosques repartidos y recursos equilibrados.'},
@@ -64,9 +64,11 @@ const U={
  airlift:{name:'Avión de transporte',cls:'air',air:true,hp:280,atk:0,armor:2,range:0,rof:1,speed:120,cost:{wood:200,gold:260},time:40,sight:10,r:10,age:5,desc:'Lleva hasta 12 plazas de tropas (vehículos y caballería ocupan 4): súbelas con clic derecho sobre el avión aparcado. Con clic derecho en el mapa las lanza en paracaídas, tanques incluidos. Solo le alcanzan los cazas y los antiaéreos.'},
  carrier:{name:'Portaaviones',cls:'ship',naval:true,hp:1500,atk:9,armor:4,range:6,rof:1.2,speed:62,cost:{wood:450,gold:420},time:70,sight:10,r:16,age:5,ranged:true,proj:'bullet',aa:true,airOnly:true,trains:['fighter','bomber'],desc:'Base aérea flotante: fabrica sus propios cazas y bombarderos (hasta 6), que despegan y aterrizan en su cubierta. Se defiende de los aviones con sus antiaéreos.'},
  battleship:{name:'Acorazado',cls:'ship',naval:true,hp:650,atk:42,armor:4,parmor:4,range:10,minr:2,rof:5,speed:52,cost:{wood:300,gold:350},time:60,sight:11,r:15,age:5,ranged:true,proj:'shell',splash:.9,fullBld:true,bonus:{bld:40},desc:'Buque pesado: bombardea la costa desde muy lejos.'},
+ hero:{name:'Héroe',cls:'cav',look:'knight',hero:true,hp:420,atk:20,armor:5,parmor:2,range:.45,rof:1.6,speed:86,cost:{food:300,gold:300},time:45,sight:8,r:11,age:2,bonus:{inf:4,arc:4,cav:4,siege:8},desc:'Héroe de tu civilización: solo puedes tener uno. Las tropas propias a menos de seis casillas atacan un 15 % más fuerte. No se le puede convertir. Si cae, puedes volver a llamarlo.'},
+ heli:{name:'Helicóptero de combate',cls:'air',air:true,low:true,hp:230,atk:20,armor:2,range:5,rof:1.7,speed:125,cost:{wood:120,gold:240},time:35,sight:12,r:9,age:6,ranged:true,proj:'rocket',bonus:{cav:26,siege:16,bld:10},desc:'Caza blindados y artillería desde el aire. Vuela bajo: además de los antiaéreos y los cazas, le alcanzan la infantería con armas de fuego, los tiradores y las torres.'},
  berserker:{name:'Berserker',cls:'inf',look:'axeman',hp:85,atk:11,armor:1,range:.35,rof:1.5,speed:64,cost:{food:65,gold:30},time:15,sight:5,r:7,age:2,unique:true,regen:1.5,bonus:{bld:4,cav:3},desc:'Unidad única vikinga: infantería feroz que se cura sola, incluso mientras combate.'},
  jinete:{name:'Jinete zenete',cls:'cav',look:'scout',hp:80,atk:7,armor:0,parmor:2,range:3.4,rof:1.6,speed:104,cost:{food:50,gold:50},time:15,sight:7,r:9,age:2,ranged:true,proj:'javelin',unique:true,bonus:{cav:6,arc:3},desc:'Unidad única nazarí: caballería ligera que hostiga con jabalinas. Muy eficaz contra otra caballería.'},
- mangudai:{name:'Mangudai',cls:'cav',look:'scout',hp:55,atk:5,armor:0,range:4,rof:1.8,speed:97,cost:{wood:55,gold:70},time:18,sight:7,r:9,age:2,ranged:true,unique:true,bonus:{siege:8},desc:'Unidad única mongola: arquero a caballo muy rápido. Destroza las máquinas de asedio.'},
+ mangudai:{name:'Mangudai',cls:'cav',look:'scout',hp:55,atk:5,armor:0,range:4,rof:1.9,speed:97,cost:{wood:60,gold:75},time:19,sight:7,r:9,age:2,ranged:true,unique:true,bonus:{siege:8},desc:'Unidad única mongola: arquero a caballo muy rápido. Destroza las máquinas de asedio.'},
  cataphract:{name:'Catafracto',cls:'cav',hp:122,atk:9,armor:2,parmor:1,range:.35,rof:1.7,speed:86,cost:{food:70,gold:75},time:20,sight:6,r:10,age:2,unique:true,bonus:{inf:9},desc:'Unidad única bizantina: caballería que arrasa a la infantería.'}
 };
 const B={
@@ -79,9 +81,11 @@ const B={
  barracks:{name:'Cuartel',size:3,hp:1000,cost:{wood:150},time:30,sight:5,trains:['militia','spear'],techs:['u_militia','u_spear'],desc:'Entrena hombres de armas y piqueros.'},
  range:{name:'Galería de tiro',size:3,hp:1000,cost:{wood:150},time:30,sight:5,trains:['archer'],techs:['u_archer'],age:1,desc:'Entrena arqueros.'},
  stable:{name:'Establo',size:3,hp:1000,cost:{wood:150},time:30,sight:5,trains:['scout','knight'],techs:['u_scout','u_knight'],age:1,desc:'Entrena exploradores y caballeros.'},
- smith:{name:'Herrería',size:3,hp:1100,cost:{wood:150},time:35,sight:4,techs:['forge','fletch','mail','masonry','barding'],age:1,desc:'Investiga mejoras de ataque y armadura para tu ejército y tus edificios.'},
+ smith:{name:'Herrería',size:3,hp:1100,cost:{wood:150},time:35,sight:4,techs:['forge','fletch','mail','masonry','barding','bulwark'],age:1,desc:'Investiga mejoras de ataque y armadura para tu ejército y tus edificios.'},
  tower:{name:'Torre de vigilancia',size:2,hp:900,armor:1,cost:{wood:50,stone:125},time:35,sight:9,atk:7,range:7,rof:1.6,arrows:1,gar:5,age:1,desc:'Defensa: dispara flechas a los enemigos cercanos; más si hay unidades dentro.'},
- airfield:{name:'Aeródromo',size:4,hp:2400,armor:2,cost:{wood:300,gold:200},time:60,sight:7,trains:['fighter','bomber','airlift'],age:5,desc:'Construye cazas, bombarderos y aviones de transporte.'},
+ airfield:{name:'Aeródromo',size:4,hp:2400,armor:2,cost:{wood:300,gold:200},time:60,sight:7,trains:['fighter','bomber','airlift','heli'],age:5,desc:'Construye cazas, bombarderos, aviones de transporte y, desde la Edad Atómica, helicópteros.'},
+ sam:{name:'Batería antiaérea',size:2,hp:1100,armor:2,cost:{wood:80,stone:150,gold:60},time:30,sight:12,atk:34,range:11,rof:1.6,arrows:1,aa:true,airOnly:true,proj:'rocket',age:5,desc:'Defensa fija contra aviones y helicópteros: gran alcance. No dispara a tierra.'},
+ mine:{name:'Mina terrestre',size:1,hp:60,cost:{wood:10,gold:15},time:4,sight:1,wall:true,trap:true,age:4,desc:'Invisible para el enemigo. Explota cuando pasa cerca una unidad de tierra rival y daña a todas las de alrededor. Tus tropas pueden pisarla. Arrastra para sembrar varias.'},
  siege:{name:'Taller de asedio',size:3,hp:1000,cost:{wood:200},time:40,sight:4,trains:['ram','mangonel','aagun'],age:2,desc:'Construye arietes y mangoneles.'},
  monastery:{name:'Monasterio',size:3,hp:1100,cost:{wood:175},time:40,sight:5,trains:['monk'],techs:['fervor'],age:2,desc:'Forma monjes. Cada reliquia guardada aquí produce oro.'},
  castle:{name:'Castillo',size:4,hp:4800,armor:6,cost:{stone:650},time:150,sight:11,atk:11,range:8,rof:2,arrows:4,gar:20,pop:20,trains:['unique'],age:2,desc:'Fortaleza que dispara flechas, acoge 20 unidades y entrena la unidad única de tu civilización.'},
@@ -90,7 +94,7 @@ const B={
  wall:{name:'Muralla de piedra',size:1,hp:1400,armor:4,cost:{stone:5},time:7,sight:2,wall:true,age:1,desc:'Muro de piedra muy resistente. Arrastra para trazar una línea; 5 de piedra por tramo.'},
  gate:{name:'Puerta',size:1,hp:1100,armor:3,cost:{stone:25},time:15,sight:2,wall:true,gate:true,age:1,desc:'Deja pasar a tus unidades y a las de tus aliados; bloquea al enemigo.'}
 };
-const BPAGES=[['house','farm','store','tc','market','dock','tower','palisade','wall','gate'],['barracks','range','stable','smith','siege','monastery','castle','wonder','airfield']];
+const BPAGES=[['house','farm','store','tc','market','dock','tower','palisade','wall','gate'],['barracks','range','stable','smith','siege','monastery','castle','wonder','airfield'],['sam','mine','tower','castle','palisade','wall','gate']];
 const GAR={airlift:{n:12,w:1,cls:['vil','inf','arc','monk','cav','siege']},tc:{n:15,cls:['vil','inf','arc','monk']},tower:{n:5,cls:['vil','inf','arc','monk']},castle:{n:20,cls:['vil','inf','arc','monk','cav']},
  // refugio: casas y edificios militares también acogen unidades (sin disparar)
  house:{n:5,cls:['vil','inf','arc','monk'],shelter:1},barracks:{n:10,cls:['vil','inf','arc'],shelter:1},range:{n:10,cls:['vil','inf','arc'],shelter:1},stable:{n:10,cls:['cav','vil','inf'],shelter:1},siege:{n:8,cls:['siege','vil'],shelter:1},
@@ -107,6 +111,7 @@ const TECH={
  fletch:{name:'Emplumado',at:'smith',cost:{food:100,wood:50},time:30,age:1,desc:'+1 de ataque y +1 de alcance para arqueros, galeras, torres, castillos y centros urbanos.'},
  mail:{name:'Cota de malla',at:'smith',cost:{food:100,gold:50},time:35,age:1,desc:'+1 de armadura para infantería y caballería.'},
  masonry:{name:'Mampostería',at:'smith',cost:{wood:175,stone:100},time:40,age:2,desc:'+15 % de vida y +1 de armadura para todos tus edificios.'},
+ bulwark:{name:'Muros reforzados',at:'smith',req:'masonry',cost:{wood:200,stone:200},time:45,age:3,desc:'Empalizadas, murallas y puertas con un 50 % más de vida y +2 de armadura. Se reparan solas. Requiere la mampostería.'},
  barding:{name:'Bardas',at:'smith',cost:{food:150,gold:100},time:40,age:2,desc:'+2 de armadura para la caballería.'},
  fervor:{name:'Fervor',at:'monastery',cost:{gold:140},time:40,age:2,desc:'Monjes un 15 % más rápidos; convierten y curan antes.'},
  u_militia:{name:'Espadachín',at:'barracks',up:'militia',cost:{food:200,gold:65},time:40,age:2,desc:'Mejora a todos tus hombres de armas a espadachines: +15 de vida y +2 de ataque.'},
@@ -261,6 +266,7 @@ const GEN={
  airlift:{6:{name:'Transporte a reacción',hp:330,speed:150},7:{name:'Convertiplano de asalto',hp:370,speed:165},8:{name:'Lanzadera orbital',hp:430,armor:4,speed:190}},
  carrier:{6:{name:'Portaaviones nuclear',hp:1750,atk:11},7:{name:'Portadrones',hp:1900,atk:13,range:7,proj:'rocket'},8:{name:'Portanaves orbital',hp:2150,atk:16,armor:6,proj:'laser'}},
  bomber:{6:{name:'Bombardero estratégico',hp:360,atk:135,speed:140},7:{name:'Bombardero furtivo',hp:400,atk:160,armor:3,speed:150},8:{name:'Bombardero orbital',hp:460,atk:190,armor:4,speed:170,proj:'plasma'}},
+ heli:{7:{name:'Helicóptero furtivo',hp:280,atk:25,range:6,speed:135},8:{name:'Cañonera de plasma',hp:340,atk:32,range:6.5,armor:4,speed:145,proj:'plasma'}},
  aagun:{6:{name:'Antiaéreo autopropulsado',hp:220,atk:30,armor:3,speed:60},7:{name:'Batería tierra-aire',hp:240,atk:40,range:10,rof:2,speed:62,proj:'rocket'},8:{name:'Láser antiaéreo',hp:280,atk:46,armor:4,range:11,rof:1.2,proj:'laser'}},
  sub:{6:{name:'Submarino nuclear',hp:280,atk:60,speed:88},7:{name:'Submarino furtivo',hp:320,atk:70,range:6,speed:94},8:{name:'Dron submarino',hp:340,atk:82,armor:4,speed:110}},
  battleship:{6:{name:'Crucero de batalla',hp:760,atk:48,range:11,proj:'rocket',aa:true},7:{name:'Buque arsenal',hp:840,atk:56,range:12,aa:true},8:{name:'Acorazado de plasma',hp:960,atk:66,armor:6,range:12.5,proj:'plasma',aa:true}},
@@ -272,6 +278,7 @@ const BGEN={
  castle:{3:'Fortaleza abaluartada',4:'Fuerte',5:'Búnker de mando',6:'Complejo fortificado',7:'Centro de mando',8:'Ciudadela de energía'},
  wall:{3:'Muralla abaluartada',4:'Muro de ladrillo',5:'Muro de hormigón',7:'Muro inteligente',8:'Barrera de energía'},
  palisade:{5:'Alambrada'},gate:{5:'Puesto de control',8:'Compuerta de energía'},
+ sam:{7:'Escudo antiaéreo',8:'Láser antiaéreo fijo'},mine:{7:'Mina inteligente',8:'Mina de plasma'},
  airfield:{7:'Base aérea',8:'Puerto orbital'},stable:{5:'Fábrica de vehículos'},siege:{4:'Fundición de artillería',6:'Fábrica de artillería'},monastery:{5:'Hospital de campaña',7:'Centro de influencia'},
  smith:{4:'Fábrica de armamento',7:'Laboratorio de armamento'},dock:{5:'Puerto'},market:{4:'Lonja',7:'Bolsa de valores'},range:{5:'Campo de tiro'},barracks:{5:'Cuartel militar'},
  store:{4:'Almacén industrial',7:'Centro logístico'},house:{4:'Vivienda',6:'Bloque de viviendas',8:'Hábitat'},farm:{4:'Granja mecanizada',7:'Granja hidropónica'}
@@ -283,6 +290,7 @@ const gdC={};
 function ageOf(o){return o!=null&&G&&G.players[o]?G.players[o].age:0}
 function gdAt(t,a){if(a<3&&!(a>=0&&GEN[t]&&GEN[t][a]))return U[t];const k=t+'|'+a;let d=gdC[k];if(d)return d;d=Object.assign({},U[t]);const g=GEN[t];
  if(g)for(let i=0;i<=a;i++)if(g[i])Object.assign(d,g[i]);
+ if(U[t].hero){const m=1+.24*Math.max(0,a-2);d.hp=Math.round(d.hp*m);d.atk=Math.round(d.atk*m);d.armor+=Math.max(0,a-3);if(a>=5)Object.assign(d,{ranged:true,range:a>=7?7:6,rof:2.4,proj:a>=8?'plasma':'shell',fullBld:true,speed:80})}
  if(U[t].unique&&a>2){const m=1+.15*(a-2);d.hp=Math.round(d.hp*m);d.atk=Math.round(d.atk*m);d.name=U[t].name+' de élite'}
  return gdC[k]=d}
 // unidades únicas modernas: desde la Edad Industrial cada civilización tiene su propia línea, basada en otra rama con nombres y mejoras propias
@@ -305,35 +313,35 @@ const genUp=(o,t)=>ageOf(o)<3&&up(o,t);
 function bName(t,o){const g=BGEN[t],a=ageOf(o);let n=B[t].name;if(g)for(let i=0;i<=a;i++)if(g[i])n=g[i];return n}
 const bAgeK=o=>1+.15*Math.max(0,ageOf(o)-2);
 
-function uName(type,o){const d=gd(type,o);if(d!==U[type])return d.name;return o!=null&&up(o,type)&&UPG[type]?UPG[type].name:U[type].name}
+function uName(type,o){if(type==='hero'&&o!=null)return CIVS[civ(o)].hero;const d=gd(type,o);if(d!==U[type])return d.name;return o!=null&&up(o,type)&&UPG[type]?UPG[type].name:U[type].name}
 function uMaxHp(type,o){const d=gd(type,o);const h=d.hp+(genUp(o,type)?UPG[type].hp:0);const a=ageOf(o),c=civ(o);let m=(d.cls==='cav'&&c==='francos'&&a<5)?1.2:1;if(c==='vikingos'&&d.cls==='inf')m*=1.15;if(a>=4){if(c==='britanos'&&d.cls==='ship'&&d.atk>0)m*=1.25;if(c==='teutones'&&d.cls==='cav'&&a>=5)m*=1.15}return Math.round(h*m*(1+fxC(o,'hp',d.cls)))}
 // veteranía: cada unidad gana rangos con sus bajas (3, 8 y 16): +10 % de vida y +8 % de ataque por rango
 const VETK=[3,8,16];
 const uMax=e=>Math.round(uMaxHp(e.type,e.owner)*(1+.1*(e.vet||0)));
 function vetXp(u,t){if(!u||u.dead||u.kind!=='unit'||u.type==='villager'||!isEnemy(u.owner,t.owner)||(t.kind==='bld'&&B[t.type].wall))return;u.kl=(u.kl||0)+1;const v=u.vet||0;
  if(v<3&&u.kl>=VETK[v]){u.vet=v+1;const m=uMax(u);u.hp=Math.min(m,u.hp+(m-u.maxhp)+m*.15);u.maxhp=m;ev('vet',{id:u.id,x:u.x,y:u.y,v:u.vet,owner:u.owner})}}
-function uAtk(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let a=d.atk+(genUp(o,t)?UPG[t].atk:0);if((d.cls==='inf'||d.cls==='cav')&&tech(o,'forge'))a+=1;if((d.cls==='arc'||t==='galley')&&tech(o,'fletch'))a+=1;if(d.cls==='siege'&&civ(o)==='francos'&&ageOf(o)>=4)a=Math.round(a*1.15);if(a&&civ(o)==='nazaries'&&ageOf(o)>=4&&(t==='scout'||t==='jinete'))a=Math.round(a*1.15);a+=fxC(o,'atk',d.cls);const ap=fxC(o,'atkP',d.cls);if(ap)a=Math.round(a*(1+ap));if(u.vet)a=Math.round(a*(1+.08*u.vet));return a}
+function uAtk(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let a=d.atk+(genUp(o,t)?UPG[t].atk:0);if((d.cls==='inf'||d.cls==='cav')&&tech(o,'forge'))a+=1;if((d.cls==='arc'||t==='galley')&&tech(o,'fletch'))a+=1;if(d.cls==='siege'&&civ(o)==='francos'&&ageOf(o)>=4)a=Math.round(a*1.15);if(a&&civ(o)==='nazaries'&&ageOf(o)>=4&&(t==='scout'||t==='jinete'))a=Math.round(a*1.15);a+=fxC(o,'atk',d.cls);const ap=fxC(o,'atkP',d.cls);if(ap)a=Math.round(a*(1+ap));if(u.vet)a=Math.round(a*(1+.08*u.vet));if(u.id&&a>0){const hi=P(o).hero;if(hi&&hi!==u.id){const h=G.ents.get(hi);if(h&&!h.dead&&!h.gar&&Math.abs(h.x-u.x)<6*T&&Math.abs(h.y-u.y)<6*T)a=Math.round(a*1.15)}}return a}
 function uArmor(u,ranged){const o=u.owner,d=gd(u.type,o);let a=d.armor+(genUp(o,u.type)&&UPG[u.type].armor||0);if(d.cls==='inf'||d.cls==='cav'){if(tech(o,'mail'))a+=1}
  if(d.cls==='cav'&&tech(o,'barding'))a+=2;if(d.cls==='inf'&&civ(o)==='teutones')a+=1;if(ranged&&d.parmor)a+=d.parmor;return a+fxC(o,'arm',d.cls)}
 function uRange(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let r=d.range+(genUp(o,t)&&UPG[t].range||0);if(d.cls==='arc'||t==='galley'){if(tech(o,'fletch'))r+=1;if(civ(o)==='britanos'&&d.cls==='arc')r+=1}if(ageOf(o)>=4){const c=civ(o);if(c==='francos'&&d.cls==='siege'&&d.ranged)r+=1;if(c==='britanos'&&d.cls==='ship'&&d.atk>0)r+=1}return d.ranged?r+fxC(o,'rng',d.cls):r}
 function uBonus(t,o,cls){const b=gd(t,o).bonus;let v=b&&b[cls]||0;if(t==='spear'&&cls==='cav'&&genUp(o,t))v+=UPG.spear.bcav;return v}
-function uSpeed(u){const d=gd(u.type,u.owner);let s=d.speed;{const w=wxK();s*=U[u.type].air?(w.air||1):U[u.type].naval?(w.sea||1):w.sp}if(u.type==='villager'){if(tech(u.owner,'wheel'))s*=1.1;if(tech(u.owner,'handcart'))s*=1.1;if(tech(u.owner,'motor'))s*=1.2}if(u.type==='monk'&&tech(u.owner,'fervor'))s*=1.15;if((d.cls==='inf'||d.cls==='arc')&&civ(u.owner)==='iberos'&&ageOf(u.owner)>=4)s*=1.15;if(d.cls==='cav'&&civ(u.owner)==='mongoles')s*=1.05;s*=1+fxC(u.owner,'spd',d.cls);if(!U[u.type].air&&!U[u.type].naval&&G.ter){const i=tidx(u);if(G.ter[i]===3)s*=.6;else if(G.trT&&G.trT[i]&&u.type!=='villager')s*=.9}const g=u.o&&u.o.gs;return g?Math.min(s,g):s}
+function uSpeed(u){const d=gd(u.type,u.owner);let s=d.speed;{const w=wxK();s*=U[u.type].air?(w.air||1):U[u.type].naval?(w.sea||1):w.sp}if(u.type==='villager'){if(tech(u.owner,'wheel'))s*=1.1;if(tech(u.owner,'handcart'))s*=1.1;if(tech(u.owner,'motor'))s*=1.2}if(u.type==='monk'&&tech(u.owner,'fervor'))s*=1.15;if((d.cls==='inf'||d.cls==='arc')&&civ(u.owner)==='iberos'&&ageOf(u.owner)>=4)s*=1.15;if(d.cls==='cav'&&civ(u.owner)==='mongoles')s*=1.04;s*=1+fxC(u.owner,'spd',d.cls);if(!U[u.type].air&&!U[u.type].naval&&G.ter){const i=tidx(u);if(G.ter[i]===3)s*=.6;else if(G.trT&&G.trT[i]&&u.type!=='villager')s*=.9}const g=u.o&&u.o.gs;return g?Math.min(s,g):s}
 function carryCap(o,type){return type==='fishship'?15:CAP+(tech(o,'wheel')?5:0)+(tech(o,'handcart')?5:0)+(tech(o,'motor')?10:0)}
 function gatherRate(o,rt,farm,fish){const p=P(o);let r=fish?GR.fish:farm?GR.farm:GR[rt];if(p.ai&&DIFF[G.cfg.diff]&&DIFF[G.cfg.diff].gb)r*=DIFF[G.cfg.diff].gb;
  if(fish){if(tech(o,'gillnets'))r*=1.25}
  else if(farm){if(tech(o,'plow'))r*=1.2;if(p.civ==='francos')r*=1.18}
  else if(rt==='wood'&&tech(o,'axe'))r*=1.2;else if((rt==='gold'||rt==='stone')&&tech(o,'pick'))r*=1.2;if(rt==='gold'&&p.civ==='nazaries')r*=1.15;{const f=fxOf(o);if(f&&f.g&&!fish)r*=1+(farm?f.g.farm||0:f.g[rt]||0)}return r*(p.mult||1)*(1+.08*Math.max(0,p.age-2))}
-function bMaxHp(type,o){return Math.round(B[type].hp*bAgeK(o)*(civ(o)==='bizantinos'?1.2:1)*(tech(o,'masonry')?1.15:1)*(1+fxS(o,'bhp')))}
-function bArmor(type,o){return(B[type].armor||0)+(tech(o,'masonry')?1:0)+Math.max(0,(ageOf(o)-2)>>1)}
+function bMaxHp(type,o){return Math.round(B[type].hp*bAgeK(o)*(civ(o)==='bizantinos'?1.2:1)*(tech(o,'masonry')?1.15:1)*(B[type].wall&&!B[type].trap&&tech(o,'bulwark')?1.5:1)*(1+fxS(o,'bhp')))}
+function bArmor(type,o){return(B[type].wall&&tech(o,'bulwark')?2:0)+(B[type].armor||0)+(tech(o,'masonry')?1:0)+Math.max(0,(ageOf(o)-2)>>1)}
 function bAtk(b){return Math.round(B[b.type].atk*(1+.22*Math.max(0,ageOf(b.owner)-2))*(1+fxS(b.owner,'batk')))+(civ(b.owner)==='teutones'?2:0)+(tech(b.owner,'fletch')?1:0)+(civ(b.owner)==='bizantinos'&&ageOf(b.owner)>=4?Math.round(B[b.type].atk*.25*(1+.22*(ageOf(b.owner)-2))):0)}
 function bRange(b){return B[b.type].range+(civ(b.owner)==='nazaries'&&(b.type==='tower'||b.type==='castle')?1:0)+Math.min(3,Math.max(0,ageOf(b.owner)-2)*.5)+(tech(b.owner,'fletch')?1:0)}
 function unitCost(o,k){const c=gd(k,o).cost;if(k==='spear'&&civ(o)==='iberos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.75);return r}if(U[k].naval&&civ(o)==='vikingos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.8);return r}return c}
 const techTime=(o,id)=>TECH[id].time*(civ(o)==='nazaries'?.8:1);
-function trainTime(o,b,k){return gd(k,o).time*(b.type==='range'&&civ(o)==='britanos'?.75:b.type==='stable'&&civ(o)==='mongoles'?.9:1)}
+function trainTime(o,b,k){return gd(k,o).time*(b.type==='range'&&civ(o)==='britanos'?.75:b.type==='stable'&&civ(o)==='mongoles'?.95:1)}
 function buildRate(o){return civ(o)==='iberos'?1.3:1}
 function convTime(o){return CONVT*(tech(o,'fervor')?.8:1)}
 function healRate(o){return(civ(o)==='bizantinos'?(ageOf(o)>=4?4.5:3):1.5)*(tech(o,'fervor')?1.25:1)*(1+fxS(o,'heal'))}
-const trainsOf=(b)=>{const t=(B[b.type]||U[b.type]).trains||[];return t[0]==='unique'?[CIVS[civ(b.owner)].uu]:t};
+const trainsOf=(b)=>{const t=(B[b.type]||U[b.type]).trains||[];return t[0]==='unique'?[CIVS[civ(b.owner)].uu,'hero']:t};
 
 // ---------- entidades
 function addEnt(e){e.id=G.nid++;G.ents.set(e.id,e);G.list.push(e);idxAdd(e);return e}
@@ -354,7 +362,7 @@ function ringSearch(g,x,y,maxD,f){const cx=gcell(x),cy=gcell(y),CP=T*GC,R=Math.c
    for(let xx=cx-r;xx<=cx+r;xx+=(edge?1:2*r||1)){if(xx<0||xx>=GW)continue;const c=g[yy*GW+xx];
     for(let k=0;k<c.length;k++){const d=f(c[k]);if(d>=0&&d<bd){bd=d;best=c[k]}}}}}
  return best}
-function setOcc(e,on){const s=e.size||1;const d=e.kind==='bld'?B[e.type]:null;const farm=d&&d.farm;
+function setOcc(e,on){const s=e.size||1;const d=e.kind==='bld'?B[e.type]:null;const farm=d&&(d.farm||d.trap);
  for(let y=e.ty;y<e.ty+s;y++)for(let x=e.tx;x<e.tx+s;x++){if(!inb(x,y))continue;const i=idx(x,y);G.occ[i]=on?e.id:0;G.block[i]=(G.ter[i]===1||(on&&!farm))?1:0;if(e.kind==='res'&&e.type==='tree'){if(!G.trT)G.trT=new Uint8Array(NN);G.trT[i]=on?1:0}if(e.kind==='bld'&&G.ter[i]===1){if(!G.wb)G.wb=new Uint8Array(NN);G.wb[i]=on?1:0}G.gate[i]=on&&d&&d.gate?e.owner+1:0}}
 function mkRes(type,tx,ty){const d=RDEF[type];const e=addEnt({kind:'res',type,tx,ty,size:1,amt:d.amt,max:d.amt,v:rnd(),x:(tx+.5)*T,y:(ty+.5)*T});setOcc(e,true);return e}
 
@@ -380,7 +388,7 @@ function clearDeco(tx,ty,s){for(let y=ty;y<ty+s;y++)for(let x=tx;x<tx+s;x++){if(
   for(let yy=d.ty;yy<=d.ty+1;yy++)for(let xx=d.tx;xx<=d.tx+1;xx++){const i=idx(xx,yy);G.dmap[i]=0;if(!G.occ[i])G.block[i]=G.ter[i]===1||G.ter[i]===3?1:0}}}
 function mkBld(type,owner,tx,ty,built){const d=B[type],mh=bMaxHp(type,owner),food=d.farm?d.food+(tech(owner,'plow')?100:0):0;
  if(G.dmap)clearDeco(tx,ty,d.size);const e=addEnt({kind:'bld',type,owner,tx,ty,size:d.size,hp:built?mh:Math.max(1,mh*.05),maxhp:mh,bp:built?1:0,q:[],rally:null,cd:0,x:(tx+d.size/2)*T,y:(ty+d.size/2)*T,amt:food,max:food,wk:0,gar:[],relics:[]});setOcc(e,true);return e}
-function mkUnit(type,owner,x,y){const _u=mkUnit0(type,owner,x,y);if(U[type].trains){_u.q=[];_u.bp=1}return _u}
+function mkUnit(type,owner,x,y){const _u=mkUnit0(type,owner,x,y);if(U[type].trains){_u.q=[];_u.bp=1}if(type==='hero')P(owner).hero=_u.id;return _u}
 function mkUnit0(type,owner,x,y){const d=U[type],mh=uMaxHp(type,owner);return addEnt({kind:'unit',type,owner,x,y,hp:mh,maxhp:mh,o:{t:'idle'},oq:[],path:[],pi:0,gk:null,fx:null,fy:null,cd:0,dir:rnd()*6.283,carry:{t:null,a:0},anim:rnd()*10,scan:rnd()*.4,rp:0,walk:false,work:false,atkAnim:0,r:d.r,faith:1,st:0,gar:0,relic:0,cargo:d.naval&&type==='transport'?[]:null})}
 function mkRelic(x,y){return addEnt({kind:'relic',type:'relic',x,y,holder:0,owner:null})}
 function remove(e){if(e.dead)return;e.dead=true;G.ents.delete(e.id);if(e.kind==='bld'||e.kind==='res')setOcc(e,false);if(e.kind==='bld')G.bv++;G.dirty=true}
@@ -389,7 +397,8 @@ function entDist(a,e){if(e.kind!=='bld'&&e.kind!=='res')return Math.hypot(e.x-a.
 function canAfford(p,c){for(const k in c)if(p.res[k]<c[k])return false;return true}
 function pay(p,c){for(const k in c)p.res[k]-=c[k]}
 function refund(p,c){for(const k in c)p.res[k]+=c[k]}
-const unitAvail=(p,t)=>(U[t].age||0)<=p.age;
+const heroBusy=p=>{const h=p.hero&&G.ents.get(p.hero);if(h&&!h.dead&&h.owner===p.i)return true;return G.bl.some(b=>!b.dead&&b.owner===p.i&&b.q.some(q=>q.k==='hero'))};
+const unitAvail=(p,t)=>(U[t].age||0)<=p.age&&!(t==='hero'&&heroBusy(p));
 const bldAvail=(p,t)=>(B[t].age||0)<=p.age;
 function techState(p,t){if(p.tech[t])return'done';if(p.tq[t])return'queued';if(TECH[t].age>p.age)return'age';if(TECH[t].req&&!p.tech[TECH[t].req])return'req';return'ok'}
 
@@ -434,6 +443,17 @@ function genMap(type,n,teams){
  for(const b of G.bases)for(let y=b.y-1;y<=b.y+3;y++)for(let x=b.x-1;x<=b.x+3;x++){const i=idx(x,y);G.ter[i]=0;G.block[i]=G.occ[i]?1:0}
  fish(type,K);shoreFish(K);labelLand();genHeights(K,type);relics(type);
 }
+// ---------- mapas del editor: {v,name,n,ter,hgt,res:{tipo:[casillas]},bases:[[x,y]],ents:[[tipo,jugador,x,y]],biome}
+function checkCustom(M){if(!M||M.v!==1||!(M.n>=48&&M.n<=200)||typeof M.ter!=='string'||M.ter.length!==M.n*M.n||typeof M.hgt!=='string'||M.hgt.length!==M.n*M.n||!Array.isArray(M.bases)||M.bases.length<2||M.bases.length>8)return'Mapa no válido';
+ for(const b of M.bases)if(!Array.isArray(b)||!(b[0]>=2&&b[1]>=2&&b[0]<=M.n-5&&b[1]<=M.n-5))return'Un reino está fuera del mapa';for(let a=0;a<M.bases.length;a++)for(let b=a+1;b<M.bases.length;b++)if(Math.hypot(M.bases[a][0]-M.bases[b][0],M.bases[a][1]-M.bases[b][1])<14)return'Dos reinos están demasiado juntos';return null}
+function genCustom(M,n){const bad=checkCustom(M);if(bad)throw new Error(bad);G.ter=dec(M.ter);G.occ=new Int32Array(NN);G.block=new Uint8Array(NN);G.gate=new Uint8Array(NN);G.dmap=new Int32Array(NN);G.trT=null;G.hgt=Float32Array.from(dec(M.hgt),h=>h/10);
+ for(let i=0;i<NN;i++)if(G.ter[i]>3)G.ter[i]=0;G.bases=M.bases.slice(0,n).map(([x,y])=>({x,y,cx:x+1.5,cy:y+1.5,corner:'R'}));
+ for(const b of G.bases){let s=0;for(let y=b.y;y<b.y+3;y++)for(let x=b.x;x<b.x+3;x++)s+=G.hgt[idx(x,y)];s/=9;for(let y=b.y-1;y<=b.y+3;y++)for(let x=b.x-1;x<=b.x+3;x++){const i=idx(x,y);G.ter[i]=0;G.hgt[i]=s}}
+ for(let i=0;i<NN;i++)if(G.ter[i]===1)G.hgt[i]=0;for(let i=0;i<NN;i++)G.block[i]=G.ter[i]===1||G.ter[i]===3?1:0;
+ for(const t of Object.keys(RDEF))for(const i of (M.res&&M.res[t])||[]){if(!int(i)||i<0||i>=NN||G.occ[i])continue;const w=G.ter[i]===1;if((t==='fish'||t==='shorefish')!==w||G.ter[i]===3||G.ter[i]===2)continue;const x=i%MW,y=(i/MW)|0;if(!G.bases.every(b=>Math.hypot(x+.5-b.cx,y+.5-b.cy)>3.2))continue;mkRes(t,x,y)}
+ labelLand();if(M.relics!==false)relics('continental');else G.relicN=0}
+// copia del mapa actual para el editor
+function exportMap(name){const R={};for(const t of Object.keys(RDEF))R[t]=[];for(const e of G.list)if(!e.dead&&e.kind==='res')R[e.type].push(idx(e.tx,e.ty));return{v:1,name:name||'Mapa sin nombre',n:MW,ter:enc(G.ter),hgt:enc(Uint8Array.from(G.hgt,h=>Math.max(0,Math.min(75,Math.round(h*10))))),res:R,bases:G.bases.map(b=>[b.x,b.y]),ents:[],biome:'continental'}}
 // ---------- mapas reales: remuestreo determinista (solo aritmética entera y sumas) de los datos de relieve
 function dec64(b,T){let u;if(typeof atob==='function'){const s=atob(b);u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)}else u=new Uint8Array(Buffer.from(b,'base64'));return new T(u.buffer)}
 function realData(type){const D=root.IMPERIA_MAPS[type];if(D._c)return D._c;return D._c={S:D.n,E:dec64(D.elev,Int16Array),W:dec64(D.water,Uint8Array),R:dec64(D.riv,Uint8Array),C:dec64(D.col,Uint8Array)}}
@@ -654,12 +674,13 @@ function findRes(rt,x,y,maxD,owner,farms,ex,fish){const hum=!P(owner).ai,exp=hum
 function nearestDrop(owner,a,fish){let best=null,bd=1e9;for(const e of G.bl){if(e.dead||e.kind!=='bld'||e.owner!==owner||e.bp<1)continue;const dr=B[e.type].drop;if(!dr||(fish?dr!=='fish':dr!==true))continue;const d=entDist(a,e);if(d<bd){bd=d;best=e}}return best}
 // quién puede atacar a quién: submarinos solo con barcos y de cerca
 // a los aviones solo los alcanzan los cazas y los antiaéreos
-function canAA(s){if(s.kind!=='unit')return false;const t=gd(s.type,s.owner).base||s.type;return t==='fighter'||t==='aagun'||t==='carrier'}
+function canAA(s){if(s.kind!=='unit')return !!(B[s.type]&&B[s.type].aa);const t=gd(s.type,s.owner).base||s.type;return t==='fighter'||t==='aagun'||t==='carrier'}
 function subSeen(e,team){for(const u of G.ul){if(u.dead||u.gar||P(u.owner).team!==team||!U[u.type].naval)continue;if(Math.abs(u.x-e.x)<4.5*T&&Math.abs(u.y-e.y)<4.5*T&&Math.hypot(u.x-e.x,u.y-e.y)<4.5*T)return true}return false}
 function canHit(s,e){const sd=s.kind==='unit'?gd(s.type,s.owner):null;
- if(sd&&(sd.airOnly||sd.shipOnly)&&e.kind!=='unit')return false;
+ if(sd&&(sd.airOnly||sd.shipOnly)&&e.kind!=='unit')return false;if(e.kind==='bld'&&B[e.type].trap)return false;
+ if(s.kind==='bld'&&B[s.type]&&B[s.type].airOnly&&!(e.kind==='unit'&&U[e.type].air))return false;
  if(e.kind==='unit'){const ed=gd(e.type,e.owner);
-  if(ed.air){if(!canAA(s))return false;return true}
+  if(ed.air){if(canAA(s))return true;return !!ed.low&&(s.kind==='bld'||(sd&&sd.ranged&&!sd.splash&&!sd.air&&(sd.cls==='inf'||sd.cls==='arc'||sd.cls==='cav')))}
   if(sd&&sd.airOnly)return false;
   if(sd&&sd.shipOnly&&!U[e.type].naval)return false;
   if(U[e.type].sub){if(s.kind!=='unit'||!U[s.type].naval)return false;if(Math.hypot(e.x-s.x,e.y-s.y)>4.6*T)return false}}
@@ -679,7 +700,7 @@ const airH=e=>e&&e.kind==='unit'&&U[e.type].air?(e.landed?.35:U[e.type].type==='
 function shoot(s,t,dmg){const h0=airH(s)??(s.kind==='bld'?(s.type==='tower'?2.4:s.type==='castle'?2.2:1.7):.45);const d=Math.hypot(t.x-s.x,t.y-s.y),kind=u2k(s),pk=PK[kind]||PK.arrow;
  G.proj.push({k:0,kind,th:airH(t)??undefined,x:s.x,y:s.y,h:h0,sx:s.x,sy:s.y,h0,tid:t.id,tx:t.x,ty:t.y,dmg,owner:s.owner,src:s.id,dur:Math.max(pk[0]>1000?.08:.22,d/pk[0]),arc:(.2+d/T*.07)*pk[1],vx:0,vy:0,vh:0});
  if(isAlly(s.owner,ME())||visFor0(s.x,s.y))ev('shoot',{x:s.x,y:s.y,k:kind})}
-const u2k=s=>s.kind==='unit'?(gd(s.type,s.owner).proj||(s.type==='almogavar'?'javelin':s.type==='axeman'?'axe':'arrow')):BPROJ[ageOf(s.owner)]||'arrow';
+const u2k=s=>s.kind==='unit'?(gd(s.type,s.owner).proj||(s.type==='almogavar'?'javelin':s.type==='axeman'?'axe':'arrow')):(B[s.type]&&B[s.type].proj&&(ageOf(s.owner)>=8?'laser':B[s.type].proj))||BPROJ[ageOf(s.owner)]||'arrow';
 function lob(u,t){const d=Math.hypot(t.x-u.x,t.y-u.y),kind=gd(u.type,u.owner).proj||'stone',sp=kind==='rocket'?1.8:kind==='stone'?1:1.3;
  const ah=airH(u);G.proj.push({k:0,kind,x:u.x,y:u.y,h:ah??.7,sx:u.x,sy:u.y,h0:ah??.7,tid:0,tx:t.x,ty:t.y,owner:u.owner,src:u.id,ut:u.type,vet:u.vet||0,splash:U.mangonel.splash*T*(kind==='stone'?1:1.15),dur:ah?.9:Math.max(.5,d/(260*sp)),arc:ah?0:(.8+d/T*.18)/sp,vx:0,vy:0,vh:0});
  if(isAlly(u.owner,ME())||visFor0(u.x,u.y))ev('lob',{x:u.x,y:u.y,k:kind})}
@@ -705,7 +726,7 @@ function damage(t,dmg,src){if(t.dead)return;t.hp-=dmg;t.hitT=.18;
  if(t.hp<=0){vetXp(src.dead?G.ents.get(src.id):src,t);kill(t,src.owner)}}
 function dropRelic(r,x,y){r.holder=0;r.x=x;r.y=y}
 function kill(e,by,silent){if(e.dead)return;if(G.scnS&&by!=null&&by>=0&&isEnemy(by,e.owner)){const K=G.scnS.kills[by]||(G.scnS.kills[by]={});const k=e.kind==='unit'?'u:'+gd(e.type,e.owner).cls:'b:'+e.type;K[k]=(K[k]||0)+1}const wall=e.kind==='bld'&&B[e.type].wall;
- if(e.kind==='unit'){P(e.owner).stats.lost++;if(by!=null&&by>=0&&isEnemy(by,e.owner))P(by).stats.killed++;
+ if(e.kind==='unit'){if(e.type==='hero'&&!silent){const nm=CIVS[civ(e.owner)].hero;msg(e.owner===ME()?'Ha caído '+nm:nm+', héroe de '+P(e.owner).name+', ha caído',e.owner===ME())}P(e.owner).stats.lost++;if(by!=null&&by>=0&&isEnemy(by,e.owner))P(by).stats.killed++;
   if(e.relic){const r=G.ents.get(e.relic);if(r)dropRelic(r,e.x,e.y);e.relic=0}
   if(e.type==='carrier'){const pl=padUsers(e).filter(v=>v.landed);for(const v of pl)kill(v,by,true)}
   if(e.cargo&&e.cargo.length){for(const id of e.cargo){const c=G.ents.get(id);if(c&&!c.dead){c.gar=0;kill(c,by,true)}}e.cargo=[]}
@@ -717,7 +738,7 @@ function kill(e,by,silent){if(e.dead)return;if(G.scnS&&by!=null&&by>=0&&isEnemy(
   for(const rid of e.relics||[]){const r=G.ents.get(rid);if(r)dropRelic(r,e.x+(rnd()-.5)*T*2,e.y+T*(e.size/2+.6))}e.relics=[];
   if(G.wonder&&G.wonder.id===e.id){G.wonder=null;msg('La maravilla ha sido destruida',true)}}
  ev('die',{id:e.id,kind:e.kind,type:e.type,owner:e.owner,x:e.x,y:e.y});remove(e)}
-function convert(t,no){const old=t.owner;P(old).stats.lost++;P(no).stats.converted=(P(no).stats.converted||0)+1;
+function convert(t,no){if(t.type==='hero')return;const old=t.owner;P(old).stats.lost++;P(no).stats.converted=(P(no).stats.converted||0)+1;
  t.owner=no;order(t,{t:'idle'});t.oq=[];t.carry={t:null,a:0};ev('convert',{id:t.id,from:old,to:no,x:t.x,y:t.y});
  if(t.cargo&&t.cargo.length)for(const id of t.cargo){const c=G.ents.get(id);if(c)c.owner=no}
  if(old===ME())msg('¡Un monje enemigo ha convertido a una de tus unidades!',true);else if(no===ME())msg('Has convertido una unidad enemiga');
@@ -985,7 +1006,7 @@ function cancelQ(b,i){const q=b.q[i];if(!q)return;const p=P(b.owner);refund(p,q.
 function applyTech(o,id){const p=P(o),t=TECH[id];p.tech[id]=1;delete p.tq[id];
  if(t.up){(p.up||(p.up={}))[t.up]=1;const dh=UPG[t.up].hp;for(const e of G.ul)if(!e.dead&&e.owner===o&&e.type===t.up){e.maxhp=uMax(e);e.hp=Math.min(e.maxhp,e.hp+dh)}}
  if(t.fx&&t.fx.hp)for(const e of G.ul)if(!e.dead&&e.owner===o){const m=uMax(e);if(m!==e.maxhp){e.hp=Math.max(1,e.hp*m/e.maxhp);e.maxhp=m}}
- if(id==='masonry'||(t.fx&&t.fx.bhp))for(const e of G.list){if(e.dead||e.kind!=='bld'||e.owner!==o)continue;const nm=bMaxHp(e.type,o);e.hp*=nm/e.maxhp;e.maxhp=nm}
+ if(id==='masonry'||id==='bulwark'||(t.fx&&t.fx.bhp))for(const e of G.list){if(e.dead||e.kind!=='bld'||e.owner!==o)continue;const nm=bMaxHp(e.type,o);e.hp*=nm/e.maxhp;e.maxhp=nm}
  if(id==='plow')for(const e of G.list){if(!e.dead&&e.kind==='bld'&&e.owner===o&&B[e.type].farm){e.amt+=100;e.max+=100;e.chg=true}}
  if(o===ME()){msg('Investigación completada: '+t.name);sfx('tech')}}
 function spawnFrom(b,k){const p=P(b.owner),nav=!!U[k].naval;let gx=MW/2,gy=MH/2;if(b.rally){gx=b.rally.x/T;gy=b.rally.y/T}
@@ -996,7 +1017,17 @@ function spawnFrom(b,k){const p=P(b.owner),nav=!!U[k].naval;let gx=MW/2,gy=MH/2;
   else if(re&&!re.dead&&k==='fishship'&&re.type==='fish')order(u,{t:'gather',id:re.id,rt:'food',s:'go'});
   else order(u,{t:'move',x:b.rally.x,y:b.rally.y})}
  return u}
-function updBld(b,dt){if(b.hitT)b.hitT=Math.max(0,b.hitT-dt);if(b.bp<1)return;if(b.stunT&&b.stunT>G.t)return;const p=P(b.owner),d=B[b.type];
+// mina: estalla con la primera unidad de tierra enemiga que pasa a menos de una casilla
+function mineTick(b,dt){b.cd-=dt;if(b.cd>0)return;b.cd=.15;let hit=false;gridEach(ugrid(),b.x,b.y,T,e=>{if(!hit&&act(e)&&isEnemy(b.owner,e.owner)&&!U[e.type].air&&!U[e.type].naval&&!(gd(e.type,e.owner).fly)&&Math.hypot(e.x-b.x,e.y-b.y)<.85*T)hit=true});if(!hit)return;
+ const dm=95*(1+.22*Math.max(0,ageOf(b.owner)-4)),L=[];gridEach(ugrid(),b.x,b.y,2.6*T,e=>{if(act(e)&&isEnemy(b.owner,e.owner)&&!U[e.type].air&&!U[e.type].naval){const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<1.6*T)L.push([e,d])}});
+ const src={kind:'x',owner:b.owner,id:b.id,dead:true};for(const [e,d] of L)damage(e,Math.max(1,dm*(1-.4*d/(1.6*T))-uArmor(e,false)),src);ev('impact',{x:b.x,y:b.y,k:ageOf(b.owner)>=8?'plasma':'shell'});kill(b,-1,true)}
+// empalizada → muralla: mejora el tramo conectado, casilla a casilla, mientras haya piedra
+function upWall(pl,id){const b0=G.ents.get(id),me=pl===ME();if(!b0||b0.dead||b0.owner!==pl||b0.type!=='palisade'||!bldAvail(P(pl),'wall'))return false;const seen=new Set([b0.id]),q=[b0];let n=0,poor=false;
+ for(let h=0;h<q.length&&h<400;h++){const b=q[h];if(b.type==='palisade'&&b.bp>=1){if(!canAfford(P(pl),B.wall.cost)){poor=true;break}pay(P(pl),B.wall.cost);const k=b.hp/b.maxhp;b.type='wall';b.maxhp=bMaxHp('wall',pl);b.hp=Math.max(1,b.maxhp*k);b.sight=B.wall.sight;b.ref=(b.ref||0)+1;n++}
+  for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=b.tx+dx,y=b.ty+dy;if(!inb(x,y))continue;const e=G.ents.get(G.occ[idx(x,y)]);if(e&&!e.dead&&e.kind==='bld'&&e.owner===pl&&B[e.type].wall&&!B[e.type].trap&&!seen.has(e.id)){seen.add(e.id);q.push(e)}}}
+ if(me){if(n){msg(n+(n===1?' tramo mejorado':' tramos mejorados')+' a muralla'+(poor?' (no queda piedra para más)':''));sfx('place')}else{msg(poor?'Recursos insuficientes':'No hay tramos que mejorar',true);sfx('err')}}G.bv++;return n>0}
+function updBld(b,dt){if(b.bp>=1&&B[b.type].trap){mineTick(b,dt);return}
+ if(b.bp>=1&&b.hp<b.maxhp&&B[b.type].wall&&tech(b.owner,'bulwark'))b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.006*dt);if(b.hitT)b.hitT=Math.max(0,b.hitT-dt);if(b.bp<1)return;if(b.stunT&&b.stunT>G.t)return;const p=P(b.owner),d=B[b.type];
  if(b.q.length){const q=b.q[0],unit=q.k!=='age'&&!q.k.startsWith('t:');
   if(unit&&p.pop>=p.cap){q.blocked=true;if(b.owner===ME())msgT('pop',p.cap>=POPMAX?'Población máxima alcanzada':'Población al límite: construye casas',true)}
   else{q.blocked=false;q.t+=dt;if(q.t>=q.tot){
@@ -1129,8 +1160,8 @@ function aiThink(p,A){
   let best=null,bw=-1;for(const t of opts){let w=1+rnd()*.6;
    if(D.counter){if(t==='spear')w+=ec.cav*1.4;if(t==='militia')w+=ec.arc*.8+ec.siege*1.2;if(t==='archer')w+=ec.inf*1.2+.5;if(t==='knight')w+=ec.arc*1.4+ec.siege*1.5+.8;
     if(t==='scout')w=D.raid&&cnt('scout')<3?1.5:.3;if(t==='ram')w=cnt('ram')<3?1+ec.towers+ec.walls*.1:0;if(t==='mangonel')w=cnt('mangonel')<2&&ec.n>12?2:0;if(t==='monk')w=cnt('monk')<D.monks?3:0;
-    if(U[t].unique)w=3+ec.n*.05;if(t==='aagun')w=ec.air>0?1+ec.air*1.5:.15;if(t==='fighter')w=1.2+ec.air*1.2;if(t==='bomber')w=1+ec.towers*.6+(cnt('bomber')<4?.6:0)}
-   else if(t==='ram'||t==='mangonel'||t==='monk'||t==='scout')w=t==='scout'?.4:0;
+    if(U[t].unique)w=3+ec.n*.05;if(t==='hero')w=army.length>=8?6:0;if(t==='heli')w=1.3+ec.cav*.5+ec.siege*.6;if(t==='aagun')w=ec.air>0?1+ec.air*1.5:.15;if(t==='fighter')w=1.2+ec.air*1.2;if(t==='bomber')w=1+ec.towers*.6+(cnt('bomber')<4?.6:0)}
+   else if(t==='ram'||t==='mangonel'||t==='monk'||t==='scout'||t==='hero')w=t==='scout'?.4:0;
    if(w>bw){bw=w;best=t}}
   if(best&&bw>0)enqueue(b,best)}
  // reparto de aldeanos
@@ -1167,8 +1198,8 @@ function aiThink(p,A){
  if(A.inv){aiInvasion(p,A,army,transports,dock,galleys);return}
  if(v8){aiAir(p,A,free_.filter(u=>U[u.type].air&&u.type!=='airlift'),home);if(aiRetreat(p,A,D,army,home))return}
  const idleArmy=army.filter(a=>a.o.t==='idle'||(a.o.t==='move'&&!A.attacking));
- if(v8&&army.length>=5&&G.t>(A.wonT||0)&&aiAlarm(p)){A.wonT=G.t+60;A.next=G.t;A.wave=Math.min(A.wave,army.length)}
- const late=G.t>2100;if((G.t>A.next&&army.length>=(late?Math.min(A.wave,10):A.wave))||army.length>=A.wave+12||(late&&G.t>A.next&&p.pop>=p.cap-5)){const tg=aiTarget(p,home);
+ if(v8&&army.length>=5&&G.t>(A.guard||0)&&G.t>(A.wonT||0)&&aiAlarm(p)){A.wonT=G.t+60;A.next=G.t;A.wave=Math.min(A.wave,army.length)}
+ const late=G.t>2100;if(G.t<(A.guard||0));else if((G.t>A.next&&army.length>=(late?Math.min(A.wave,10):A.wave))||army.length>=A.wave+12||(late&&G.t>A.next&&p.pop>=p.cap-5)){const tg=aiTarget(p,home);
   if(tg){if(!sameLand(anchor,tg)){const there=army.filter(a=>(a.o.t==='idle'||a.o.t==='move')&&sameLand(a,tg));if(there.length)formMove(there,tg.x,tg.y,true);
     if(dock&&p.age>=1){const needT=Math.min(4,Math.ceil(army.length/10));if(transports.length<needT){if(dock.q.filter(q=>q.k==='transport').length+transports.length<needT&&canAfford(p,U.transport.cost))enqueue(dock,'transport')}
      else A.inv={st:'load',t0:G.t,tg:{x:tg.x,y:tg.y}}}}
@@ -1198,15 +1229,17 @@ function aiGrow(p,A,D,c){const {tc,home,blds,vills,ships,has,building,saving,isl
    if(G.bl.some(b=>!b.dead&&!B[b.type].wall&&(b.owner===me?b.type==='tc'&&Math.hypot(b.x-r.x,b.y-r.y)<13*T:isEnemy(me,b.owner)&&Math.hypot(b.x-r.x,b.y-r.y)<20*T)))continue;bd=d;best=r}
   if(best)aiBuild(p,'tc',best,2,7,vills)}
  if(!A.nobar&&p.age>=2&&!saving&&p.res.wood>1000&&p.res.gold+p.res.food>1400){const lim=p.age>=5?3:2;for(const t of['barracks','stable','range']){const h=has(t);if(!h.length||h.length>=lim||building(t)||h.some(b=>!b.q.length))continue;aiBuild(p,t,home,5,14,vills);break}}
+ if(p.age>=5&&!saving&&has('sam').length<2&&!building('sam')&&enemyComp(me).air>1&&canAfford(p,B.sam.cost))aiBuild(p,'sam',home,3,9,vills);
  if(hasMarket(me)){const R=p.res;if(R.gold<900){for(const r of['stone','wood','food'])if(R[r]>(r==='food'?1700:1500)){marketTrade(me,'sell',r);break}}else if(R.food<250&&R.gold>1000)marketTrade(me,'buy','food');else if(R.wood<150&&R.gold>1000)marketTrade(me,'buy','wood')}
  if(p.age>=5&&(D.key==='hard'||D.key==='expert')){const cs=ships.filter(u=>u.type==='carrier'),dock=has('dock').find(b=>b.bp>=1);
   if(dock&&!cs.length&&!saving&&!dock.q.length&&(isl||enemyComp(me).ship>3)&&canAfford(p,unitCost(me,'carrier')))enqueue(dock,'carrier');
   for(const c2 of cs)if(!c2.q.length&&padUsers(c2).length<5){const k=padUsers(c2).filter(v=>v.type==='bomber').length<2?'bomber':'fighter';if(canAfford(p,unitCost(me,k)))enqueue(c2,k)}}}
 // aviación: los bombarderos salen en grupo contra el objetivo más valioso y peor defendido, con los cazas de escolta
-function aiAir(p,A,air,home){if(!air.length||G.t<(A.airT||0))return;A.airT=G.t+6;const me=p.i,bs=air.filter(u=>u.type==='bomber'&&u.landed&&u.hp>u.maxhp*.4);if(!bs.length)return;
- const aa=G.ul.filter(e=>act(e)&&isEnemy(me,e.owner)&&(canAA(e)||gd(e.type,e.owner).aa));const V={airfield:7,siege:6,castle:6,tower:4,stable:5,barracks:4,range:4,tc:5,wonder:20,smith:3,dock:3};let best=null,bv=0;
+function aiAir(p,A,air,home){if(!air.length||G.t<(A.airT||0))return;A.airT=G.t+6;const me=p.i;
+ const aa=G.ul.filter(e=>act(e)&&isEnemy(me,e.owner)&&(canAA(e)||gd(e.type,e.owner).aa)).concat(G.bl.filter(e=>!e.dead&&e.type==='sam'&&e.bp>=1&&isEnemy(me,e.owner)));
+ for(const u of air)if(u.type==='heli'&&u.landed&&u.hp>u.maxhp*.5){let n=null,nd=1e9;for(const e of G.ul){if(!act(e)||!isEnemy(me,e.owner))continue;const c=gd(e.type,e.owner).cls;if(c!=='cav'&&c!=='siege')continue;const d=Math.hypot(e.x-u.x,e.y-u.y)*(1+aa.filter(x=>Math.hypot(x.x-e.x,x.y-e.y)<8*T).length*.6);if(d<nd){nd=d;n=e}}if(n&&nd<70*T){u.landed=false;order(u,{t:'atk',id:n.id,auto:false})}}const V={airfield:7,siege:6,castle:6,tower:4,stable:5,barracks:4,range:4,tc:5,wonder:20,smith:3,dock:3};let best=null,bv=0;
  for(const b of G.bl){if(b.dead||!isEnemy(me,b.owner)||!V[b.type])continue;const d=Math.hypot(b.x-home.x,b.y-home.y)/T;let v=V[b.type]-d*.03+(1-b.hp/b.maxhp)*1.5;for(const e of aa)if(Math.abs(e.x-b.x)<9*T&&Math.abs(e.y-b.y)<9*T)v-=2.2;if(v>bv){bv=v;best=b}}
- if(!best)return;for(const u of bs){u.landed=false;order(u,{t:'atk',id:best.id})}for(const f of air)if(f.type==='fighter'&&f.landed&&f.hp>f.maxhp*.5){f.landed=false;order(f,{t:'amove',x:best.x,y:best.y})}A.airT=G.t+14}
+ const bs=air.filter(u=>u.type==='bomber'&&u.landed&&u.hp>u.maxhp*.4);if(!best||!bs.length)return;for(const u of bs){u.landed=false;order(u,{t:'atk',id:best.id})}for(const f of air)if(f.type==='fighter'&&f.landed&&f.hp>f.maxhp*.5){f.landed=false;order(f,{t:'amove',x:best.x,y:best.y})}A.airT=G.t+14}
 // retirada: si el grupo de ataque está claramente superado, vuelve a casa a reagruparse en vez de morir por goteo
 const powOf=e=>e.kind==='unit'?Math.max(0,e.hp)*(uAtk(e)+2):Math.max(0,Math.min(e.hp,900))*bAtk(e)*(1+(e.gar?e.gar.length*.4:0));
 function aiRetreat(p,A,D,army,home){if(!A.attacking||A.noret||aiAlarm(p)||G.t<(A.retT||0))return false;const me=p.i,out=army.filter(a=>Math.hypot(a.x-home.x,a.y-home.y)>22*T);if(out.length<4)return false;A.retT=G.t+3;
@@ -1279,9 +1312,9 @@ function calcFog(){if(G.cfg.reveal==='all'){for(const t of G.humanTeams){G.visT[
  G.fogV++;updMemory()}
 function anyVis(e){const s=e.size||1;for(let y=e.ty;y<e.ty+s;y++)for(let x=e.tx;x<e.tx+s;x++)if(G.vis[idx(x,y)])return true;return false}
 function updMemory(){if(!G.vis)return;const me=ME();
- for(const e of G.bl){if(e.dead||isAlly(e.owner,me))continue;if(anyVis(e))G.mem.set(e.id,{id:e.id,type:e.type,owner:e.owner,tx:e.tx,ty:e.ty,size:e.size,hp:e.hp,maxhp:e.maxhp,bp:e.bp,x:e.x,y:e.y})}
+ for(const e of G.bl){if(e.dead||B[e.type].trap||isAlly(e.owner,me))continue;if(anyVis(e))G.mem.set(e.id,{id:e.id,type:e.type,owner:e.owner,tx:e.tx,ty:e.ty,size:e.size,hp:e.hp,maxhp:e.maxhp,bp:e.bp,x:e.x,y:e.y})}
  for(const [id,m] of G.mem){const e=G.ents.get(id);if((!e||e.dead)&&anyVis(m))G.mem.delete(id)}}
-function isVisible(e){if(e.kind==='unit')return !e.gar&&(isAlly(e.owner,ME())||G.vis[tidx(e)]===1&&(!U[e.type].sub||subSeen(e,P(ME()).team)));if(e.kind==='relic')return G.exp[tidx(e)]===1&&!e.holder;if(e.kind==='res')return G.exp[idx(e.tx,e.ty)]===1;return isAlly(e.owner,ME())||anyVis(e)}
+function isVisible(e){if(e.kind==='unit')return !e.gar&&(isAlly(e.owner,ME())||G.vis[tidx(e)]===1&&(!U[e.type].sub||subSeen(e,P(ME()).team)));if(e.kind==='relic')return G.exp[tidx(e)]===1&&!e.holder;if(e.kind==='res')return G.exp[idx(e.tx,e.ty)]===1;return isAlly(e.owner,ME())||(anyVis(e)&&!(B[e.type]&&B[e.type].trap))}
 function canPlace(type,tx,ty,owner){const s=B[type].size;let hmin=99,hmax=-99;
  if(B[type].coast){let water=0,land=0;for(let y=ty;y<ty+s;y++)for(let x=tx;x<tx+s;x++){if(!inb(x,y))return false;const i=idx(x,y),t=G.ter[i];if(t!==0&&t!==1)return false;if(G.occ[i])return false;if(G.wb&&G.wb[i])return false;if(!P(owner).ai&&!expOf(owner)[i])return false;if(t===1)water++;else land++}
   // al menos la mitad en el agua y pegado a tierra (en el propio muelle o justo al lado) para que los aldeanos puedan construirlo
@@ -1349,7 +1382,7 @@ function update(dt){if(!G||G.over)return;G.t+=dt;G.pb=40;G.nb=14000;G.ug=null;
  G.alertT-=dt;
  if(G.dirty){const al=e=>!e.dead;G.list=G.list.filter(al);G.ul=G.ul.filter(al);G.bl=G.bl.filter(al);G.rl=G.rl.filter(al);G.rel=G.rel.filter(al);G.dirty=false}}
 // ---------- escenarios y campaña: objetivos, derrotas y sucesos guionizados (datos en campaign.js; el estado va en G.scnS y se guarda con la partida)
-const scnDef=()=>G.cfg.scn&&root.CHRONO_CAMPAIGN&&root.CHRONO_CAMPAIGN.find(m=>m.id===G.cfg.scn);
+const scnDef=()=>G.cfg.scnd?G.cfg.scnd:G.cfg.scn&&root.CHRONO_CAMPAIGN&&root.CHRONO_CAMPAIGN.find(m=>m.id===G.cfg.scn);
 function scnInit(){const M=scnDef();if(!M)return;G.scnS={done:{},ev:{},tr:{},kills:{},won:false,t0:0};G.scnT=1;
  for(const st of M.setup||[]){const p=P(st.owner);if(!p)continue;const tc=G.bl.find(b=>!b.dead&&b.owner===st.owner&&b.type==='tc');if(!tc)continue;const wasAI=p.ai;p.ai=true;
   const cx=(tc.x/T)|0,cy=(tc.y/T)|0,en=G.bl.find(b=>!b.dead&&b.type==='tc'&&isEnemy(st.owner,b.owner));
@@ -1412,7 +1445,8 @@ function teamsFor(n,mode){if(mode!=='teams'||n<3)return Array.from({length:n},(_
 function newGame(cfg,s){cfg=Object.assign({diff:'normal',map:'continental',size:'medium',civ:'iberos',nAI:1,teams:'ffa',tutorial:false,win:'standard',reveal:'normal',me:0,mp:false,startAge:0},cfg||{});
  seed=(s||Date.now())%2147483647|0;if(!seed)seed=7;
  POPMAX=Math.max(50,Math.min(300,+cfg.pop||200));const nP=cfg.players?cfg.players.length:1+Math.max(1,Math.min(7,cfg.nAI));
- MW=MH=Math.min(208,(SIZES[cfg.size]||SIZES.medium).n+(nP>4?(nP-4)*8:0));NN=MW*MH;GW=Math.ceil(MW/GC);const D=DIFF[cfg.diff];
+ if(cfg.custom){const bad=checkCustom(cfg.custom);if(bad)throw new Error(bad);if(nP-(cfg.players&&cfg.players.some(q=>q.horde)?1:0)>cfg.custom.bases.length)throw new Error('Este mapa admite como máximo '+cfg.custom.bases.length+' reinos')}
+ MW=MH=cfg.custom?cfg.custom.n:Math.min(208,(SIZES[cfg.size]||SIZES.medium).n+(nP>4?(nP-4)*8:0));NN=MW*MH;GW=Math.ceil(MW/GC);const D=DIFF[cfg.diff];
  let spec=cfg.players;if(!spec){const n=1+Math.max(1,Math.min(7,cfg.nAI)),teams=teamsFor(n,cfg.teams);const pool=shuffle(Object.keys(CIVS).filter(c=>c!==cfg.civ));
   spec=Array.from({length:n},(_,i)=>({civ:i===0?cfg.civ:pool[(i-1)%pool.length],team:teams[i],ai:i>0,name:i===0?'Tú':null}))}
  if(cfg.win==='survival'){spec=spec.filter(q=>!q.horde).slice(0,7).map(q=>Object.assign({},q,{team:0}));const fr=Object.keys(CIVS).filter(c=>!spec.some(q=>q.civ===c));spec.push({civ:fr[Math.floor(rnd()*fr.length)]||'mongoles',team:1,ai:true,horde:true,name:'La Horda'})}
@@ -1426,11 +1460,12 @@ function newGame(cfg,s){cfg=Object.assign({diff:'normal',map:'continental',size:
   if(sp.horde){G.players[i].horde=true;G.ai[i]={pers:'bal',tick:1e9,next:1e9,wave:99,attacking:false,passive:true};return}
   if(sp.ai){const pk=sp.pers&&PERS[sp.pers]?sp.pers:cfg.tutorial?'bal':['bal','rush','boom','turtle'][(((s|0)>>>0)%9973+i*7)%4],DP=persD(D,pk);G.ai[i]={pers:pk,tick:2+i*.37,next:DP.first+rnd()*60,wave:DP.wave,attacking:false,passive:!!cfg.tutorial};G.players[i].pers=pk}});
  initFogArrays();
- genMap(cfg.map,nB,G.players.slice(0,nB).map(p=>p.team));
+ if(cfg.custom)genCustom(cfg.custom,nB);else genMap(cfg.map,nB,G.players.slice(0,nB).map(p=>p.team));
  const SA=Math.max(0,Math.min(MAXAGE,cfg.startAge|0));
  G.bases.forEach((b,i)=>{const tc=mkBld('tc',i,b.x,b.y,true);for(let k=0;k<3;k++){const t=freeTileNear(tc,MW/2,MH/2)||[b.x,b.y+3];mkUnit('villager',i,(t[0]+.25+k*.25)*T,(t[1]+.3+(k%2)*.4)*T)}
   const t=freeTileNear(tc,MW/2,MH/2);if(t)mkUnit('scout',i,(t[0]+.5)*T,(t[1]+.5)*T);if(SA>0)startAt(i,tc,SA)});
- G.list=G.list.filter(e=>!e.dead);reindex();if(cfg.win==='hill')hillInit();if(cfg.win==='survival')survInit();G.list=G.list.filter(e=>!e.dead);reindex();if(cfg.scn){scnInit();G.list=G.list.filter(e=>!e.dead);reindex()}calcFog();return G}
+ if(cfg.custom)for(const q of cfg.custom.ents||[]){if(!Array.isArray(q)||!(q[1]>=0&&q[1]<nB))continue;const [t,o,x,y]=q;if(B[t]&&t!=='tc'&&!(t==='dock')){const wasAI=P(o).ai;P(o).ai=true;if(canPlace(t,x,y,o))mkBld(t,o,x,y,true);P(o).ai=wasAI}else if(U[t]&&inb(x,y)&&(U[t].naval?navOK(x,y):free(x,y)))mkUnit(t,o,(x+.5)*T,(y+.5)*T)}
+ G.list=G.list.filter(e=>!e.dead);reindex();if(cfg.win==='hill')hillInit();if(cfg.win==='survival')survInit();G.list=G.list.filter(e=>!e.dead);reindex();if(cfg.scn||cfg.scnd){scnInit();G.list=G.list.filter(e=>!e.dead);reindex()}calcFog();return G}
 // empezar en una época avanzada: aldea ya desarrollada, recursos y tecnologías acordes (igual para todos los jugadores)
 const SA_VILL=[3,8,14,19,23,25,27,29,30];
 // casillas libres alrededor de un edificio, en anillos, mirando primero hacia el centro del mapa (para repartir las unidades iniciales)
@@ -1555,6 +1590,7 @@ function validCmd(pl,c){if(!c||typeof c!=='object'||typeof c.c!=='string'||!int(
   case'ungar':return int(c.id);
   case'bell':case'shelter':case'resign':return true;
   case'autofarm':return typeof c.on==='boolean';
+  case'upwall':return int(c.id);
   case'form':return Array.isArray(c.ids)&&typeof c.f==='string'&&!!FORMS[c.f];
   case'power':return typeof c.k==='string'&&!!POWERS[c.k]&&fin(c.x)&&fin(c.y);
   case'market':return(c.op==='buy'||c.op==='sell')&&['food','wood','stone'].includes(c.r);
@@ -1582,7 +1618,7 @@ function exec(pl,c){if(!validCmd(pl,c))return false;if(Array.isArray(c.ids)&&(c.
  case'cancel':if(e&&e.owner===pl)cancelQ(e,c.i);return;
  case'ungar':if(e&&e.owner===pl)ungarrison(e,e.x,e.y+T*(e.size||1));return;
  case'bell':return ringBell(pl);
- case'shelter':return shelterAll(pl);
+ case'shelter':return shelterAll(pl);case'upwall':return upWall(pl,c.id);
  case'power':return usePower(pl,c.k,Math.max(0,Math.min(MW*T,c.x)),Math.max(0,Math.min(MH*T,c.y)));
  case'form':return setForm(pl,c.ids,c.f);
  case'autofarm':{const p=P(pl);if(p){p.autoFarm=c.on;if(pl===ME())msg(c.on?'Resembrado automático de granjas: activado':'Resembrado automático de granjas: desactivado')}return true}
@@ -1604,8 +1640,8 @@ function stateText(u){if(u.gar){const c=G.ents.get(u.gar);return'Dentro de '+(c?
  case'heal':return'Curando';case'conv':return u.faith<1?'Recuperando fe para convertir':'Convirtiendo';case'gar':return u.relic?'Llevando la reliquia al monasterio':'Buscando refugio';
  case'relic':return'Yendo a por la reliquia';case'trade':return'Comerciando';case'explore':return'Explorando';case'unload':return'Navegando para desembarcar';default:return u.relic?'Lleva una reliquia':'Inactivo'}}
 
-root.Imperia={VER:'8.0',HILL_T,SURV_N,VETK,uMax,techTime,PERS,FORMS,WX,get wx(){return G&&G.wx||'clear'},POWERS,canHitT:(a,b)=>canHit(a,b),subSeen,canAA,score,goSolo,scnStatus,scnDef,visType,UUM,T,get MW(){return MW},get MH(){return MH},get NN(){return NN},get POPMAX(){return POPMAX},CAP,RES,RN,AGES,AGEYEAR,MAXAGE,AGECOST,AGETIME,GEN,BGEN,gd,gdAt,bName,U,B,BPAGES,TECH,UPG,GAR,RDEF,DIFF,CIVS,MAPS,SIZES,PCOLORS,WONDER_T,RELIC_T,
+root.Imperia={VER:'8.1',HILL_T,SURV_N,VETK,uMax,techTime,PERS,FORMS,WX,get wx(){return G&&G.wx||'clear'},POWERS,canHitT:(a,b)=>canHit(a,b),subSeen,canAA,score,goSolo,scnStatus,scnDef,visType,UUM,T,get MW(){return MW},get MH(){return MH},get NN(){return NN},get POPMAX(){return POPMAX},CAP,RES,RN,AGES,AGEYEAR,MAXAGE,AGECOST,AGETIME,GEN,BGEN,gd,gdAt,bName,U,B,BPAGES,TECH,UPG,GAR,RDEF,DIFF,CIVS,MAPS,SIZES,PCOLORS,WONDER_T,RELIC_T,
  newGame,update,get G(){return G},exec,hash,setMe,canAfford,unitAvail,bldAvail,techState,canPlace,wallLine,pickAt,isVisible,stateText,entDist,idx:(x,y)=>y*MW+x,hAt,hAtT,realCells:()=>G&&G.real&&root.IMPERIA_MAPS&&root.IMPERIA_MAPS[G.real]?realCells(G.real,MW,MH):null,
  isAlly,isEnemy,uAtk,uArmor,uRange,uSpeed,uMaxHp,uName,bArmor,bAtk,bRange,unitCost,trainTime,carryCap,convTime,trainsOf,tradeGold,garCap,contents,canEnter,
- serialize,deserialize,formMove,_dbg:{mkUnit,mkBld,applyTech,order,enter,kill,decoOK,growCity}};
+ serialize,deserialize,formMove,checkCustom,exportMap,encA:enc,decA:dec,heroBusy,_dbg:{mkUnit,mkBld,applyTech,order,enter,kill,decoOK,growCity}};
 })(typeof window!=='undefined'?window:globalThis);
