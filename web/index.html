@@ -281,6 +281,39 @@ table.tree td small,table.tree th small{display:block;color:var(--mut);font-size
 #replayBar select{background:#1b1915;color:var(--ink);border:1px solid rgba(240,212,147,.25);border-radius:6px;padding:4px}
 #powers{display:flex;flex-direction:column;gap:5px}#powers .qb.pw{padding:6px 10px;font-size:12px}#powers .qb.pw b{font-size:12px;color:var(--gold,#e2b84a)}#powers .qb.cd{opacity:.55}#powers .qb.poor b{color:var(--bad)}#powers .qb.on{border-color:#ff6a55;box-shadow:0 0 0 1px rgba(255,106,85,.5)}
 body.targeting #c3d{cursor:crosshair}
+/* 8.0: preparación de partida en dos columnas con vista previa */
+#menu.hasbg #mSetup{width:min(1220px,94vw);padding:26px 32px 24px}#menu.hasbg{padding:0 3vw}
+#mSetup h1,#mSetup .lede{display:none}#mSetup .eyebrow{font-size:13px;margin-bottom:14px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}
+.sgrid .setup{max-height:calc(100vh - 130px);overflow:auto;padding-right:10px;grid-template-columns:108px 1fr;gap:9px 14px}
+.sgrid .seg button{padding:6px 11px;font-size:12.5px}
+.sprev{position:sticky;top:0;display:flex;flex-direction:column;gap:12px}
+.pvw{position:relative;aspect-ratio:1;border:1px solid rgba(240,212,147,.22);border-radius:4px 16px 4px 16px;background:radial-gradient(circle at 50% 45%,#14202a,#07090c);overflow:hidden}
+.pvw canvas{width:100%;height:100%;display:block;transition:opacity .25s}.pvl{position:absolute;inset:auto 0 10px;text-align:center;font-size:11.5px;color:var(--mut);opacity:0;transition:opacity .2s}
+.pvw.busy canvas{opacity:.35}.pvw.busy .pvl{opacity:1}
+.pvt{font-size:13px;line-height:1.5;color:#cfc7b8;min-height:58px}.pvt b{color:#f3e6c8;font-family:var(--disp);font-weight:400;font-size:18px;display:block}
+.pvt i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 10px}.pvt i:first-of-type{margin-left:0}
+#pvNew{align-self:flex-start}.sprev .actions{margin:4px 0 0;display:flex;gap:10px}.sprev #start{flex:1}.sprev #howBtn{display:none}
+@media (max-width:980px){.sgrid{grid-template-columns:1fr}.sgrid .setup{max-height:none}.pvw{max-width:320px}}
+#menu.hasbg>.ver{z-index:0}@media (max-width:1560px){#menu.hasbg .mb{min-width:0;padding:12px 13px}#menu.hasbg .mb small{display:none}}
+/* producción en curso de todo el reino */
+#prod{position:fixed;left:12px;top:66px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(520px,48vw);z-index:5}
+#prod .pc{position:relative;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);cursor:pointer;overflow:hidden}
+#prod .pc:hover{border-color:var(--acc)}#prod .pc img{width:36px;height:36px;margin:2px;display:block}
+#prod .pc i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}#prod .pc b{position:absolute;right:3px;top:1px;font:600 11px var(--ui);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+#prod .pc.blk{border-color:var(--bad)}#prod .pc.tec{border-color:rgba(143,208,255,.5)}
+.cb .inf{position:absolute;left:3px;top:0;font:700 15px/1 var(--ui);color:#8affd0;text-shadow:0 1px 3px #000}.cb.rep{border-color:#8affd0}
+.vets{color:#f0d493;letter-spacing:1px}
+/* logros */
+#achPop{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:30;display:flex;gap:14px;align-items:center;padding:12px 22px 12px 14px;border-radius:4px 18px 4px 18px;background:linear-gradient(180deg,rgba(38,31,20,.95),rgba(16,14,11,.95));border:1px solid rgba(240,212,147,.55);box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 34px rgba(240,195,90,.25);animation:achin .5s cubic-bezier(.2,.9,.2,1) both;pointer-events:none}
+@keyframes achin{from{opacity:0;transform:translate(-50%,-22px)}}
+#achPop .ai,.ac .ai{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#1a1712;background:radial-gradient(circle at 35% 30%,#ffeec2,#c99a45)}
+#achPop small{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}#achPop b{font:400 20px var(--disp);color:#f7ecd2}#achPop span{display:block;font-size:12.5px;color:#cfc7b8}
+.box.achbox{width:min(1060px,94vw)}#achStats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}
+#achStats div{padding:10px 14px;border:1px solid rgba(240,212,147,.14);border-radius:4px 12px 4px 12px;background:rgba(255,255,255,.03);font-size:11.5px;color:var(--mut)}#achStats b{display:block;font:400 24px/1.2 var(--disp);color:#f3e6c8;font-variant-numeric:tabular-nums}
+#achList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;max-height:calc(100vh - 460px);min-height:200px;overflow:auto;padding-right:6px}
+.ac{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:4px 12px 4px 12px;border:1px solid rgba(240,212,147,.3);background:rgba(240,212,147,.06)}.ac b{display:block;font-size:14px;color:#f3e6c8}.ac span{font-size:12px;color:var(--mut)}
+.ac.no{border-color:rgba(255,255,255,.07);background:none}.ac.no .ai{background:rgba(255,255,255,.07);color:rgba(255,255,255,.35)}.ac.no b{color:#a9a294}
 .box.conq{max-width:1180px;width:min(1180px,96vw)}
 #cqMain{display:grid;grid-template-columns:1fr 290px;gap:16px;margin-top:12px}
 .cqmapw{background:radial-gradient(ellipse at 50% 40%,#16303f,#0b1820);border:1px solid rgba(240,212,147,.16);border-radius:4px 14px 4px 14px;overflow:hidden}
@@ -347,6 +380,8 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
  </header>
  <div id="msgs"></div>
  <div id="vict" hidden></div>
+ <div id="prod" hidden></div>
+ <div id="achPop" hidden></div>
  <div id="scnObj" hidden></div>
  <div id="replayBar" hidden></div>
  <div id="groups" hidden></div>
@@ -382,20 +417,22 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <button class="mb" data-go="cont" id="mCont" hidden><span>Continuar</span><small>Última partida</small></button>
    <button class="mb pri" data-go="play"><span>Jugar</span><small>Partida contra la IA</small></button>
    <button class="mb" data-go="camp"><span>Campaña</span><small>9 misiones</small></button>
-   <button class="mb" data-go="conq"><span>Conquista del mundo</span><small>Territorios por turnos</small></button>
+   <button class="mb" data-go="conq"><span>Conquista</span><small>El mundo por turnos</small></button>
    <button class="mb" data-go="mp"><span>Multijugador</span><small>Internet y red local</small></button>
    <button class="mb" data-go="tut"><span>Tutorial</span><small>Aprende lo básico</small></button>
    <button class="mb" data-go="load"><span>Cargar partida</span><small>Ranuras guardadas</small></button>
+   <button class="mb" data-go="ach"><span>Logros</span><small>Tu perfil</small></button>
    <button class="mb" data-go="opt"><span>Opciones</span><small>Sonido, gráficos, voz</small></button>
    <button class="mb" data-go="how"><span>Controles</span><small>Teclado y ratón</small></button>
    <button class="mb quit" data-go="quit" id="mQuit"><span>Salir</span><small>Cerrar Chronosvisor</small></button>
   </nav>
  </div>
- <div class="ver">CHRONOSVISOR 7.0</div>
+ <div class="ver">CHRONOSVISOR 8.0</div>
  <div class="card" id="mSetup" hidden>
-  <div class="eyebrow">Estrategia en tiempo real</div>
+  <div class="eyebrow">Nueva partida</div>
   <h1>CHRONOSVISOR</h1>
   <p class="lede">Elige tu civilización, el mapa y a tus rivales. Nueve edades te esperan: de la madera y la paja al grafeno y los hologramas.</p>
+  <div class="sgrid">
   <div class="setup">
    <div class="lab">Civilización</div><div class="seg" id="s-civ"></div>
    <div class="hintline" id="civDesc"></div>
@@ -410,11 +447,15 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <div class="lab">Época inicial</div><div class="seg" id="s-age"></div>
    <div class="hintline" id="ageDesc"></div>
    <div class="lab">Dificultad</div><div class="seg" id="s-diff"></div>
-   <div class="lab">Victoria</div><div class="seg" id="s-win"><button data-v="standard">Estándar</button><button data-v="conquest">Conquista</button></div>
+   <div class="lab">Victoria</div><div class="seg" id="s-win"><button data-v="standard">Estándar</button><button data-v="conquest">Conquista</button><button data-v="hill">Rey de la colina</button><button data-v="survival">Supervivencia</button></div>
    <div class="hintline" id="winDesc"></div>
    <div class="lab">Visibilidad</div><div class="seg" id="s-reveal"><button data-v="normal">Normal</button><button data-v="explored">Explorado</button><button data-v="all">Todo visible</button></div>
    <div class="hintline" id="revealDesc"></div>
   </div>
+  <aside class="sprev">
+   <div class="pvw"><canvas id="pv" width="640" height="640"></canvas><div class="pvl" id="pvLoad">Dibujando el mapa…</div></div>
+   <div class="pvt" id="pvTxt"></div>
+   <button class="btn sm" id="pvNew" title="Genera otro mapa con los mismos ajustes">↻ Otro mapa</button>
   <div class="actions">
    <button class="btn pri" id="start">Comenzar partida</button>
    <button class="btn" id="mBack">← Volver</button>
@@ -424,7 +465,23 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <button class="btn" id="optBtn">Opciones</button>
    <button class="btn" id="howBtn">Controles</button>
   </div>
-  <div class="help" id="how" hidden>
+  </aside>
+  </div>
+ </div>
+ <div class="foot">Conquista, maravilla o reliquias · 9 edades · Multijugador en red local</div>
+</div>
+
+<div id="pause" class="screen center" hidden>
+ <div class="box">
+  <div class="eyebrow" id="pauseEye">Partida en pausa</div>
+  <h2>Chronosvisor</h2>
+  <div class="actions"><button class="btn pri" id="resume">Continuar</button><button class="btn" id="mpPause" hidden>Pausar para todos</button><button class="btn" id="saveBtn">Guardar partida</button><button class="btn" id="optBtn2">Opciones</button><button class="btn" id="helpBtn2">Controles</button><button class="btn" id="restart">Reiniciar</button><button class="btn" id="resign" hidden>Rendirse</button><button class="btn" id="toMenu">Menú principal</button></div>
+ </div>
+</div>
+
+<div id="help" class="screen center" hidden>
+ <div class="box"><div class="eyebrow">Ayuda</div><h2>Controles</h2>
+  <div class="help" id="how">
    <kbd>Clic</kbd><span>Seleccionar. Arrastra para seleccionar varias unidades; doble clic selecciona todas las del mismo tipo.</span>
    <kbd>Clic derecho</kbd><span>Mover, recolectar, construir, atacar, curar o convertir (también Ctrl + clic).</span>
    <kbd>Dos dedos</kbd><span>Desplazar la cámara. Pellizca o usa la rueda para acercar.</span>
@@ -437,18 +494,18 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <kbd>M</kbd><span>Todo el ejército. Las teclas se pueden cambiar en Opciones.</span>
    <kbd>Intro</kbd><span>Chat en las partidas en red.</span>
    <kbd>F5</kbd><span>Guardado rápido en la ranura 1.</span>
+   <kbd>Botón central</kbd><span>Arrastra para girar la cámara (también Re Pág y Av Pág). <kbd>Inicio</kbd> la devuelve a su sitio.</span>
+   <kbd>Tab</kbd><span>Salta al último aviso (ataque, oleada, colina).</span>
+   <kbd>Clic derecho</kbd><span>Sobre el botón de una unidad en su edificio: producción continua (∞).</span>
    <kbd>Esc</kbd><span>Cancelar o abrir el menú.</span>
   </div>
- </div>
- <div class="foot">Conquista, maravilla o reliquias · 9 edades · Multijugador en red local</div>
+  <div class="actions"><button class="btn pri" id="helpBack">Volver</button></div></div>
 </div>
 
-<div id="pause" class="screen center" hidden>
- <div class="box">
-  <div class="eyebrow" id="pauseEye">Partida en pausa</div>
-  <h2>Chronosvisor</h2>
-  <div class="actions"><button class="btn pri" id="resume">Continuar</button><button class="btn" id="mpPause" hidden>Pausar para todos</button><button class="btn" id="saveBtn">Guardar partida</button><button class="btn" id="optBtn2">Opciones</button><button class="btn" id="restart">Reiniciar</button><button class="btn" id="resign" hidden>Rendirse</button><button class="btn" id="toMenu">Menú principal</button></div>
- </div>
+<div id="ach" class="screen center" hidden>
+ <div class="box wide achbox"><div class="eyebrow">Tu perfil</div><h2 id="achT">Logros</h2>
+  <div id="achStats"></div><div id="achList"></div>
+  <div class="actions"><button class="btn pri" id="achBack">Volver</button></div></div>
 </div>
 
 <div id="slots" class="screen center" hidden>
@@ -472,6 +529,8 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
    <div class="lab">Mover al tocar el borde</div><button class="tgl" id="o-edge" aria-label="Mover al tocar el borde"></button>
    <div class="lab">Límite de fotogramas</div><div><div class="seg" id="o-cap"><button data-v="30">30 · ahorro</button><button data-v="60">60</button><button data-v="0">Sin límite</button></div><div class="hintline" style="margin-top:6px">Con 30 el portátil se calienta mucho menos y la batería dura más.</div></div>
    <div class="lab">Tamaño de la interfaz</div><div class="seg" id="o-ui"><button data-v="85">85 %</button><button data-v="100">100 %</button><button data-v="115">115 %</button><button data-v="130">130 %</button></div>
+   <div class="lab">Sombreado de contacto</div><button class="tgl" id="o-ao" aria-label="Sombreado de contacto"></button>
+   <div class="lab">Temblor de cámara</div><button class="tgl" id="o-shake" aria-label="Temblor de cámara"></button>
    <div class="lab">Mostrar FPS</div><button class="tgl" id="o-fps" aria-label="Mostrar FPS"></button>
    <div class="lab">Voces</div><button class="tgl" id="o-voices" aria-label="Voces"></button>
    <div class="lab">Colores para daltónicos</div><div><button class="tgl" id="o-cb" aria-label="Colores para daltónicos"></button><div class="hintline" style="margin-top:6px">Azul, naranja, amarillo y rosa. Se aplica al volver a abrir el juego.</div></div>
@@ -527,7 +586,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
 </div>
 <div id="mp" class="screen center" hidden>
  <div class="box">
-  <div class="eyebrow">Multijugador · hasta 4 jugadores</div>
+  <div class="eyebrow">Multijugador · hasta 8 jugadores</div>
   <h2>Partida multijugador</h2>
   <div class="tabs seg" id="mpTabs"><button data-k="online" class="on">Por Internet</button><button data-k="lan">Red local</button></div>
   <div id="mpStatus" style="color:var(--mut);min-height:18px;margin-top:10px"></div>
@@ -587,6 +646,7 @@ body.cine #hud,body.cine #msgs,body.cine #scnObj,body.cine #vig,body.cine #tut{o
 <script src="audio.js"></script>
 <script src="net.js"></script>
 <script src="voces/index.js"></script>
+<script src="logros.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

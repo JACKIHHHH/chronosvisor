@@ -18,7 +18,7 @@ function material(part,key){const leaf=!!part.leaf,k=(leaf?'L':'B')+(part.tex||'
  const map=tex(part.tex)||(key.startsWith('dead')?tex('NormalTree_Bark.jpg'):null);
  const o={map,roughness:leaf?.78:.95,metalness:0,color:key.startsWith('dead')?0x8a8680:0xffffff};
  if(leaf)Object.assign(o,{alphaTest:.42,side:TH.DoubleSide});
- const m=new TH.MeshStandardMaterial(o);fogify(m);
+ const m=new TH.MeshStandardMaterial(o);fogify(m);if(leaf){const pv=m.onBeforeCompile;/* las hojas vistas por detrás no se oscurecen (antes salían motas negras en las copas) y dejan pasar algo de luz */m.onBeforeCompile=sh=>{pv&&pv(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',TH.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing\s*\?\s*1\.0\s*:\s*-\s*1\.0/,'1.0'))}}
  if(leaf)windy(m,/Grass|Flowers/.test(part.tex||'')?.09:.018,part.tex);else m.customProgramCacheKey=()=>'natb';
  const d=new TH.MeshDepthMaterial({depthPacking:TH.RGBADepthPacking,map:leaf?map:null,alphaTest:leaf?.42:0,side:leaf?TH.DoubleSide:TH.FrontSide});
  return matC[k]={m,d}}
@@ -52,7 +52,7 @@ N.species=function(c){const L=Math.abs(c.lat),u=c.u,p=c.patch;
 // (las texturas de hojas vienen en grises: aquí se da el color natural de cada especie, con variación y algún árbol otoñal)
 N.tint=function(key,u,col,arid){const k=.85+u*.3,a=arid||0;
  if(key.startsWith('maple')){if(u<.08)col.setRGB(1,.46,.14);else if(u<.13)col.setRGB(.86,.26,.12);else col.setRGB(k*.42,k*.6,k*.2)}
- else if(key.startsWith('pine'))col.setRGB(k*.27,k*.42,k*.3);
+ else if(key.startsWith('pine'))col.setRGB(k*.27,k*.41,k*.2);
  else if(key.startsWith('oak'))col.setRGB(k*(.36+a*.12),k*(.54+a*.02),k*.2);
  else if(key.startsWith('birch')){if(u<.1)col.setRGB(.95,.78,.22);else col.setRGB(k*.42,k*.6,k*.22)}
  else if(key.startsWith('palm'))col.setRGB(k*.3,k*.46,k*.17);

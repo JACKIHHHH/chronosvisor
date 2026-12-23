@@ -56,7 +56,7 @@ const civs=()=>Object.keys(root.Imperia.CIVS);
 // ---------- sala
 function newLobby(name){return{slots:[{k:'host',name,civ:civs()[0],team:0},{k:'open',team:1},{k:'ai',name:null,civ:civs()[1],team:1},{k:'closed',team:1},{k:'closed',team:2},{k:'closed',team:3},{k:'closed',team:4},{k:'closed',team:5}],
  cfg:{map:'continental',size:'medium',diff:'normal',win:'standard',reveal:'normal',startAge:'0',pop:'200'}}}
-function lobbyOut(){for(const id in N.peers)sendTo(+id,{t:'lobby',L:N.L,you:N.peers[id].slot});emit('lobby',N.L,N.you)}
+function lobbyOut(){for(const id in N.peers)sendTo(+id,{t:'lobby',v:8,L:N.L,you:N.peers[id].slot});emit('lobby',N.L,N.you)}
 N.host=function(name){N.leave();if(N.mode==='online'&&!N.code)N.code='…';N.role='host';N.you=0;N.peers={};N.L=newLobby(name||'Anfitrión');post({op:'host',name:(name||'Chronosvisor')+' · Chronosvisor',port:N.port});emit('lobby',N.L,N.you)};
 N.browse=function(){post({op:'browse'})};
 N.stopBrowse=function(){post({op:'stopBrowse'})};
@@ -78,7 +78,7 @@ N.kick=function(i){if(N.role!=='host')return;for(const id in N.peers)if(N.peers[
 N.start=function(){if(N.role!=='host')return false;const S=N.L.slots,players=[],map={};
  S.forEach((s,i)=>{if(s.k==='host'||s.k==='human'||s.k==='ai'){map[i]=players.length;players.push({civ:s.civ,team:s.team,ai:s.k==='ai',name:s.k==='ai'?null:s.name})}});
  if(players.length<2){emit('error','Hacen falta al menos dos jugadores');return false}
- if(new Set(players.map(p=>p.team)).size<2){emit('error','Todos los jugadores están en el mismo equipo');return false}
+ if(N.L.cfg.win!=='survival'&&new Set(players.map(p=>p.team)).size<2){emit('error','Todos los jugadores están en el mismo equipo');return false}
  const seed=(Date.now()%2147483647)|0||7,cfg=Object.assign({},N.L.cfg,{players,mp:true,teams:'custom'});
  N.tok={};for(const id in N.peers){if(N.peers[id].spec){N.peers[id].ack=-1;sendTo(+id,{t:'start',cfg:Object.assign({},cfg,{me:0,spec:true}),seed});continue}const pi=map[N.peers[id].slot];N.peers[id].pl=pi;N.peers[id].ack=-1;const tok=Math.random().toString(36).slice(2,12);N.tok[pi]=tok;sendTo(+id,{t:'start',cfg:Object.assign({},cfg,{me:pi,tok}),seed})}
  if(N.mode==='online')post({op:'state',open:false});begin(Object.assign({},cfg,{me:map[0]}),seed);return true};
@@ -116,7 +116,7 @@ root.__net=function(ev){try{switch(ev.type){
  case'ips':N.ips=ev.ips||[];emit('lobby',N.L,N.you);break;
  case'peers':N.found=ev.list||[];emit('peers',N.found);break;
  case'error':emit('error',ev.msg);break;
- case'open':if(N.role==='client'){N.hostId=ev.id;sendTo(ev.id,N.spec?{t:'hello',name:N.myName,v:7,spec:true}:N.inGame&&N.myTok?{t:'hello',name:N.myName,v:7,rejoin:{pl:N.you,tok:N.myTok}}:{t:'hello',name:N.myName,v:7});if(N.inGame){N.retries=0;emit('status','Reconectado')}}else if(N.role==='host')N.peers[ev.id]={slot:-1,name:'?',ack:-1,addr:ev.addr};break;
+ case'open':if(N.role==='client'){N.hostId=ev.id;sendTo(ev.id,N.spec?{t:'hello',name:N.myName,v:8,spec:true}:N.inGame&&N.myTok?{t:'hello',name:N.myName,v:8,rejoin:{pl:N.you,tok:N.myTok}}:{t:'hello',name:N.myName,v:8});if(N.inGame){N.retries=0;emit('status','Reconectado')}}else if(N.role==='host')N.peers[ev.id]={slot:-1,name:'?',ack:-1,addr:ev.addr};break;
  case'close':if(N.role==='host'){const p=N.peers[ev.id];if(!p)break;delete N.peers[ev.id];if(p.spec){if(N.L&&N.L.specs){const k=N.L.specs.indexOf(p.name);if(k>=0)N.L.specs.splice(k,1)}if(!N.inGame)lobbyOut();break}
    if(N.inGame){if(p.pl!=null&&!Object.values(N.peers).some(q=>q.pl===p.pl)){N.pending.push([-1,{c:'drop',pl:p.pl}]);chatOut('Sistema',p.name+' se ha desconectado',-1)}}
    else if(p.slot>=0&&N.L.slots[p.slot].k==='human'){N.L.slots[p.slot]={k:'open',team:N.L.slots[p.slot].team};lobbyOut()}}
@@ -125,7 +125,7 @@ root.__net=function(ev){try{switch(ev.type){
  }}catch(e){console.error(e)}};
 function fromClient(id,m){const p=N.peers[id];if(!p)return;
  switch(m.t){
- case'hello':{if(m.v!==7){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 7.0'});return}
+ case'hello':{if(m.v!==8){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 8.0'});return}
   if(m.spec){p.spec=true;p.slot=-1;p.pl=null;p.name=String(m.name||'Espectador').slice(0,18);(N.L.specs||(N.L.specs=[])).push(p.name);chatOut('Sistema',p.name+' mira la partida',-1);
    if(N.inGame){p.ack=N.execTurn;N.resync('spec')}else lobbyOut();return}
   if(N.inGame){const rj=m.rejoin;let pl=-1;if(rj&&N.tok)for(const k in N.tok)if(N.tok[k]===rj.tok&&+k===rj.pl)pl=+k;
@@ -142,7 +142,7 @@ function fromClient(id,m){const p=N.peers[id];if(!p)return;
  case'chat':chatOut(p.name,String(m.text||'').slice(0,160),p.pl!=null?p.pl:-1);break;
  case'pause':N.setPause(!!m.v);break}}
 function fromHost(m){switch(m.t){
- case'lobby':N.L=m.L;N.you=m.you;emit('lobby',N.L,N.you);break;
+ case'lobby':if(m.v!==8){emit('error','El anfitrión usa otra versión del juego: los dos necesitáis Chronosvisor 8.0');N.leave();break}N.L=m.L;N.you=m.you;emit('lobby',N.L,N.you);break;
  case'refused':emit('error',m.why);N.leave();break;
  case'kicked':emit('error','El anfitrión te ha expulsado de la sala');N.leave();break;
  case'start':begin(m.cfg,m.seed);break;

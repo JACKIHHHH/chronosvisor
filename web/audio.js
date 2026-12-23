@@ -5,7 +5,7 @@ let AC=null,master,mus,fx,rev,noiseBuf,musicOn=false,timer=null,nextT=0,step=0,c
 const vol={music:.55,sfx:.8};const last={};
 function init(){try{if(mEl&&mEl.paused&&scn!=='end')mEl.play().catch(()=>{})}catch(e){}if(AC){if(AC.state==='suspended')AC.resume();return}
  try{AC=new(root.AudioContext||root.webkitAudioContext)()}catch(e){return}
- master=AC.createGain();master.gain.value=1;master.connect(AC.destination);
+ master=AC.createGain();master.gain.value=1;/* compresor: las batallas grandes no saturan */const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.knee.value=16;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.22;master.connect(cp);cp.connect(AC.destination);
  mus=AC.createGain();fx=AC.createGain();mus.connect(master);fx.connect(master);apply();
  // reverberación sencilla para la música
  const len=AC.sampleRate*2.2,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
@@ -16,10 +16,12 @@ function setVolumes(m,s){vol.music=m;vol.sfx=s;apply()}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function tone(f,d,type,v,o){o=o||{};const t=AC.currentTime+(o.delay||0),os=AC.createOscillator(),g=AC.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=os.connect(g);
- if(o.lp){const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=o.lp;n=g.connect(f2)}n.connect(o.dest||fx);os.start(t);os.stop(t+d+.05)}
+ if(o.lp){const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=o.lp;n=g.connect(f2)}n.connect(o.dest||out||fx);os.start(t);os.stop(t+d+.05)}
 function noise(d,v,freq,o){o=o||{};const t=AC.currentTime+(o.delay||0),s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.setValueAtTime(freq,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);f.Q.value=o.q||1.1;
- const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(o.dest||fx);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
-function sfx(k,v){if(!AC||vol.sfx<=0)return;v=v==null?1:v;loadSamples();const now=AC.currentTime,gap={hit:.07,shoot:.09,chop:.05,mine:.05,farm:.08,forage:.08,build:.05,die:.12,lob:.2,impact:.15,gun:.05,mg:.12,cannon:.2,rocket:.15,laser:.06,plasma:.08,boom:.12}[k]||.04;if(last[k]&&now-last[k]<gap)return;last[k]=now;
+ const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(o.dest||out||fx);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+let out=null;// salida con panorama: el sonido llega del lado de la pantalla donde ocurre
+function sfx(k,v,pan){out=null;if(AC&&pan&&Math.abs(pan)>.06&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;p.connect(fx);out=p}try{sfx0(k,v)}finally{out=null}}
+function sfx0(k,v){if(!AC||vol.sfx<=0)return;v=v==null?1:v;loadSamples();const now=AC.currentTime,gap={hit:.07,shoot:.09,chop:.05,mine:.05,farm:.08,forage:.08,build:.05,die:.12,lob:.2,impact:.15,gun:.05,mg:.12,cannon:.2,rocket:.15,laser:.06,plasma:.08,boom:.12}[k]||.04;if(last[k]&&now-last[k]<gap)return;last[k]=now;
  if(!SYN_ONLY[k]&&playSample(k,v))return;
  switch(k){
  case'click':tone(720,.05,'triangle',.04*v);break;case'hover':tone(1320,.03,'sine',.018*v);tone(1980,.02,'sine',.008*v);break;
@@ -87,7 +89,7 @@ function loadSamples(){const D=root.CHRONO_SFX;if(sbLoaded||!D||!D.b||!AC)return
   AC.decodeAudioData(u.buffer,buf=>{(SB[k]||(SB[k]=[])).push(buf)},()=>{})}catch(e){}}}
 const SGAIN={hit:.55,shoot:.5,gun:.5,mg:.5,cannon:.7,rocket:.6,laser:.45,plasma:.5,boom:.75,lob:.55,impact:.6,chop:.45,mine:.4,farm:.35,forage:.35,build:.45,die:.45,collapse:.7,ram:.6,built:.55,alert:.6,age:.7,jet:.6,prop:.55,bomb:.7,torpedo:.7,thunder:.75};
 function playSample(k,v){const L=SB[k];if(!L||!L.length)return false;const b=L[Math.floor(Math.random()*L.length)],src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.playbackRate.value=.94+Math.random()*.12;
- g.gain.value=(SGAIN[k]??.5)*v;src.connect(g).connect(fx);src.start();return true}
+ g.gain.value=(SGAIN[k]??.5)*v;src.connect(g).connect(out||fx);src.start();return true}
 // ambiente en bucle (día, lluvia, viento, ciudad) con fundido
 let ambEl=null,ambK=null;
 function ambient(k){const D=root.CHRONO_SFX;if(!D||!D.amb)return;if(k===ambK)return;const old=ambEl;ambK=k;ambEl=null;

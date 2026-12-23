@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **7.0** (mejoras de `docs/ROADMAP-7.0.md` hechas). Publicada en GitHub: 6.8 hasta que se compile y se suba la 7.0.
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.0** (ver `docs/ROADMAP-8.0.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -25,13 +25,17 @@ Claves de la simulación:
 - Recursos: `mkRes`, `extra('gold'|'stone'…)`, `fish(type,K)`.
 - Partidas guardadas: formato `v:3`. Si cambias el estado guardado, sube la versión y mantén la carga de partidas antiguas o avisa claramente.
 - 7.0: `G.trT` (casillas con árbol, transitables), `passable()` deja pasar árboles y montañas; mejoras por edades en `TLINES`/`SLINES` con efectos `fx` (ver `fxOf`, `fxC`, `fxS`); `CARRIER_N`, `deckPos`, `doBomb`, `paraDrop`. El protocolo de red es `v:7`: un anfitrión 7.0 rechaza clientes de otra versión.
+- 8.0: IA nueva en `aiGrow` (expansión), `aiAir`, `aiRetreat`, `aiTarget`/`aiAlarm`; `G.ai[i].v=7` hace que un jugador use la IA antigua (solo para comparar con `pruebas/duelo.js`). Modos `cfg.win:'hill'|'survival'` → `G.hill`, `G.surv` (la horda es un jugador con `horde:true`, sin base). Veteranía: `u.kl`, `u.vet`, `uMax(e)` (usa siempre `uMax`, no `uMaxHp`, para una unidad concreta). Unidades nuevas sin modelo propio: `U[x].look`. Protocolo de red `v:8`.
+- 8.0 render: partículas en GPU (`psAdd`, `puff`, `blast`), entorno PMREM (`buildSky`), oclusión ambiental y gradación por edad en `renderBloom`. Los logros están en `web/logros.js`.
+- Al añadir un fichero a `web/`, añádelo también a `build.sh`, `deploy.sh` y `windows/build_win.sh`.
 - Determinismo: usa `rnd()` (sembrado), nunca `Math.random()` en la simulación.
 
 ## Pruebas (obligatorias antes de dar algo por hecho)
 ```sh
-cd pruebas && for t in test_70 test_70ia test_epocas test_civs test_campana test_v3 test_fuzz test_net test_eras test_mapas test_guardado test_granjas; do node $t.js || echo "FALLA $t"; done
+cd pruebas && for t in test_80 test_70 test_70ia test_epocas test_civs test_campana test_v3 test_fuzz test_net test_eras test_mapas test_guardado test_granjas; do node $t.js || echo "FALLA $t"; done
 ```
-Fallos ya conocidos y anteriores a la 7.0: `test_v2.js` (usa `I.placeWall`, que ya no se exporta) y `test_v3.js` («el barco pesquero entrega 0 de pescado»). `test_paso` y `test_atascos` usan `Math.random`: compara varias ejecuciones.
+Fallos ya conocidos y anteriores a la 7.0: `test_v2.js` (usa `I.placeWall`, que ya no se exporta). `test_paso` y `test_atascos` usan `Math.random`: compara varias ejecuciones.
+`duelo.js` enfrenta IA contra IA (`v`: 8.0 contra 7.0; `c`: equilibrio entre civilizaciones).
 Añade `test_<mejora>.js` por cada mejora nueva (simulación sin render). Para lo visual: `./deploy.sh` relanza la app de Mac con los `web/` actuales; captura con los scripts `pruebas/*shot*.sh`.
 
 ## Compilar y publicar

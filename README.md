@@ -4,6 +4,8 @@ Juego de estrategia en tiempo real en 3D, en español, para **macOS** y **Window
 
 ![Menú principal](docs/menu.jpg)
 
+![Supervivencia contra la horda](docs/horda.jpg)
+
 ![Península Ibérica](docs/iberia.jpg)
 
 ## Descargar
@@ -17,13 +19,18 @@ En **[Releases](../../releases)**:
 
 ## Qué tiene
 
+- **Nuevo en la 8.0**: gráficos renovados, IA más lista, tres civilizaciones, dos modos de juego, veteranía, logros y vista previa del mapa ([detalle](docs/ROADMAP-8.0.md)).
 - **9 edades**: Oscura, Feudal, de los Castillos, Imperial, Industrial, Mundial, Atómica, de la Información y del Futuro (2100), con edificios, unidades, vehículos e interfaz propios de cada una.
 - **Mapas de cinco tamaños**, de Pequeño a **Gigante** (200 × 200 casillas), con mucho más oro, piedra y bancos de peces que antes, y **peces de orilla** que los aldeanos pescan desde tierra.
 - **13 mapas**: 5 generados (Continental, Arabia, Bosque negro, Río, Islas) y 8 continentes con datos reales: Península Ibérica, Europa, Mediterráneo, África, Asia oriental, Norteamérica, Sudamérica y Oceanía. Montañas, ríos, lagos, cascadas, nieve por altitud y color del suelo tomado del satélite.
 - **Personajes animados** (miles en pantalla con instancias en GPU), vegetación por bioma, agua con espuma y cascadas, bloom y resolución dinámica.
 - **Campaña «Crónicas del Chronosvisor»**: 9 misiones, una por edad (de la Iberia del siglo V a 2100), con objetivos, oleadas y límites de tiempo.
 - **Empieza en la época que quieras**: de la Edad Oscura a la del Futuro, con la aldea ya desarrollada.
-- **Civilizaciones con identidad en la era moderna**: cada una con su unidad única propia (legionarios, cañón de 75, ametralladoras Vickers, Panzer y Leopard, blindados ligeros) y bonificaciones.
+- **Modos de victoria**: Estándar (conquista, maravilla o reliquias), Conquista, **Rey de la colina** (domina la zona central cinco minutos en total) y **Supervivencia** (tú y tus aliados contra 25 oleadas cada vez mayores y más modernas; también en red).
+- **Veteranía**: las unidades ganan rangos con sus bajas (3, 8 y 16), hasta +30 % de vida y +24 % de ataque.
+- **24 logros** y perfil con tus estadísticas.
+- **Vista previa del mapa** antes de empezar: relieve, minas y posición de cada reino, con botón para generar otro.
+- **Ocho civilizaciones** (íberos, francos, britanos, teutones, bizantinos, vikingos, nazaríes y mongoles) **con identidad en la era moderna**: cada una con su unidad única propia (legionarios, cañón de 75, ametralladoras Vickers, Panzer y Leopard, blindados ligeros) y bonificaciones.
 - **Multijugador por Internet** con código de sala, partidas públicas, reconexión automática, resincronización y espectadores (servidor en `online/`), además de la red local. Hasta **8 jugadores**.
 - **Guerra aérea y naval moderna**: aeródromo con cazas y bombarderos, antiaéreos, submarinos (invisibles si no hay barcos cerca) y acorazados, de la Edad Industrial al futuro. El **bombardero** destruye su objetivo en dos pasadas y vuelve solo a la base; el **avión de transporte** lanza tropas y tanques **en paracaídas**; el **portaaviones** fabrica sus propios cazas y bombarderos, que despegan y aterrizan en su cubierta. Botón **Volver a la base** para los aviones.
 - **Mejoras en todas las edades**: cada edificio tiene algo que investigar de la Edad de los Castillos al Futuro (más de 100 mejoras: extracción del almacén, armamento, blindaje, motores, flota, aviación, medicina, comercio, fortificación y agricultura). Se ven en el árbol (`K`).
@@ -32,16 +39,17 @@ En **[Releases](../../releases)**:
 - **Clima** variable por mapa (lluvia, nieve, tormenta con relámpagos, tormenta de arena) que afecta a la velocidad y la visión.
 - **Formaciones** (bloque, línea, columna, cuña y dispersa), mejoras de velocidad de aldeanos en el centro urbano (carro de mano, transporte motorizado) y mejor circulación de aldeanos por caminos compartidos.
 - **Repeticiones** de cada partida, **patrulla**, árbol de unidades y marcador en partida, población máxima configurable y tamaño de interfaz ajustable.
-- **IA** en tres niveles (fácil, normal y difícil), **red local** (hasta 4 jugadores, Mac y Windows juntos; búsqueda automática o por IP), tutorial, partidas guardadas, aldeanos ociosos, resembrado automático de granjas y límite de fotogramas para ahorrar batería.
+- **IA** en cuatro niveles: funda nuevos centros urbanos, se retira si va perdiendo, bombardea en grupo y reacciona si estás a punto de ganar. **Red local** (hasta 8 jugadores, Mac y Windows juntos; búsqueda automática o por IP), tutorial, partidas guardadas, aldeanos ociosos, resembrado automático de granjas y límite de fotogramas para ahorrar batería.
 
 | | |
 |---|---|
 | ![Himalaya](docs/asia.jpg) | ![Río con cascada](docs/europa.jpg) |
 | ![Nilo](docs/africa.jpg) | ![Amazonas](docs/sudamerica.jpg) |
+| ![Rey de la colina](docs/colina.jpg) | ![Iberia en 2100](docs/futuro.jpg) |
 
 ## Controles básicos
 
-Clic izquierdo selecciona, clic derecho ordena (mover, atacar, recolectar, construir). Doble clic: todas las unidades de ese tipo en pantalla; triple clic: en todo el mapa. Barra lateral **Ejército por tipo** (infantería, tiradores, blindados, artillería, aviones, barcos, monjes). `Supr` dos veces o el botón **Eliminar** para autodestruir la selección. Teclas del panel de órdenes `Q W E R T / A S D F G / Z X C V B` (configurables). `.` aldeano ocioso · `H` centro urbano · `M` todo el ejército · `Ctrl+1…9` grupos · `P` pausa · `F5` guardar · rueda para el zoom.
+Clic izquierdo selecciona, clic derecho ordena (mover, atacar, recolectar, construir). Doble clic: todas las unidades de ese tipo en pantalla; triple clic: en todo el mapa. Barra lateral **Ejército por tipo** (infantería, tiradores, blindados, artillería, aviones, barcos, monjes). `Supr` dos veces o el botón **Eliminar** para autodestruir la selección. Teclas del panel de órdenes `Q W E R T / A S D F G / Z X C V B` (configurables). `.` aldeano ocioso · `H` centro urbano · `M` todo el ejército · `Ctrl+1…9` grupos · `G` explorar solo · `Tab` ir al último aviso · botón central o `Re Pág`/`Av Pág` giran la cámara (`Inicio` la recoloca) · clic derecho en una unidad del panel: producción continua (∞) · `P` pausa · `F5` guardar · rueda para el zoom.
 
 ## Compilar
 
@@ -63,7 +71,7 @@ python3 tools/pack_terrain.py  # texturas del suelo → web/terrain_data.js
 node tools/bake_chars.mjs tools/chars.json   # personajes animados → web/chars_data.js
 ```
 
-Pruebas: `node pruebas/test_70.js` (novedades de la 7.0), `node pruebas/test_epocas.js`, `test_civs.js`, `test_campana.js`, `test_v3.js`, `test_fuzz.js`, `test_net.js`, `test_eras.js`, `test_mapas.js`, `test_guardado.js`, `test_granjas.js` (simulación determinista, red y mapas).
+Pruebas: `node pruebas/test_80.js` (novedades de la 8.0), `node pruebas/test_70.js`, `node pruebas/test_epocas.js`, `test_civs.js`, `test_campana.js`, `test_v3.js`, `test_fuzz.js`, `test_net.js`, `test_eras.js`, `test_mapas.js`, `test_guardado.js`, `test_granjas.js` (simulación determinista, red y mapas).
 
 ## Servidor online
 

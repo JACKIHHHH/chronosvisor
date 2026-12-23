@@ -28,7 +28,7 @@ const C=[
   {t:420,wave:{owner:1,units:[['militia',5],['archer',3]],alert:'¡Una partida enemiga viene a por tu aldea!'}}]},
 
 {id:'m3',title:'Granada',year:'1492',map:'iberia',size:'medium',diff:'normal',startAge:3,reveal:'explored',
- players:[{civ:'iberos',team:0,ai:false,name:'Tú'},{civ:'iberos',team:0,ai:true,name:'Corona de Aragón'},{civ:'bizantinos',team:1,ai:true,name:'Reino nazarí'}],
+ players:[{civ:'iberos',team:0,ai:false,name:'Tú'},{civ:'iberos',team:0,ai:true,name:'Corona de Aragón'},{civ:'nazaries',team:1,ai:true,name:'Reino nazarí'}],
  brief:['Final de la Reconquista. Granada es el último reino nazarí de la península, protegido por fortalezas y torres.',
   'Con tu aliado aragonés, rinde sus dos fortalezas y su centro urbano antes de que pasen 40 minutos.'],
  objectives:[{k:'destroy',type:'castle',owner:2,text:'Destruye las fortalezas nazaríes'},{k:'destroy',type:'tc',owner:2,text:'Toma el centro urbano de Granada'}],
