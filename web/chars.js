@@ -32,15 +32,20 @@ function patchVertex(sh,withColor){
   .replace('#include <beginnormal_vertex>',VSKIN+'vec3 objectNormal=normalize(mat3(vS)*normal);\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
   .replace('#include <begin_vertex>','\n#ifndef VAT_N\nvS=vatSkin();\n#endif\nvec3 transformed=(vS*vec4(position,1.)).xyz;if(vatHidden())transformed=vec3(0.);'
    +(withColor?`vec3 c0=pow(aCol.rgb,vec3(2.2));float tm=step(.75,aCol.a),gl=step(.25,aCol.a)*(1.-tm);
-    vTeamC=iTeam;if(aPart>14.5)c0=iCarry;float lu=dot(c0,vec3(.3,.59,.11));vTint=mix(c0,iTeam*clamp(.55+lu*2.2,.55,1.35),tm);vGlow=gl;`:''));
+    vTeamC=iTeam;if(aPart>14.5)c0=iCarry;float lu=dot(c0,vec3(.3,.59,.11));vec3 tc=mix(iTeam,vec3(dot(iTeam,vec3(.3,.59,.11))),.34)*.62;vTint=mix(mix(c0,vec3(lu),.12)*.9,tc*clamp(.5+lu*2.1,.5,1.2),tm);vP0=position;vGlow=gl;`:''));
  return sh}
 function makeMaterials(tex){
  // (van en la lista transparente, después de su silueta, para que la silueta solo compare con árboles y edificios, no con otras unidades)
- const m=new TH.MeshStandardMaterial({roughness:.78,metalness:.05,transparent:true,depthWrite:true});
+ const m=new TH.MeshStandardMaterial({roughness:.94,metalness:0,envMapIntensity:.75,transparent:true,depthWrite:true});
  m.onBeforeCompile=sh=>{patchVertex(sh,true);sh.uniforms.uVat.value=tex;
-  sh.fragmentShader='varying vec3 vTint;varying float vGlow;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vTint;')
+  sh.fragmentShader=`varying vec3 vTint,vP0;varying float vGlow;
+float ch3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float cn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ch3(i),ch3(i+vec3(1,0,0)),f.x),mix(ch3(i+vec3(0,1,0)),ch3(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch3(i+vec3(0,0,1)),ch3(i+vec3(1,0,1)),f.x),mix(ch3(i+vec3(0,1,1)),ch3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`float cw=cn3(vP0*17.)*.55+cn3(vP0*46.)*.45;diffuseColor.rgb*=vTint*(.66+.6*cw)*mix(.7,1.,smoothstep(.0,.24,vP0.y));`)
+   // arrugas y grosor de la tela: relieve por derivadas, sin texturas
+   .replace('#include <normal_fragment_maps>',`{float hf=cn3(vP0*vec3(34.,9.,34.))*.014+cn3(vP0*vec3(70.,40.,70.))*.004;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hf)*r1+dFdy(hf)*r2);normal=normalize(abs(dt)*normal-gg);}`)
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vTint*vGlow*1.8;')};
- m.customProgramCacheKey=()=>'vat1';
+ m.customProgramCacheKey=()=>'vat3';
  const d=new TH.MeshDepthMaterial({depthPacking:TH.RGBADepthPacking});
  d.onBeforeCompile=sh=>{patchVertex(sh,false);sh.uniforms.uVat.value=tex};d.customProgramCacheKey=()=>'vatd1';
  // silueta: la parte del personaje tapada por árboles o edificios se ve como una sombra del color del jugador
