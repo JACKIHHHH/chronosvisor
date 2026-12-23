@@ -370,6 +370,9 @@ body.inmenu .screen{background:none}#menu{z-index:20}
 #menu.fade{animation:mfade .3s ease forwards}@keyframes mfade{to{opacity:0}}
 @media (max-height:760px){#mTitle{padding-top:calc(24px + env(safe-area-inset-top))}.mnav{margin-top:20px}.mnav hr{margin-top:7px;margin-bottom:7px}.mb{padding-top:6px;padding-bottom:6px}.mb.min{padding-top:4px;padding-bottom:4px}}
 @media (max-width:700px){#mTitle{width:100%}}
+/* pausa: lista como la portada */
+#pause .box{width:372px;max-width:100%!important;padding-left:0;padding-right:0}#pause h2{padding:0 28px 0 max(32px,env(safe-area-inset-left))}#pause .actions{position:static;margin:26px 0 0;padding:0;display:block}#pause .btn{display:block;width:100%;border:0;border-radius:0;background:none;color:var(--ink);font-size:18px;font-weight:500;text-align:left;padding:10px 24px 10px max(32px,env(safe-area-inset-left))}#pause .btn[hidden]{display:none}#pause .btn:hover,#pause .btn:focus-visible{background:var(--acc);color:#10222d;outline:none}
+body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spacing:0!important;text-transform:none!important}#tut .step{font-size:13px}.graph{border:0!important;border-radius:0!important;background:#0c1b23!important}
 /* preparar partida */
 #mSetup :is(#mpBtn,#tutBtn,#loadBtn,#optBtn,#howBtn){display:none}
 #mSetup .sgrid{margin-top:14px;padding-bottom:30px;grid-template-columns:minmax(0,1fr) 340px;gap:40px}#mSetup .setup{max-height:none!important;overflow:visible;grid-template-columns:120px 1fr;gap:11px 16px}#mSetup .lab{align-self:start;padding-top:7px}.sprev{top:0}.pvw{border:0;background:#0b1a22}.pvt{color:#c3d1d5;font-size:14px}.pvt b{color:var(--ink);font-size:24px}
@@ -381,7 +384,7 @@ body.inmenu .screen{background:none}#menu{z-index:20}
 #campList .chp{display:flex;justify-content:space-between;align-items:baseline;padding:18px 24px 6px max(32px,env(safe-area-inset-left));border:0;margin:0;background:none;position:static}#campList .chp:first-child{padding-top:4px}#campList .chp b{font:400 23px/1.1 var(--disp);letter-spacing:0;text-transform:none;color:var(--acc)}#campList .chp span{font-size:13.5px;color:var(--mut);letter-spacing:0}
 #campList .cm{display:grid;grid-template-columns:62px 1fr auto;gap:0;align-items:baseline;width:100%;padding:8px 24px 8px max(32px,env(safe-area-inset-left));border:0;border-radius:0;background:none;color:var(--ink);font:500 16px/1.35 var(--ui);text-align:left;cursor:pointer;transform:none;box-shadow:none}
 #campList .cm i{font-style:normal;font-weight:400;font-size:14.5px;color:var(--mut);font-variant-numeric:tabular-nums}#campList .cm em{font-style:normal;font-weight:400;font-size:13.5px;color:var(--mut)}
-#campList .cm:hover:not(:disabled){background:var(--line)}#campList .cm.on{background:var(--acc);color:#10222d}#campList .cm.on i,#campList .cm.on em{color:#3c4334}#campList .cm:disabled{opacity:.42;cursor:default}
+#campList .cm:hover:not(:disabled):not(.on){background:var(--line)}#campList .cm.on{background:var(--acc);color:#10222d}#campList .cm.on i,#campList .cm.on em{color:#3c4334}#campList .cm:disabled{opacity:.42;cursor:default}
 .camp .cm_{min-width:0;min-height:0;background:#e6ece8;position:relative}#campMap{position:absolute;inset:0;width:100%;height:100%;display:block}
 .camp .cr{display:flex;flex-direction:column;min-height:0;padding:calc(34px + env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) 0 32px}
 #campBrief{flex:1;overflow:auto;padding:0 0 20px;border:0;border-radius:0;background:none}#campBrief .yr{font:400 21px/1.2 var(--disp);letter-spacing:0;text-transform:none;color:var(--acc)}#campBrief h3{font:400 42px/1.02 var(--disp);color:var(--ink);margin:4px 0 18px;text-wrap:balance}
