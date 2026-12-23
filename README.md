@@ -24,6 +24,7 @@ En **[Releases](../../releases)**:
 
 ## Qué tiene
 
+- **Nuevo en la 8.3**: gráficos más realistas en todo el juego ([detalle](docs/ROADMAP-8.3.md)).
 - **Nuevo en la 8.2**: menús nuevos, campaña sobre cartas náuticas y misiones reescritas ([detalle](docs/ROADMAP-8.2.md)).
 - **Nuevo en la 8.1**: editor de mapas y escenarios, nueve misiones nuevas, héroes, helicópteros, minas y juego en inglés ([detalle](docs/ROADMAP-8.1.md)).
 - **Editor de mapas y escenarios**: terreno, relieve, recursos, reinos y tropas, con objetivos a elegir y un código de texto para compartir el mapa.

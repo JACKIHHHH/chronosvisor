@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.2** (ver `docs/ROADMAP-8.2.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.3** (ver `docs/ROADMAP-8.3.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -65,3 +65,10 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 - El fondo del menú son capturas del propio motor, una por edad (`web/menu/0..8.webp`).
 - Campaña: `carta.js` dibuja la carta de cada misión (nombres y movimientos en `N`); la costa sale de `cartas_data.js`, generado con `tools/gen_cartas.py`. Una misión nueva necesita su entrada en los dos sitios.
 - Textos de misión: dos párrafos cortos, con un dato concreto y comprobado en el primero y la orden en el segundo. Nada de frases de tráiler.
+
+## Gráficos (8.3)
+- `materiales_data.js` (generado con `tools/pack_materiales.py`, texturas CC0 de Poly Haven): color, relieve y rugosidad. `ART.foto(material,clave)` los aplica sobre los materiales de `art.js` y `art_eras.js`; `SEL` fija repetición y color medio.
+- `ART.patina` añade manchas, desgaste y humedad en el zócalo con ruido 3D compartido (`ART.ruido3`, textura de 32³: no calcular ruido por píxel, cuesta fps).
+- Terreno y agua: sombreadores en `buildTerrain`. Las capas se mezclan por su relieve; la orilla se moja; la espuma y las olas salen de la textura `wn`.
+- `fogify` lleva también las sombras de nubes (`uCK`). Las tropas (`chars.js`) tienen tela con relieve por derivadas.
+- Comparar siempre rendimiento antes y después (aldea, batalla de 200 y mapa gigante). La 8.3 cuesta un 10 % respecto a la 8.2.
