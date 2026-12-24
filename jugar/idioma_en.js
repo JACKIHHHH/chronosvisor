@@ -501,28 +501,28 @@ Normal|Normal
 Difícil|Hard
 Muy difícil|Very hard
 Íberos|Iberians
-Los aldeanos construyen un 30 % más rápido. Los piqueros cuestan un 25 % menos. Unidad única: almogávar. Era moderna: infantería un 15 % más rápida; guerrilleros, legionarios e Infantería de Marina.|Villagers build 30% faster. Pikemen cost 25% less. Unique unit: almogavar. Modern era: infantry 15% faster; guerrillas, legionnaires and Marines.
+Los aldeanos construyen un 30 % más rápido. Los piqueros cuestan un 20 % menos. Unidad única: almogávar. Era moderna: infantería un 15 % más rápida y con +10 % de vida; guerrilleros, legionarios e Infantería de Marina.|Villagers build 30% faster. Pikemen cost 20% less. Unique unit: almogavar. Modern era: infantry 15% faster and with +10% health; guerrillas, legionnaires and Marines.
 Juana de Arco|Joan of Arc
 Francos|Franks
-Caballería con +20 % de vida (hasta la Edad Mundial). Las granjas rinden un 18 % más. Unidad única: lanzador de hachas. Era moderna: artillería con +15 % de ataque y +1 de alcance; cañón de 75 y obús CAESAR.|Cavalry with +20% health (until the World War Age). Farms yield 18% more. Unique unit: axe thrower. Modern era: artillery with +15% attack and +1 range; 75 mm gun and CAESAR howitzer.
+Caballería con +12 % de vida (hasta la Edad Mundial). Las granjas rinden un 12 % más. Unidad única: lanzador de hachas. Era moderna: artillería con +10 % de ataque y +1 de alcance; cañón de 75 y obús CAESAR.|Cavalry with +12% health (until the World War Age). Farms yield 12% more. Unique unit: axe thrower. Modern era: artillery with +10% attack and +1 range; 75 mm gun and CAESAR howitzer.
 Ricardo Corazón de León|Richard the Lionheart
 Britanos|Britons
-Arqueros con +1 de alcance. La galería de tiro entrena un 25 % más rápido. Unidad única: arquero largo. Era moderna: buques de guerra con +25 % de vida y +1 de alcance; ametralladoras Vickers y francotiradores del SAS.|Archers with +1 range. The archery range trains 25% faster. Unique unit: longbowman. Modern era: warships with +25% health and +1 range; Vickers machine guns and SAS snipers.
+Arqueros con +1 de alcance. Talan un 6 % más rápido hasta la era moderna. La galería de tiro entrena un 25 % más rápido. Unidad única: arquero largo. Era moderna: buques de guerra con +25 % de vida y +1 de alcance; ametralladoras Vickers y francotiradores del SAS.|Archers with +1 range. They chop wood 6% faster until the modern era. The archery range trains 25% faster. Unique unit: longbowman. Modern era: warships with +25% health and +1 range; Vickers machine guns and SAS snipers.
 Federico Barbarroja|Frederick Barbarossa
 Teutones|Teutons
 Infantería con +1 de armadura. Torres, castillos y centros urbanos con +2 de ataque. Unidad única: caballero teutónico. Era moderna: vehículos blindados con +15 % de vida; carros Panzer y Leopard.|Infantry with +1 armour. Towers, castles and town centres with +2 attack. Unique unit: Teutonic knight. Modern era: armoured vehicles with +15% health; Panzer and Leopard tanks.
 Belisario|Belisarius
 Bizantinos|Byzantines
-Edificios con +20 % de vida. Los monjes curan el doble de rápido. Unidad única: catafracto. Era moderna: defensas con +25 % de ataque y médicos que curan aún más; blindados ligeros y drones pesados.|Buildings with +20% health. Monks heal twice as fast. Unique unit: cataphract. Modern era: defences with +25% attack and medics that heal even more; light armour and heavy drones.
+Edificios con +20 % de vida. Las granjas rinden un 4 % más y los monjes curan el doble de rápido. Unidad única: catafracto. Era moderna: defensas con +12 % de ataque y médicos que curan aún más; blindados ligeros y drones pesados.|Buildings with +20% health. Farms yield 4% more and monks heal twice as fast. Unique unit: cataphract. Modern era: defences with +12% attack and medics that heal even more; light armour and heavy drones.
 Ragnar Lodbrok|Ragnar Lothbrok
 Vikingos|Vikings
-Infantería con +15 % de vida. Los barcos cuestan un 20 % menos. Unidad única: berserker, que se cura solo. Era moderna: cazadores de montaña y comandos árticos que también se recuperan sin ayuda.|Infantry with +15% health. Ships cost 20% less. Unique unit: berserker, who heals himself. Modern era: mountain rangers and arctic commandos who also recover on their own.
+Infantería con +18 % de vida y el cuartel entrena un 12 % más rápido. Los barcos cuestan un 20 % menos. Unidad única: berserker, que se cura solo. Era moderna: cazadores de montaña y comandos árticos que también se recuperan sin ayuda.|Infantry with +18% health, and the barracks trains 12% faster. Ships cost 20% less. Unique unit: berserker, who heals himself. Modern era: mountain rangers and arctic commandos who also recover on their own.
 Alhamar|Muhammad I of Granada
 Nazaríes|Nasrids
-Investigan un 20 % más rápido y extraen el oro un 15 % más rápido. Torres y castillos con +1 de alcance. Unidad única: jinete zenete, caballería ligera con jabalina. Era moderna: exploración y drones con +15 % de ataque.|They research 20% faster and mine gold 15% faster. Towers and castles with +1 range. Unique unit: Zenata rider, light cavalry with javelins. Modern era: recon units and drones with +15% attack.
+Investigan un 20 % más rápido y extraen el oro un 10 % más rápido. Torres y castillos con +1 de alcance. Unidad única: jinete zenete, caballería ligera con jabalina. Era moderna: exploración y drones con +25 % de ataque.|They research 20% faster and mine gold 10% faster. Towers and castles with +1 range. Unique unit: Zenata rider, light cavalry with javelins. Modern era: recon units and drones with +25% attack.
 Gengis Kan|Genghis Khan
 Mongoles|Mongols
-Caballería y blindados un 4 % más rápidos. El establo entrena un 5 % más rápido. Unidad única: mangudai, arquero a caballo temible contra el asedio. Era moderna: blindados de reconocimiento de gran movilidad.|Cavalry and armour 4% faster. The stable trains 5% faster. Unique unit: mangudai, a horse archer deadly against siege. Modern era: highly mobile recon armour.
+Caballería y blindados un 4 % más rápidos. El establo entrena un 15 % más rápido. Unidad única: mangudai, arquero a caballo temible contra el asedio. Era moderna: blindados con +10 % de vida y reconocimiento de gran movilidad.|Cavalry and armour 4% faster. The stable trains 15% faster. Unique unit: mangudai, a horse archer deadly against siege. Modern era: armour with +10% health and highly mobile recon.
 Lagos con peces, bosques repartidos y recursos equilibrados.|Lakes with fish, scattered forests and balanced resources.
 Terreno abierto con colinas y pocos árboles: favorece los ataques tempranos.|Open ground with hills and few trees: favours early attacks.
 Bosque negro|Black forest
@@ -1121,7 +1121,7 @@ anfitrión|host
 tú|you
 (tú)|(you)
 Entrenar 5|Train 5
-Versión 8.6|Version 8.6
+Versión 9.0|Version 9.0
 Editor de mapas|Map editor
 Otro mapa|Another map
 Superada|Completed
@@ -1721,4 +1721,21 @@ Bajas sufridas|Losses
 Necesitas {} de oro|You need {} gold
 {}: haz clic en el objetivo|{}: click the target
 Idioma · Language|Language · Idioma
+Empieza por aquí|Start here
+Consejos durante la partida|Tips during the game
+Avisar de versiones nuevas|Tell me about new versions
+Consejos desactivados. Puedes volver a activarlos en Opciones.|Tips turned off. You can turn them back on in Options.
+Consejo|Tip
+No mostrar consejos|Don't show tips
+Descargar la versión|Download version
+Tienes aldeanos parados. Toca «Aldeanos ociosos» y mándalos a por comida, madera u oro.|Some villagers are idle. Tap “Idle villagers” and send them for food, wood or gold.
+Tienes aldeanos parados. Pulsa {} para ir a ellos y haz clic derecho sobre un recurso.|Some villagers are idle. Press {} to jump to them and right-click a resource.
+No cabe más gente: construye casas. Conviene levantar la siguiente antes de llenar la última.|There's no room for more people: build houses. Start the next one before the last is full.
+El centro urbano está parado. Entrena aldeanos sin descanso hasta tener unos veinte: son los que pagan todo lo demás.|Your town center is idle. Keep training villagers until you have about twenty: they pay for everything else.
+Construye un almacén junto al bosque o la mina: con menos camino, cada aldeano trae bastante más.|Build a storehouse next to the forest or mine: with less walking, each villager brings back a lot more.
+Todavía no tienes cuartel. Con uno y media docena de soldados aguantarás el primer ataque.|You still have no barracks. One barracks and half a dozen soldiers will hold off the first attack.
+Ya puedes pagar la siguiente edad. Búscala en el centro urbano: abre unidades y edificios nuevos.|You can afford the next age. Find it in the town center: it unlocks new units and buildings.
+Queda poca comida. Construye granjas alrededor del centro urbano: no se acaban si las resiembras.|Food is running low. Build farms around the town center: they never run out if you reseed them.
+Llega caballería enemiga: los lanceros le hacen mucho más daño que nadie.|Enemy cavalry is coming: spearmen hurt it far more than anyone else.
+Te sobran recursos. Construye más edificios militares o investiga mejoras en la herrería.|You have resources to spare. Build more military buildings or research upgrades at the smithy.
 `;

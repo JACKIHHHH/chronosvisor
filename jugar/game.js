@@ -15,14 +15,14 @@ const PCOLORS=['#4a86e8','#e0553f','#e2b534','#9a6ae0','#2bb3a3','#e86fb6','#8cc
 const WONDER_T=300,RELIC_T=300;
 
 const CIVS={
- iberos:{hero:'El Cid',name:'Íberos',uu:'almogavar',desc:'Los aldeanos construyen un 30 % más rápido. Los piqueros cuestan un 25 % menos. Unidad única: almogávar. Era moderna: infantería un 15 % más rápida; guerrilleros, legionarios e Infantería de Marina.'},
- francos:{hero:'Juana de Arco',name:'Francos',uu:'axeman',desc:'Caballería con +20 % de vida (hasta la Edad Mundial). Las granjas rinden un 18 % más. Unidad única: lanzador de hachas. Era moderna: artillería con +15 % de ataque y +1 de alcance; cañón de 75 y obús CAESAR.'},
- britanos:{hero:'Ricardo Corazón de León',name:'Britanos',uu:'longbow',desc:'Arqueros con +1 de alcance. La galería de tiro entrena un 25 % más rápido. Unidad única: arquero largo. Era moderna: buques de guerra con +25 % de vida y +1 de alcance; ametralladoras Vickers y francotiradores del SAS.'},
+ iberos:{hero:'El Cid',name:'Íberos',uu:'almogavar',desc:'Los aldeanos construyen un 30 % más rápido. Los piqueros cuestan un 20 % menos. Unidad única: almogávar. Era moderna: infantería un 15 % más rápida y con +10 % de vida; guerrilleros, legionarios e Infantería de Marina.'},
+ francos:{hero:'Juana de Arco',name:'Francos',uu:'axeman',desc:'Caballería con +12 % de vida (hasta la Edad Mundial). Las granjas rinden un 12 % más. Unidad única: lanzador de hachas. Era moderna: artillería con +10 % de ataque y +1 de alcance; cañón de 75 y obús CAESAR.'},
+ britanos:{hero:'Ricardo Corazón de León',name:'Britanos',uu:'longbow',desc:'Arqueros con +1 de alcance. Talan un 6 % más rápido hasta la era moderna. La galería de tiro entrena un 25 % más rápido. Unidad única: arquero largo. Era moderna: buques de guerra con +25 % de vida y +1 de alcance; ametralladoras Vickers y francotiradores del SAS.'},
  teutones:{hero:'Federico Barbarroja',name:'Teutones',uu:'tknight',desc:'Infantería con +1 de armadura. Torres, castillos y centros urbanos con +2 de ataque. Unidad única: caballero teutónico. Era moderna: vehículos blindados con +15 % de vida; carros Panzer y Leopard.'},
- bizantinos:{hero:'Belisario',name:'Bizantinos',uu:'cataphract',desc:'Edificios con +20 % de vida. Los monjes curan el doble de rápido. Unidad única: catafracto. Era moderna: defensas con +25 % de ataque y médicos que curan aún más; blindados ligeros y drones pesados.'},
- vikingos:{hero:'Ragnar Lodbrok',name:'Vikingos',uu:'berserker',desc:'Infantería con +15 % de vida. Los barcos cuestan un 20 % menos. Unidad única: berserker, que se cura solo. Era moderna: cazadores de montaña y comandos árticos que también se recuperan sin ayuda.'},
- nazaries:{hero:'Alhamar',name:'Nazaríes',uu:'jinete',desc:'Investigan un 20 % más rápido y extraen el oro un 15 % más rápido. Torres y castillos con +1 de alcance. Unidad única: jinete zenete, caballería ligera con jabalina. Era moderna: exploración y drones con +15 % de ataque.'},
- mongoles:{hero:'Gengis Kan',name:'Mongoles',uu:'mangudai',desc:'Caballería y blindados un 4 % más rápidos. El establo entrena un 5 % más rápido. Unidad única: mangudai, arquero a caballo temible contra el asedio. Era moderna: blindados de reconocimiento de gran movilidad.'}
+ bizantinos:{hero:'Belisario',name:'Bizantinos',uu:'cataphract',desc:'Edificios con +20 % de vida. Las granjas rinden un 4 % más y los monjes curan el doble de rápido. Unidad única: catafracto. Era moderna: defensas con +12 % de ataque y médicos que curan aún más; blindados ligeros y drones pesados.'},
+ vikingos:{hero:'Ragnar Lodbrok',name:'Vikingos',uu:'berserker',desc:'Infantería con +18 % de vida y el cuartel entrena un 12 % más rápido. Los barcos cuestan un 20 % menos. Unidad única: berserker, que se cura solo. Era moderna: cazadores de montaña y comandos árticos que también se recuperan sin ayuda.'},
+ nazaries:{hero:'Alhamar',name:'Nazaríes',uu:'jinete',desc:'Investigan un 20 % más rápido y extraen el oro un 10 % más rápido. Torres y castillos con +1 de alcance. Unidad única: jinete zenete, caballería ligera con jabalina. Era moderna: exploración y drones con +25 % de ataque.'},
+ mongoles:{hero:'Gengis Kan',name:'Mongoles',uu:'mangudai',desc:'Caballería y blindados un 4 % más rápidos. El establo entrena un 15 % más rápido. Unidad única: mangudai, arquero a caballo temible contra el asedio. Era moderna: blindados con +10 % de vida y reconocimiento de gran movilidad.'}
 };
 const MAPS={
  continental:{name:'Continental',desc:'Lagos con peces, bosques repartidos y recursos equilibrados.'},
@@ -179,9 +179,9 @@ const DIFF={
 for(const k in DIFF)DIFF[k].key=k;
 DIFF.normal.techs=DIFF.normal.techs.concat(LINE_TECHS.filter(id=>/^(sw|sgo|sst|tf|sm_)/.test(id)));
 // personalidades de la IA: cambian el ritmo y el estilo de cada rival
-const PERS={bal:{name:'Equilibrado'},rush:{name:'Agresivo',first:.6,interval:.75,wave:-4,vil:-4,towers:-9,raid:true,rush:true},boom:{name:'Económico',first:1.35,interval:1.1,wave:4,vil:6,ageV:-2},turtle:{name:'Defensivo',first:1.25,wave:2,towers:3,castle:true,interval:1.15,turtle:true}};
+const PERS={bal:{name:'Equilibrado'},rush:{name:'Agresivo',first:.6,interval:.75,wave:-4,vil:-4,towers:-9,raid:true,rush:true,gusto:{scout:.9,knight:.7,militia:.5,ram:.6}},boom:{name:'Económico',first:1.35,interval:1.1,wave:4,vil:6,ageV:-2,exp:18,gusto:{knight:.5,mangonel:.6,bomber:.6}},turtle:{name:'Defensivo',first:1.25,wave:2,towers:3,castle:true,interval:1.15,turtle:true,gusto:{archer:.9,spear:.5,mangonel:.9,monk:.4,aagun:.5}}};
 function persD(D,k){const P_=PERS[k];if(!P_||k==='bal')return D;const o=Object.assign({},D);if(P_.first)o.first=D.first*(D.key==='easy'?Math.max(.9,P_.first):P_.first);if(P_.interval)o.interval=D.interval*P_.interval;
- if(P_.wave)o.wave=Math.max(3,D.wave+P_.wave);if(P_.vil)o.vil=D.vil+P_.vil;if(P_.ageV)o.ageV=D.ageV+P_.ageV;if(P_.towers)o.towers=Math.max(0,D.towers+P_.towers);if(P_.raid&&D.key!=='easy')o.raid=true;if(P_.castle&&D.key!=='easy')o.castle=true;if(P_.turtle)o.turtle=true;if(P_.rush)o.rush=true;return o}
+ if(P_.wave)o.wave=Math.max(3,D.wave+P_.wave);if(P_.vil)o.vil=D.vil+P_.vil;if(P_.ageV)o.ageV=D.ageV+P_.ageV;if(P_.towers)o.towers=Math.max(0,D.towers+P_.towers);if(P_.raid&&D.key!=='easy')o.raid=true;if(P_.castle&&D.key!=='easy')o.castle=true;if(P_.turtle)o.turtle=true;if(P_.rush)o.rush=true;if(P_.exp)o.exp=P_.exp;if(P_.gusto&&D.key!=='easy')o.gusto=P_.gusto;return o}
 const CONVT=4.5;
 // poderes de era: ataques especiales con coste en oro y tiempo de recarga (s)
 const POWERS={
@@ -314,13 +314,13 @@ function bName(t,o){const g=BGEN[t],a=ageOf(o);let n=B[t].name;if(g)for(let i=0;
 const bAgeK=o=>1+.15*Math.max(0,ageOf(o)-2);
 
 function uName(type,o){if(type==='hero'&&o!=null)return CIVS[civ(o)].hero;const d=gd(type,o);if(d!==U[type])return d.name;return o!=null&&up(o,type)&&UPG[type]?UPG[type].name:U[type].name}
-function uMaxHp(type,o){const d=gd(type,o);const h=d.hp+(genUp(o,type)?UPG[type].hp:0);const a=ageOf(o),c=civ(o);let m=(d.cls==='cav'&&c==='francos'&&a<5)?1.2:1;if(c==='vikingos'&&d.cls==='inf')m*=1.15;if(a>=4){if(c==='britanos'&&d.cls==='ship'&&d.atk>0)m*=1.25;if(c==='teutones'&&d.cls==='cav'&&a>=5)m*=1.15}return Math.round(h*m*(1+fxC(o,'hp',d.cls)))}
+function uMaxHp(type,o){const d=gd(type,o);const h=d.hp+(genUp(o,type)?UPG[type].hp:0);const a=ageOf(o),c=civ(o);let m=(d.cls==='cav'&&c==='francos'&&a<5)?1.12:1;if(c==='vikingos'&&d.cls==='inf')m*=1.18;if(a>=4){if(c==='iberos'&&d.cls==='inf')m*=1.1;if(c==='mongoles'&&d.cls==='cav')m*=1.1;if(c==='britanos'&&d.cls==='ship'&&d.atk>0)m*=1.25;if(c==='teutones'&&d.cls==='cav'&&a>=5)m*=1.15}return Math.round(h*m*(1+fxC(o,'hp',d.cls)))}
 // veteranía: cada unidad gana rangos con sus bajas (3, 8 y 16): +10 % de vida y +8 % de ataque por rango
 const VETK=[3,8,16];
 const uMax=e=>Math.round(uMaxHp(e.type,e.owner)*(1+.1*(e.vet||0)));
 function vetXp(u,t){if(!u||u.dead||u.kind!=='unit'||u.type==='villager'||!isEnemy(u.owner,t.owner)||(t.kind==='bld'&&B[t.type].wall))return;u.kl=(u.kl||0)+1;const v=u.vet||0;
  if(v<3&&u.kl>=VETK[v]){u.vet=v+1;const m=uMax(u);u.hp=Math.min(m,u.hp+(m-u.maxhp)+m*.15);u.maxhp=m;ev('vet',{id:u.id,x:u.x,y:u.y,v:u.vet,owner:u.owner})}}
-function uAtk(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let a=d.atk+(genUp(o,t)?UPG[t].atk:0);if((d.cls==='inf'||d.cls==='cav')&&tech(o,'forge'))a+=1;if((d.cls==='arc'||t==='galley')&&tech(o,'fletch'))a+=1;if(d.cls==='siege'&&civ(o)==='francos'&&ageOf(o)>=4)a=Math.round(a*1.15);if(a&&civ(o)==='nazaries'&&ageOf(o)>=4&&(t==='scout'||t==='jinete'))a=Math.round(a*1.15);a+=fxC(o,'atk',d.cls);const ap=fxC(o,'atkP',d.cls);if(ap)a=Math.round(a*(1+ap));if(u.vet)a=Math.round(a*(1+.08*u.vet));if(u.id&&a>0){const hi=P(o).hero;if(hi&&hi!==u.id){const h=G.ents.get(hi);if(h&&!h.dead&&!h.gar&&Math.abs(h.x-u.x)<6*T&&Math.abs(h.y-u.y)<6*T)a=Math.round(a*1.15)}}return a}
+function uAtk(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let a=d.atk+(genUp(o,t)?UPG[t].atk:0);if((d.cls==='inf'||d.cls==='cav')&&tech(o,'forge'))a+=1;if((d.cls==='arc'||t==='galley')&&tech(o,'fletch'))a+=1;if(d.cls==='siege'&&civ(o)==='francos'&&ageOf(o)>=4)a=Math.round(a*1.1);if(a&&civ(o)==='nazaries'&&ageOf(o)>=4&&(t==='scout'||t==='jinete'))a=Math.round(a*1.25);a+=fxC(o,'atk',d.cls);const ap=fxC(o,'atkP',d.cls);if(ap)a=Math.round(a*(1+ap));if(u.vet)a=Math.round(a*(1+.08*u.vet));if(u.id&&a>0){const hi=P(o).hero;if(hi&&hi!==u.id){const h=G.ents.get(hi);if(h&&!h.dead&&!h.gar&&Math.abs(h.x-u.x)<6*T&&Math.abs(h.y-u.y)<6*T)a=Math.round(a*1.15)}}return a}
 function uArmor(u,ranged){const o=u.owner,d=gd(u.type,o);let a=d.armor+(genUp(o,u.type)&&UPG[u.type].armor||0);if(d.cls==='inf'||d.cls==='cav'){if(tech(o,'mail'))a+=1}
  if(d.cls==='cav'&&tech(o,'barding'))a+=2;if(d.cls==='inf'&&civ(o)==='teutones')a+=1;if(ranged&&d.parmor)a+=d.parmor;return a+fxC(o,'arm',d.cls)}
 function uRange(u,o){const t=u.type||u;o=o??u.owner;const d=gd(t,o);let r=d.range+(genUp(o,t)&&UPG[t].range||0);if(d.cls==='arc'||t==='galley'){if(tech(o,'fletch'))r+=1;if(civ(o)==='britanos'&&d.cls==='arc')r+=1}if(ageOf(o)>=4){const c=civ(o);if(c==='francos'&&d.cls==='siege'&&d.ranged)r+=1;if(c==='britanos'&&d.cls==='ship'&&d.atk>0)r+=1}return d.ranged?r+fxC(o,'rng',d.cls):r}
@@ -329,15 +329,15 @@ function uSpeed(u){const d=gd(u.type,u.owner);let s=d.speed;{const w=wxK();s*=U[
 function carryCap(o,type){return type==='fishship'?15:CAP+(tech(o,'wheel')?5:0)+(tech(o,'handcart')?5:0)+(tech(o,'motor')?10:0)}
 function gatherRate(o,rt,farm,fish){const p=P(o);let r=fish?GR.fish:farm?GR.farm:GR[rt];if(p.ai&&DIFF[G.cfg.diff]&&DIFF[G.cfg.diff].gb)r*=DIFF[G.cfg.diff].gb;
  if(fish){if(tech(o,'gillnets'))r*=1.25}
- else if(farm){if(tech(o,'plow'))r*=1.2;if(p.civ==='francos')r*=1.18}
- else if(rt==='wood'&&tech(o,'axe'))r*=1.2;else if((rt==='gold'||rt==='stone')&&tech(o,'pick'))r*=1.2;if(rt==='gold'&&p.civ==='nazaries')r*=1.15;{const f=fxOf(o);if(f&&f.g&&!fish)r*=1+(farm?f.g.farm||0:f.g[rt]||0)}return r*(p.mult||1)*(1+.08*Math.max(0,p.age-2))}
+ else if(farm){if(tech(o,'plow'))r*=1.2;if(p.civ==='francos')r*=1.12;if(p.civ==='bizantinos')r*=1.04}
+ else if(rt==='wood'&&tech(o,'axe'))r*=1.2;else if((rt==='gold'||rt==='stone')&&tech(o,'pick'))r*=1.2;if(rt==='gold'&&p.civ==='nazaries')r*=1.1;if(rt==='wood'&&p.civ==='britanos'&&p.age<4)r*=1.06;{const f=fxOf(o);if(f&&f.g&&!fish)r*=1+(farm?f.g.farm||0:f.g[rt]||0)}return r*(p.mult||1)*(1+.08*Math.max(0,p.age-2))}
 function bMaxHp(type,o){return Math.round(B[type].hp*bAgeK(o)*(civ(o)==='bizantinos'?1.2:1)*(tech(o,'masonry')?1.15:1)*(B[type].wall&&!B[type].trap&&tech(o,'bulwark')?1.5:1)*(1+fxS(o,'bhp')))}
 function bArmor(type,o){return(B[type].wall&&tech(o,'bulwark')?2:0)+(B[type].armor||0)+(tech(o,'masonry')?1:0)+Math.max(0,(ageOf(o)-2)>>1)}
-function bAtk(b){return Math.round(B[b.type].atk*(1+.22*Math.max(0,ageOf(b.owner)-2))*(1+fxS(b.owner,'batk')))+(civ(b.owner)==='teutones'?2:0)+(tech(b.owner,'fletch')?1:0)+(civ(b.owner)==='bizantinos'&&ageOf(b.owner)>=4?Math.round(B[b.type].atk*.25*(1+.22*(ageOf(b.owner)-2))):0)}
+function bAtk(b){return Math.round(B[b.type].atk*(1+.22*Math.max(0,ageOf(b.owner)-2))*(1+fxS(b.owner,'batk')))+(civ(b.owner)==='teutones'?2:0)+(tech(b.owner,'fletch')?1:0)+(civ(b.owner)==='bizantinos'&&ageOf(b.owner)>=4?Math.round(B[b.type].atk*.12*(1+.22*(ageOf(b.owner)-2))):0)}
 function bRange(b){return B[b.type].range+(civ(b.owner)==='nazaries'&&(b.type==='tower'||b.type==='castle')?1:0)+Math.min(3,Math.max(0,ageOf(b.owner)-2)*.5)+(tech(b.owner,'fletch')?1:0)}
-function unitCost(o,k){const c=gd(k,o).cost;if(k==='spear'&&civ(o)==='iberos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.75);return r}if(U[k].naval&&civ(o)==='vikingos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.8);return r}return c}
+function unitCost(o,k){const c=gd(k,o).cost;if(k==='spear'&&civ(o)==='iberos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.8);return r}if(U[k].naval&&civ(o)==='vikingos'){const r={};for(const x in c)r[x]=Math.round(c[x]*.8);return r}return c}
 const techTime=(o,id)=>TECH[id].time*(civ(o)==='nazaries'?.8:1);
-function trainTime(o,b,k){return gd(k,o).time*(b.type==='range'&&civ(o)==='britanos'?.75:b.type==='stable'&&civ(o)==='mongoles'?.95:1)}
+function trainTime(o,b,k){return gd(k,o).time*(b.type==='range'&&civ(o)==='britanos'?.75:b.type==='stable'&&civ(o)==='mongoles'?.85:b.type==='barracks'&&civ(o)==='vikingos'?.88:1)}
 function buildRate(o){return civ(o)==='iberos'?1.3:1}
 function convTime(o){return CONVT*(tech(o,'fervor')?.8:1)}
 function healRate(o){return(civ(o)==='bizantinos'?(ageOf(o)>=4?4.5:3):1.5)*(tech(o,'fervor')?1.25:1)*(1+fxS(o,'heal'))}
@@ -1106,8 +1106,11 @@ function aiThink(p,A){
  if(isl&&p.age>0){const m2=Object.assign({},mix);m2.wood+=.1;m2.food-=.1;mix=m2}
  let saving=false;
  if(tc){const qV=tc.q.filter(q=>q.k==='villager').length,aging=tc.q.some(q=>q.k==='age');
-  if(p.age<D.maxAge&&!p.aging&&vills.length>=D.ageV+Math.min(p.age,2)*7+Math.max(0,p.age-2)*2){saving=true;if(canAfford(p,AGECOST[p.age])&&tc.q.length===0)enqueue(tc,'age')}
-  if(!aging&&vills.length+qV<D.vil+Math.min(p.age,2)*3+Math.max(0,p.age-2)*4&&tc.q.length<2&&canAfford(p,U.villager.cost)&&!(saving&&p.res.food<AGECOST[p.age].food+50))enqueue(tc,'villager')}
+  if(p.age<D.maxAge&&!p.aging&&vills.length>=D.ageV+Math.min(p.age,2)*7+Math.max(0,p.age-2)*2){saving=true;
+   // 9.0: con la edad pagable deja de encargar aldeanos hasta que la cola queda libre (antes la rellenaba siempre y no avanzaba nunca). En Normal espera un poco, para dejar respirar
+   if(canAfford(p,AGECOST[p.age])){if(!A.listo)A.listo=G.t;if(v8&&G.t-A.listo>(D.key==='normal'?60:6))for(let i=tc.q.length-1;i>=0;i--)if(tc.q[i].k==='villager')cancelQ(tc,i);if(tc.q.length===0){enqueue(tc,'age');A.listo=0}}else A.listo=0}
+  const cede=v8&&saving&&A.listo&&G.t-A.listo>=(D.key==='normal'?50:0);
+  if(!aging&&!cede&&vills.length+qV<D.vil+Math.min(p.age,2)*3+Math.max(0,p.age-2)*4&&tc.q.length<2&&canAfford(p,U.villager.cost)&&!(saving&&p.res.food<AGECOST[p.age].food+50))enqueue(tc,'villager')}
  else if(p.age>=1&&vills.length>=4&&!building('tc'))aiBuild(p,'tc',home,2,9,vills);
  if(v8)aiGrow(p,A,D,{tc,home,blds,vills,ships,has,building,saving,isl});
  const qTot=blds.reduce((s,b)=>s+b.q.filter(q=>q.k!=='age'&&!q.k.startsWith('t:')).length,0);
@@ -1162,6 +1165,7 @@ function aiThink(p,A){
     if(t==='scout')w=D.raid&&cnt('scout')<3?1.5:.3;if(t==='ram')w=cnt('ram')<3?1+ec.towers+ec.walls*.1:0;if(t==='mangonel')w=cnt('mangonel')<2&&ec.n>12?2:0;if(t==='monk')w=cnt('monk')<D.monks?3:0;
     if(U[t].unique)w=3+ec.n*.05;if(t==='hero')w=army.length>=8?6:0;if(t==='heli')w=1.3+ec.cav*.5+ec.siege*.6;if(t==='aagun')w=ec.air>0?1+ec.air*1.5:.15;if(t==='fighter')w=1.2+ec.air*1.2;if(t==='bomber')w=1+ec.towers*.6+(cnt('bomber')<4?.6:0)}
    else if(t==='ram'||t==='mangonel'||t==='monk'||t==='scout'||t==='hero')w=t==='scout'?.4:0;
+   if(D.gusto&&w>0&&D.gusto[t])w+=D.gusto[t];
    if(w>bw){bw=w;best=t}}
   if(best&&bw>0)enqueue(b,best)}
  // reparto de aldeanos
@@ -1224,7 +1228,7 @@ function aiTarget(p,from){const al=aiAlarm(p);if(al&&(!G.land||G.land[tidx(al)]=
 function aiGrow(p,A,D,c){const {tc,home,blds,vills,ships,has,building,saving,isl}=c,me=p.i;if(!tc)return;
  const tcs=has('tc').filter(b=>b.bp>=1);let qv=0;for(const b of tcs)qv+=b.q.filter(q=>q.k==='villager').length;
  if(tcs.length>1){const lim=D.vil+Math.min(p.age,2)*3+Math.max(0,p.age-2)*4+6*(tcs.length-1);for(const b of tcs)if(b!==tc&&!b.q.length&&vills.length+qv<lim&&!saving&&canAfford(p,U.villager.cost)){enqueue(b,'villager');qv++}}
- if(!A.noexp&&p.age>=2&&!saving&&!isl&&vills.length>=24&&has('tc').length<(p.age>=4?3:2)&&G.t>(A.expT||0)&&canAfford(p,B.tc.cost)&&p.res.wood>=B.tc.cost.wood+150){A.expT=G.t+45;let best=null,bd=1e9;
+ if(!A.noexp&&p.age>=2&&!saving&&!isl&&vills.length>=(D.exp||24)&&has('tc').length<(p.age>=4?3:2)&&G.t>(A.expT||0)&&canAfford(p,B.tc.cost)&&p.res.wood>=B.tc.cost.wood+150){A.expT=G.t+45;let best=null,bd=1e9;
   for(const r of G.rl){if(r.dead||(r.type!=='gold'&&r.type!=='stone')||r.amt<150)continue;const d=Math.hypot(r.x-home.x,r.y-home.y)/T;if(d<15||d>46||d>=bd||!sameLand(r,tc))continue;
    if(G.bl.some(b=>!b.dead&&!B[b.type].wall&&(b.owner===me?b.type==='tc'&&Math.hypot(b.x-r.x,b.y-r.y)<13*T:isEnemy(me,b.owner)&&Math.hypot(b.x-r.x,b.y-r.y)<20*T)))continue;bd=d;best=r}
   if(best)aiBuild(p,'tc',best,2,7,vills)}
@@ -1641,8 +1645,8 @@ function stateText(u){if(u.gar){const c=G.ents.get(u.gar);return'Dentro de '+(c?
  case'relic':return'Yendo a por la reliquia';case'trade':return'Comerciando';case'explore':return'Explorando';case'unload':return'Navegando para desembarcar';default:return u.relic?'Lleva una reliquia':'Inactivo'}}
 
 // versiones con las mismas reglas: sus repeticiones siguen valiendo. Al tocar la simulación, vaciar la lista
-const MISMAS=['8.2','8.3','8.4','8.4.1','8.5','8.6'];
-root.Imperia={VER:'8.6',repVale:r=>MISMAS.includes(r.ver)||r.ver==='8.1'&&!(r.cfg&&r.cfg.scn),HILL_T,SURV_N,VETK,uMax,techTime,PERS,FORMS,WX,get wx(){return G&&G.wx||'clear'},POWERS,canHitT:(a,b)=>canHit(a,b),subSeen,canAA,score,goSolo,scnStatus,scnDef,visType,UUM,T,get MW(){return MW},get MH(){return MH},get NN(){return NN},get POPMAX(){return POPMAX},CAP,RES,RN,AGES,AGEYEAR,MAXAGE,AGECOST,AGETIME,GEN,BGEN,gd,gdAt,bName,U,B,BPAGES,TECH,UPG,GAR,RDEF,DIFF,CIVS,MAPS,SIZES,PCOLORS,WONDER_T,RELIC_T,
+const MISMAS=['9.0'];
+root.Imperia={VER:'9.0',repVale:r=>MISMAS.includes(r.ver),HILL_T,SURV_N,VETK,uMax,techTime,PERS,FORMS,WX,get wx(){return G&&G.wx||'clear'},POWERS,canHitT:(a,b)=>canHit(a,b),subSeen,canAA,score,goSolo,scnStatus,scnDef,visType,UUM,T,get MW(){return MW},get MH(){return MH},get NN(){return NN},get POPMAX(){return POPMAX},CAP,RES,RN,AGES,AGEYEAR,MAXAGE,AGECOST,AGETIME,GEN,BGEN,gd,gdAt,bName,U,B,BPAGES,TECH,UPG,GAR,RDEF,DIFF,CIVS,MAPS,SIZES,PCOLORS,WONDER_T,RELIC_T,
  newGame,update,get G(){return G},exec,hash,setMe,canAfford,unitAvail,bldAvail,techState,canPlace,wallLine,pickAt,isVisible,stateText,entDist,idx:(x,y)=>y*MW+x,hAt,hAtT,realCells:()=>G&&G.real&&root.IMPERIA_MAPS&&root.IMPERIA_MAPS[G.real]?realCells(G.real,MW,MH):null,
  isAlly,isEnemy,uAtk,uArmor,uRange,uSpeed,uMaxHp,uName,bArmor,bAtk,bRange,unitCost,trainTime,carryCap,convTime,trainsOf,tradeGold,garCap,contents,canEnter,
  serialize,deserialize,formMove,checkCustom,exportMap,encA:enc,decA:dec,heroBusy,_dbg:{mkUnit,mkBld,applyTech,order,enter,kill,decoOK,growCity}};

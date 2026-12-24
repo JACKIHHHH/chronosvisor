@@ -423,6 +423,44 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 .screen.center{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #cq-civ .escudo{width:22px;height:26px;margin:-4px 7px -6px 0;vertical-align:middle}#campList .chp .escudo{width:20px;height:24px;margin:0 9px -4px 0}
 #s-age img{display:block}#menu.insetup{display:flex;justify-content:center}
+/* ===== 9.0: los paneles de la partida y el editor, impresos como las cartas ===== */
+body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif}
+.panel,body[data-age] .panel,#tip,.msg,.vc,.grp,#scnObj,#tbar button,#chat,#prod .pc,#editor{--ink:#1a2a33;--mut:#5b6a6d;--dim:#7d8886;--line:rgba(26,42,51,.22);--line-2:rgba(26,42,51,.55);--acc:#a02a6e;--acc-2:#7f1c55;--bad:#b3341f;--good:#4c8a3c;--panel-2:#e8e6db;--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif;}
+.panel,body[data-age] .panel{color:var(--ink);background:#e8e6db var(--papel);border:7px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cpath d='M0 0H46V46H0ZM7 7V39H39V7Z' fill='%23e8e6db' fill-rule='evenodd'/%3E%3Cg fill='%231a2a33'%3E%3Cpath d='M0 0H46V46H0ZM1.2 1.2V44.8H44.8V1.2Z' fill-rule='evenodd'/%3E%3Cpath d='M5.2 5.2H40.8V40.8H5.2ZM6.2 6.2V39.8H39.8V6.2Z' fill-rule='evenodd'/%3E%3Cpath d='M7 1H23V5.4H7ZM7 40.6H23V45H7ZM1 7H5.4V23H1ZM40.6 7H45V23H40.6Z'/%3E%3C/g%3E%3C/svg%3E") 7 round;border-radius:0;box-shadow:0 5px 16px rgba(0,0,0,.42);-webkit-backdrop-filter:none;backdrop-filter:none;background-image:var(--papel);transition:none}
+#vig{background:radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(0,0,0,.28) 100%)}
+.resbar{padding:2px 6px}.meta{padding:2px 4px 2px 12px}.res{font-size:15px;font-weight:600;min-width:72px}
+#age{font-size:19px;letter-spacing:0;color:var(--ink)}#clock{color:var(--ink)}.sep{background:var(--line-2)}
+.chip,.ib,.qi,.gi,.cb,.portrait,#armyTypes .at{border:1.5px solid var(--ink);border-radius:0;background:rgba(255,255,255,.32);color:var(--ink);box-shadow:none;transition:none}
+.chip:hover,.ib:hover,.cb:hover,.gi:hover,#armyTypes .at:hover{border-color:var(--ink);background:#dcc48c;color:var(--ink)}.qi:hover{border-color:var(--bad);background:#e9c3b4}
+.chip{font-weight:600}.ib{font-weight:600}
+.cb.on{background:#dcc48c;box-shadow:inset 0 0 0 1.5px var(--acc);border-color:var(--acc)}.cb:active{transform:none;background:#cbb074}.cb .k{color:var(--ink);opacity:.8;font-size:10px}.cb.off{opacity:.28}.cb img{filter:none}.cb.poor{background:rgba(26,42,51,.07)}.cb.poor img{filter:grayscale(.8) opacity(.6)}.cb.poor .k{color:var(--bad)}
+.minip{padding:0;width:204px;height:204px;border-radius:0}#mini{width:190px;height:190px;background:#c9d3cf}
+.info{padding:8px 12px}.cmdp{padding:5px}.portrait{background:rgba(255,255,255,.4)}
+.ename{font-size:23px}.owner{letter-spacing:0;text-transform:none;font-size:13px}.owner i{box-shadow:0 0 0 1px var(--ink)}
+.hp{border-radius:0;height:8px;border:1px solid var(--ink);background:rgba(255,255,255,.5)}.hp i{border-radius:0}.hp.mid i{background:#c99a28}.hp.prog i{background:var(--acc)}.hp.faith i{background:#c99a28}
+.hpt,.stats,.state,.qnote{font-size:13px}.stats b{font-weight:650}.qlab{letter-spacing:0;text-transform:none;font-size:13px;color:var(--mut)}.empty b{font-size:22px;color:var(--ink)}
+.gi .hb{background:rgba(26,42,51,.25);border-radius:0}.gi .hb i,.pl{border-radius:0}.gi .n{color:var(--ink)}.pl{border-radius:50%;box-shadow:0 0 0 1.5px var(--ink)}.pl.ally{box-shadow:0 0 0 1.5px var(--ink),0 0 0 3.5px #dcc48c}
+#tip{background:#f1efe6;border:1.5px solid var(--ink);border-radius:0;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.45)}#tip .tn{font-size:20px}#tip .tk{color:#f1efe6;background:var(--ink);border:0;border-radius:0;font-weight:600}#tip .td,.cost{font-size:13px}
+.msg{background:#f1efe6;color:var(--ink);border:1.5px solid var(--ink);border-radius:0;font-weight:550;font-size:14px}.msg.warn{color:#fff;background:#a5321d;border-color:#5b1509}.msg.chatmsg{border-color:var(--acc)}
+.vc{background:#f1efe6;color:var(--ink);border:1.5px solid var(--ink);border-radius:0;font-size:13px}.vc b{font-size:19px}.vc.good,.vc.bad{border-color:var(--ink)}
+.grp{background:#f1efe6;color:var(--ink);border:1.5px solid var(--ink);border-radius:0}.grp:hover,.grp.on{background:#dcc48c;border-color:var(--ink)}.grp b{color:var(--acc)}
+#quick .qb,#armyTypes{border-radius:0}#quick .qb{padding:2px 8px;font-weight:550}#quick .qb:hover{background-image:none;background-color:#dcc48c}#armyTypes{padding:2px}#idleBig.hot{animation:none;box-shadow:0 5px 16px rgba(0,0,0,.42);background:#dcc48c}#idleBig.zero{opacity:.75}
+#autoFarm i{border-radius:0;background:none;border:1.5px solid var(--ink);color:var(--ink)}#autoFarm.on i{background:var(--ink);color:#f1efe6}
+#tut .step,#scnObj h4{letter-spacing:0;text-transform:none;font:400 19px/1.15 var(--disp);color:var(--ink)}#tut .txt{font-size:14.5px}#tut .bar{height:6px;border-radius:0;border:1px solid var(--ink);background:none}
+#scnObj{background:#f1efe6;color:var(--ink);border:1.5px solid var(--ink);border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}#scnObj .o{font-size:13.5px}#scnObj .o i{border-radius:0;border-color:var(--ink)}#scnObj .o.ok i{background:var(--ink);border-color:var(--ink)}#scnObj .o small{font-size:12px}
+#chat input{background:#fbfaf4;color:var(--ink);border:1.5px solid var(--ink);border-radius:0}
+#tbar button{background:#f1efe6;color:var(--ink);border:1.5px solid var(--ink);border-radius:0}#tbar button.on{background:#dcc48c;color:var(--ink);border-color:var(--ink)}#tbar button.pri{background:var(--ink);color:#f1efe6;border-color:var(--ink)}
+#tip .tt button{border-radius:0;border:1.5px solid var(--ink);background:none}#tip .tt button.on{border-color:var(--acc);color:var(--acc)}
+#editor{background:#c9d3cf;color:var(--ink)}.edtop{background:#e8e6db var(--papel);border-bottom:1.5px solid var(--ink)}.edttl{color:var(--ink);font-size:28px}.edl1,.edr1{background:#e8e6db var(--papel);border-color:var(--ink)!important;border-width:1.5px!important}
+#editor .btn{color:var(--ink);border:1.5px solid var(--ink);background:none}#editor .btn:hover{background:#dcc48c;color:var(--ink)}#editor .btn.pri{background:var(--ink);color:#f1efe6}#editor .lab b{color:var(--ink)}
+#editor :is(input:not([type=range]):not([type=checkbox]),select,textarea){background:#fbfaf4;color:var(--ink);border:1.5px solid var(--ink);border-radius:0}
+.edg button,.edents button{border:1.5px solid var(--ink);border-radius:0;background:rgba(255,255,255,.32)}.edg button:hover,.edents button:hover{border-color:var(--ink);background:#eadcb6}.edg button.on,.edents button.on{border-color:var(--ink);background:#dcc48c;color:var(--ink)}
+#editor .seg button{color:var(--ink);border:1.5px solid var(--ink);margin:0 0 -1.5px -1.5px;border-radius:0;background:none}#editor .seg{gap:0;padding:0 0 1px 1px;background:none;border:0}#editor .seg button.on{background:var(--ink);color:#f1efe6}.edown button.on{border-color:var(--ink);box-shadow:0 0 0 2px #dcc48c}
+#nueva{font:600 14px var(--ui);color:#1a2a33;background:#e8e6db;border:1.5px solid #1a2a33;padding:8px 13px;margin-right:12px;cursor:pointer;text-shadow:none}#nueva:hover{background:#dcc48c}#tut.consejo .bar{display:none}#tut.consejo{left:auto;right:12px;width:300px}#vict:has(.vc)~#tut.consejo,body:has(#vict .vc) #tut.consejo{top:190px}body.touch #tut.consejo{left:auto;right:max(12px,env(safe-area-inset-right))}#powers .qb.pw b{color:var(--ink)}#achPop{background:#f1efe6 var(--papel)!important;color:#1a2a33!important;border:1.5px solid #1a2a33!important;border-radius:0!important}#achPop *{color:#1a2a33!important}@media(max-height:560px){#tut.consejo{display:none}#armyTypes{display:none!important}#quick .qb{padding:4px 9px;min-height:34px}}
+#quick .qb,#armyTypes{border:1.5px solid var(--ink);border-image:none;background:#f1efe6}#quick .qb{padding:7px 11px}#armyTypes{padding:5px}#quick .qb svg,#quick .at img{filter:brightness(.55) saturate(1.5)}#quick .at img{filter:none}#armyTypes .at svg{filter:brightness(.45)}
+#prod .pc{border:1.5px solid var(--ink)!important;border-radius:0!important;background:#f1efe6!important;box-shadow:0 3px 9px rgba(0,0,0,.4)}
+#edDlg .box{height:auto;max-height:calc(100% - 44px);align-self:center}#edDlg .box>.actions{margin-top:22px}
+.edp li{color:#8a5a12}.edp li.bad{color:var(--bad)}.edp li.ok{color:#3f7a30}#edMsg{background:#f1efe6;color:var(--ink);border:1.5px solid var(--ink);border-radius:0}.edm{border:1.5px solid var(--ink);border-radius:0;background:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chronosvisor"><meta name="theme-color" content="#0b0d11">
@@ -495,7 +533,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
    <button class="mb" data-go="camp"><span>Campaña</span><small>18 misiones</small></button>
    <button class="mb" data-go="conq"><span>Conquista</span><small>El mundo por turnos</small></button>
    <button class="mb" data-go="mp"><span>Multijugador</span></button>
-   <button class="mb" data-go="tut"><span>Tutorial</span></button>
+   <button class="mb" data-go="tut"><span>Tutorial</span><small id="tutNew" hidden>Empieza por aquí</small></button>
    <hr>
    <button class="mb min" data-go="load"><span>Cargar partida</span></button>
    <button class="mb min" data-go="edit"><span>Editor de mapas</span></button>
@@ -504,7 +542,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
    <button class="mb min" data-go="how"><span>Controles</span></button>
    <button class="mb min quit" data-go="quit" id="mQuit"><span>Salir</span></button>
   </nav>
-  <div class="ver">Versión 8.6</div>
+  <div class="ver"><button id="nueva" hidden></button><span>Versión 9.0</span></div>
  </div>
  <div class="card" id="mSetup" hidden>
   <h2>Nueva partida</h2>
@@ -583,7 +621,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 </div>
 
 <div id="editor" hidden>
- <header class="edtop"><b class="edttl">Editor</b><input id="edName" maxlength="40" aria-label="Nombre del mapa"><button class="btn sm" id="edOpen">Mapas</button><span class="edsp"></span><button class="btn sm" id="edUndo" title="Deshacer (⌘Z)">↶</button><button class="btn sm" id="edRedo" title="Rehacer (⇧⌘Z)">↷</button><button class="btn sm" id="edFair" title="Reparte madera, comida, oro y piedra alrededor de cada reino">Repartir recursos</button><button class="btn sm" id="edFit">Encajar</button><button class="btn sm" id="edShare">Compartir</button><button class="btn sm" id="edSave">Guardar</button><button class="btn sm pri" id="edPlay">Jugar</button><button class="btn sm" id="edExit">Salir</button></header>
+ <header class="edtop"><b class="edttl">Editor</b><input id="edName" maxlength="40" aria-label="Nombre del mapa"><button class="btn sm" id="edOpen">Mapas</button><span class="edsp"></span><button class="btn sm" id="edUndo" title="Deshacer (⌘Z)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 9H8"/></svg></button><button class="btn sm" id="edRedo" title="Rehacer (⇧⌘Z)"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l4 4-4 4M17 8H8a5 5 0 0 0 0 9h4"/></svg></button><button class="btn sm" id="edFair" title="Reparte madera, comida, oro y piedra alrededor de cada reino">Repartir recursos</button><button class="btn sm" id="edFit">Encajar</button><button class="btn sm" id="edShare">Compartir</button><button class="btn sm" id="edSave">Guardar</button><button class="btn sm pri" id="edPlay">Jugar</button><button class="btn sm" id="edExit">Salir</button></header>
  <aside class="edl1" id="edTools"></aside><div class="edcw"><canvas id="edC"></canvas><div id="edPos"></div></div><aside class="edr1" id="edSide"></aside>
  <div id="edMsg" hidden></div>
  <div id="edDlg" class="screen center" hidden></div>
@@ -617,6 +655,8 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
    <div class="lab">Tamaño de la interfaz</div><div class="seg" id="o-ui"><button data-v="85">85 %</button><button data-v="100">100 %</button><button data-v="115">115 %</button><button data-v="130">130 %</button></div>
    <div class="lab">Sombreado de contacto</div><button class="tgl" id="o-ao" aria-label="Sombreado de contacto"></button>
    <div class="lab">Temblor de cámara</div><button class="tgl" id="o-shake" aria-label="Temblor de cámara"></button>
+   <div class="lab">Consejos durante la partida</div><button class="tgl" id="o-tips" aria-label="Consejos durante la partida"></button>
+   <div class="lab" id="lab-upd">Avisar de versiones nuevas</div><button class="tgl" id="o-upd" aria-label="Avisar de versiones nuevas"></button>
    <div class="lab">Mostrar FPS</div><button class="tgl" id="o-fps" aria-label="Mostrar FPS"></button>
    <div class="lab">Voces</div><button class="tgl" id="o-voices" aria-label="Voces"></button>
    <div class="lab">Colores para daltónicos</div><div><button class="tgl" id="o-cb" aria-label="Colores para daltónicos"></button><div class="hintline" style="margin-top:6px">Azul, naranja, amarillo y rosa. Se aplica al volver a abrir el juego.</div></div>
