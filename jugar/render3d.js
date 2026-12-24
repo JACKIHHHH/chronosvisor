@@ -865,10 +865,5 @@ function glyph(t){const c=document.createElement('canvas');c.width=c.height=128;
  }
  if(lvA!=null){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(16,17,20,.82)';g.beginPath();g.roundRect(70,92,54,32,7);g.fill();g.fillStyle='#f0d493';g.font='bold 22px Baskerville, Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText(['I','II','III','IV','V','VI','VII','VIII','IX'][lvA],97,109)}
  return c.toDataURL()}
-// 8.4: escena del menú (mesa.js): se dibuja con el mismo renderizador, prestándole la cámara y las sombras de la partida
-R._kit={TH,ART,NAT,CHR,fogU,GTX,buildModel,unitModel};
-R.menuRender=function(sc,cam,luz){const s0=scene,c0=camera,f0=fogU.value,k0=cloudK.value,e0=winMat.emissiveIntensity,x0=renderer.toneMappingExposure,n0=(ART.nightMats||[]).map(q=>q[0].emissiveIntensity);
- fogU.value=whiteTex;cloudK.value=0;winMat.emissiveIntensity=1.5;for(const [m,a,b] of (ART.nightMats||[]))m.emissiveIntensity=a+(b-a)*.75;renderer.toneMappingExposure=1.12;luz.castShadow=quality!=='low';renderer.shadowMap.needsUpdate=true;scene=sc;camera=cam;
- try{if(quality==='low')renderer.render(scene,camera);else renderBloom(.55)}finally{scene=s0;camera=c0;fogU.value=f0;cloudK.value=k0;winMat.emissiveIntensity=e0;renderer.toneMappingExposure=x0;(ART.nightMats||[]).forEach((q,i)=>q[0].emissiveIntensity=n0[i])}};
 root.ImperiaR=R;
 })(window);
