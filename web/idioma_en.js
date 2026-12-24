@@ -1121,7 +1121,7 @@ anfitrión|host
 tú|you
 (tú)|(you)
 Entrenar 5|Train 5
-Versión 8.6|Version 8.6
+Versión 9.0|Version 9.0
 Editor de mapas|Map editor
 Otro mapa|Another map
 Superada|Completed
@@ -1721,4 +1721,21 @@ Bajas sufridas|Losses
 Necesitas {} de oro|You need {} gold
 {}: haz clic en el objetivo|{}: click the target
 Idioma · Language|Language · Idioma
+Empieza por aquí|Start here
+Consejos durante la partida|Tips during the game
+Avisar de versiones nuevas|Tell me about new versions
+Consejos desactivados. Puedes volver a activarlos en Opciones.|Tips turned off. You can turn them back on in Options.
+Consejo|Tip
+No mostrar consejos|Don't show tips
+Descargar la versión|Download version
+Tienes aldeanos parados. Toca «Aldeanos ociosos» y mándalos a por comida, madera u oro.|Some villagers are idle. Tap “Idle villagers” and send them for food, wood or gold.
+Tienes aldeanos parados. Pulsa {} para ir a ellos y haz clic derecho sobre un recurso.|Some villagers are idle. Press {} to jump to them and right-click a resource.
+No cabe más gente: construye casas. Conviene levantar la siguiente antes de llenar la última.|There's no room for more people: build houses. Start the next one before the last is full.
+El centro urbano está parado. Entrena aldeanos sin descanso hasta tener unos veinte: son los que pagan todo lo demás.|Your town center is idle. Keep training villagers until you have about twenty: they pay for everything else.
+Construye un almacén junto al bosque o la mina: con menos camino, cada aldeano trae bastante más.|Build a storehouse next to the forest or mine: with less walking, each villager brings back a lot more.
+Todavía no tienes cuartel. Con uno y media docena de soldados aguantarás el primer ataque.|You still have no barracks. One barracks and half a dozen soldiers will hold off the first attack.
+Ya puedes pagar la siguiente edad. Búscala en el centro urbano: abre unidades y edificios nuevos.|You can afford the next age. Find it in the town center: it unlocks new units and buildings.
+Queda poca comida. Construye granjas alrededor del centro urbano: no se acaban si las resiembras.|Food is running low. Build farms around the town center: they never run out if you reseed them.
+Llega caballería enemiga: los lanceros le hacen mucho más daño que nadie.|Enemy cavalry is coming: spearmen hurt it far more than anyone else.
+Te sobran recursos. Construye más edificios militares o investiga mejoras en la herrería.|You have resources to spare. Build more military buildings or research upgrades at the smithy.
 `;

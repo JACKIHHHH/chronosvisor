@@ -86,7 +86,7 @@ function localIPs(){const out=[];for(const [n,list] of Object.entries(os.network
 ipcMain.on('imp',(ev,name,m)=>{
  if(name==='store')return handleStore(m);
  if(name==='net')return lan.handle(m);
- if(name==='nativeApp'&&m){if(m.cmd==='quit')return app.quit();if(m.cmd==='fullscreen'&&win)return win.setFullScreen(!win.isFullScreen())}});
+ if(name==='nativeApp'&&m){if(m.cmd==='quit')return app.quit();if(m.cmd==='descargas')return require('electron').shell.openExternal('https://github.com/JACKIHHHH/chronosvisor/releases/latest');if(m.cmd==='fullscreen'&&win)return win.setFullScreen(!win.isFullScreen())}});
 
 app.whenReady().then(createWindow);
 app.on('window-all-closed',()=>{lan.closeAll();if(lan.bj)try{lan.bj.destroy()}catch(e){}app.quit()});

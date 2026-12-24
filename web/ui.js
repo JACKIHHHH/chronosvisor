@@ -22,7 +22,7 @@ const cfg={pop:'200',startAge:'0',civ:'iberos',map:'continental',size:'medium',n
 const DEFKEYS={grid:'QWERTASDFGZXCVB'.split(''),idle:'.',tc:'H',army:'M',pause:'P',chat:'Enter',save:'F5'};
 const TACT=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&'ontouchstart'in window);
 const LN=window.CHRONO_LANG,TR=s=>LN?LN.t(s):s,EN=()=>!!LN&&LN.lang==='en';
-const opts={lang:/^(es|gl|ca|eu|ast)/i.test(navigator.language||'es')?'es':'en',quality:TACT?'medium':'high',music:55,sfx:80,cam:100,edge:true,day:false,fpsCap:60,fps:false,voices:true,cb:false,ui:100,ao:true,shake:true,name:'Jugador',keys:JSON.parse(JSON.stringify(DEFKEYS))};
+const opts={lang:/^(es|gl|ca|eu|ast)/i.test(navigator.language||'es')?'es':'en',quality:TACT?'medium':'high',music:55,sfx:80,cam:100,edge:true,day:false,fpsCap:60,fps:false,voices:true,cb:false,ui:100,ao:true,shake:true,tips:true,upd:true,tipN:{},name:'Jugador',keys:JSON.parse(JSON.stringify(DEFKEYS))};
 const tut={on:false,i:0,done:false};
 const keys={},mouse={x:0,y:0,down:false,sx:0,sy:0,drag:false,inside:false};
 const RICON={
@@ -460,7 +460,33 @@ function curHint(){const s=TUT[tut.i];if(!s||!s.hint)return null;return typeof s
 function showTut(){$('tut').hidden=!tut.on;if(!tut.on)return;const s=TUT[tut.i];$('tutStep').textContent=s.final?'Tutorial completado':'Tutorial · paso '+(tut.i+1)+' de '+(TUT.length-1);$('tutTxt').textContent=TACT&&s.tt?s.tt:s.t();
  $('tutBar').style.width=(tut.i/(TUT.length-1)*100)+'%';$('tutSkip').textContent=s.final?'Cerrar':'Saltar tutorial';cmdSig=null}
 function tutCheck(){if(!tut.on)return;const s=TUT[tut.i];if(s&&s.ok()){tut.i++;sfx('tech');if(TUT[tut.i].final){for(const k in G.ai)G.ai[k].passive=false;const A=G.ai[1];if(A)A.next=G.t+180}showTut()}}
-$('tutSkip').onclick=()=>{tut.on=false;for(const k in G.ai)G.ai[k].passive=false;$('tut').hidden=true;cmdSig=null};
+// ---------- 9.0: consejos en las primeras partidas. Miran lo que pasa en la aldea y avisan solo de lo que hace falta; cada uno sale como mucho tres veces
+const CONS={id:null,t:0,next:0,since:{}};
+const idleV=()=>{let n=0;for(const e of G.ul)if(!e.dead&&!e.gar&&e.owner===ME()&&e.type==='villager'&&e.o.t==='idle')n++;return n};
+const nV=()=>cnt('villager'),nA=()=>{let n=0;for(const e of G.ul)if(!e.dead&&e.owner===ME()&&e.type!=='villager'&&U[e.type].atk>0)n++;return n};
+const CONSEJOS=[
+ ['ocio',12,()=>idleV()>=2,()=>TACT?'Tienes aldeanos parados. Toca «Aldeanos ociosos» y mándalos a por comida, madera u oro.':`Tienes aldeanos parados. Pulsa ${keyName(opts.keys.idle)} para ir a ellos y haz clic derecho sobre un recurso.`],
+ ['casas',4,()=>PME().pop>=PME().cap-1&&PME().cap<I.POPMAX&&!G.bl.some(b=>!b.dead&&b.owner===ME()&&b.bp<1&&B[b.type].pop),()=>'No cabe más gente: construye casas. Conviene levantar la siguiente antes de llenar la última.'],
+ ['aldeanos',15,()=>PME().age<=1&&nV()<20&&PME().res.food>=100&&PME().pop<PME().cap&&!G.bl.some(b=>!b.dead&&b.owner===ME()&&b.type==='tc'&&b.q.length),()=>'El centro urbano está parado. Entrena aldeanos sin descanso hasta tener unos veinte: son los que pagan todo lo demás.'],
+ ['almacen',8,()=>G.t>75&&!cnt('store')&&PME().res.wood>=100,()=>'Construye un almacén junto al bosque o la mina: con menos camino, cada aldeano trae bastante más.'],
+ ['cuartel',10,()=>G.t>200&&!cnt('barracks')&&PME().res.wood>=150,()=>'Todavía no tienes cuartel. Con uno y media docena de soldados aguantarás el primer ataque.'],
+ ['edad',6,()=>PME().age<I.MAXAGE&&!PME().aging&&nV()>=16&&Object.entries(I.AGECOST[PME().age]||{}).every(([k,v])=>PME().res[k]>=v),()=>'Ya puedes pagar la siguiente edad. Búscala en el centro urbano: abre unidades y edificios nuevos.'],
+ ['granjas',12,()=>PME().res.food<60&&PME().res.wood>=120&&nV()>=8&&cnt('farm')<3,()=>'Queda poca comida. Construye granjas alrededor del centro urbano: no se acaban si las resiembras.'],
+ ['contra',5,()=>nA()>0&&G.ul.some(e=>!e.dead&&I.isEnemy(ME(),e.owner)&&I.isVisible(e)&&U[e.type].cls==='cav'),()=>'Llega caballería enemiga: los lanceros le hacen mucho más daño que nadie.'],
+ ['sobra',25,()=>PME().age>=1&&['food','wood','gold'].every(k=>PME().res[k]>900),()=>'Te sobran recursos. Construye más edificios militares o investiga mejoras en la herrería.']];
+function consejoOff(){CONS.id=null;if(!tut.on){$('tut').hidden=true;$('tut').classList.remove('consejo')}}
+function consejoTick(){if(tut.on||!opts.tips||!G||G.over||mp()||G.replay||G.spectate||G.menuDemo||cine||paused)return;const now=G.t;
+ if(CONS.g!==G){CONS.g=G;CONS.since={};CONS.next=now+25;consejoOff()}
+ if(CONS.id){const c=CONSEJOS.find(x=>x[0]===CONS.id);if(now>CONS.t+16||(now>CONS.t+3&&!c[2]())){consejoOff();CONS.next=now+35}return}
+ for(const c of CONSEJOS){if((opts.tipN[c[0]]||0)>=3)continue;if(!c[2]()){delete CONS.since[c[0]];continue}const s0=CONS.since[c[0]]??(CONS.since[c[0]]=now);
+  if(now<CONS.next||now-s0<c[1])continue;CONS.id=c[0];CONS.t=now;opts.tipN[c[0]]=(opts.tipN[c[0]]||0)+1;saveOpts();$('tut').classList.add('consejo');$('tut').hidden=false;$('tutStep').textContent='Consejo';$('tutTxt').textContent=c[3]();$('tutSkip').textContent='No mostrar consejos';sfx('hover');return}}
+// aviso de versión nueva (Mac y Windows; la web y el iPad ya se ponen al día solos): pregunta a GitHub una vez al día y solo enseña un botón en la portada
+const verNum=v=>String(v).replace(/^v/,'').split('.').reduce((a,x,i)=>a+(+x||0)/Math.pow(1000,i),0);
+function verNueva(tag){const b=$('nueva');if(!b||!tag||!(verNum(tag)>verNum(I.VER)))return;b.textContent=TR('Descargar la versión')+' '+String(tag).replace(/^v/,'');b.hidden=false;b.onclick=()=>{sfx('click');try{window.webkit.messageHandlers.nativeApp.postMessage({cmd:'descargas'})}catch(e){}}}
+async function buscaVersion(){const nat=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.nativeApp;if(!nat){$('o-upd').hidden=$('lab-upd').hidden=true;return}if(!opts.upd)return;
+ if(opts.verT&&Date.now()-opts.verT<864e5){verNueva(opts.verTag);return}
+ try{const c=new AbortController();setTimeout(()=>c.abort(),8000);const q=await fetch('https://api.github.com/repos/JACKIHHHH/chronosvisor/releases/latest',{signal:c.signal});if(!q.ok)return;const d=await q.json();if(!/^v?\d+(\.\d+)*$/.test(d.tag_name||''))return;opts.verT=Date.now();opts.verTag=d.tag_name;saveOpts();verNueva(d.tag_name)}catch(e){}}
+$('tutSkip').onclick=()=>{if(!tut.on){opts.tips=false;saveOpts();consejoOff();toast('Consejos desactivados. Puedes volver a activarlos en Opciones.');return}tut.on=false;for(const k in G.ai)G.ai[k].passive=false;$('tut').hidden=true;cmdSig=null};
 
 // ---------- flujo de partida
 function hideScreens(){for(const id of['editor','help','ach','menu','end','pause','slots','mp','lobby','opts','camp','tree','conq'])$(id).hidden=true}
@@ -472,7 +498,7 @@ const ED=window.ChronoEditor;
 function withMap(c){const m=c.mapId&&ED&&ED.maps.find(x=>x.id===c.mapId);if(!m)return c;return Object.assign(c,{custom:m,map:MAPS[m.biome]?m.biome:'continental',nAI:Math.min(c.nAI,m.bases.length-1)})}
 function mineList(){const L=ED?ED.maps:[],on=L.length>0;$('lab-mine').hidden=$('s-mine').hidden=!on;if(!L.some(m=>m.id===cfg.mapId))cfg.mapId='';marks.mapId=seg('s-mine',[['','Generado']].concat(L.map(m=>[m.id,esc(m.name)])),'mapId',descs)}
 function startGame(extra){AU.init();const c=extra?Object.assign({},cfg,extra):withMap(Object.assign({},cfg));if(extra)delete c.mapId;if(extra&&!extra.custom)delete c.custom;const sd=(!extra&&seedNext)||(Date.now()%2147483647)|0||7;seedNext=0;G=I.newGame(c,sd);recStart(c,sd);R.build(G);setupHUD();
- tut.on=!!c.tutorial;tut.i=0;showTut();
+ tut.on=!!c.tutorial;tut.i=0;$('tut').classList.remove('consejo');showTut();if(!opts.jugado){opts.jugado=true;saveOpts()}
  const tc=G.bl.find(e=>e.owner===ME()&&e.type==='tc');setSel(tc?[tc.id]:[]);
  if(!tut.on){toast('Entrena aldeanos, recolecta recursos y construye casas.');setTimeout(()=>{if(mode==='play'&&G)toast(G.surv?'La horda llegará pronto: levanta murallas, torres y un ejército.':G.hill?'Controla la colina central durante cinco minutos en total para ganar.':G.players.length>2?'Hay '+(G.players.length-1)+' reinos más en el mapa.':'El reino rival ya está preparando su ejército.')},4200)}}
 function startMP(c,seed){AU.init();G=I.newGame(c,seed);if(c.spec)G.spectate=true;recStart(c,seed);R.build(G);setupHUD();tut.on=false;showTut();
@@ -484,7 +510,7 @@ const menuArt=()=>{const im=mode==='menu',it=im&&!$('menu').hidden&&!$('mTitle')
 // fondo del menú: la misma aldea en las nueve edades, dibujada con el motor del juego
 function menuStage(st){$('mTitle').hidden=st!=='title';$('mSetup').hidden=st!=='setup';$('menu').classList.remove('fade');$('menu').classList.toggle('insetup',st==='setup');}
 function quitApp(){try{window.webkit.messageHandlers.nativeApp.postMessage({cmd:'quit'})}catch(e){window.close()}}
-function showMenu(){if(G&&mode==='play'&&!G.over)autoSave();menuStage('title');AU.scene('menu');AU.ambient(null);lastAuto().then(r=>{const b=$('mCont');if(!b)return;b.hidden=!r;if(r)b.querySelector('small').textContent=CIVS[r.m.civ].name+' · '+AGES[r.m.age]+' · '+fmtT(r.m.t)});if(cine){cine=null;R.reveal=false;document.body.classList.remove('cine');$('cine').classList.remove('on');$('cine').hidden=true}if(Net&&Net.role)Net.leave();mode='menu';paused=false;tut.on=false;$('tut').hidden=true;$('hud').hidden=true;hideScreens();$('menu').hidden=false;$('tip').hidden=true;
+function showMenu(){if(G&&mode==='play'&&!G.over)autoSave();menuStage('title');AU.scene('menu');AU.ambient(null);lastAuto().then(r=>{const b=$('mCont');if(!b)return;b.hidden=!r;if(r)b.querySelector('small').textContent=CIVS[r.m.civ].name+' · '+AGES[r.m.age]+' · '+fmtT(r.m.t)});if(cine){cine=null;R.reveal=false;document.body.classList.remove('cine');$('cine').classList.remove('on');$('cine').hidden=true}if(Net&&Net.role)Net.leave();mode='menu';paused=false;tut.on=false;consejoOff();$('tut').hidden=true;$('hud').hidden=true;$('tutNew').hidden=!!opts.jugado;hideScreens();$('menu').hidden=false;$('tip').hidden=true;
  if(!G||!G.menuDemo){G=I.newGame({map:'continental',size:'small',nAI:1,diff:'normal',civ:cfg.civ},Math.floor(Math.random()*1e9));G.menuDemo=true;MW=I.MW;MH=I.MH;G.vis.fill(1);G.exp.fill(1);R.build(G);R.view.tdist=R.view.dist=21}sel=[];drawOverlay();R.setSelection([]);R.setGhost(null)}
 // ---------- 8.0: perfil y logros
 const LG=window.CHRONO_LOGROS;let achQ=[],achBusy=false;
@@ -527,7 +553,7 @@ $('graphTabs').onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b)return;g
 function handleEvents(){for(const e of G.ev){switch(e.ev){
  case'msg':toast(e.text,e.warn);break;
  case'sfx':sfx(e.k);if(e.k==='alert'){AU.setTension(30);const nw=performance.now();if(nw-(window.__alertSay||-1e9)>20000){window.__alertSay=nw;say(pick(['¡Nos atacan!','¡Alerta, enemigos!','¡A las armas!']),true,{pitch:.9})}}else if(e.k==='age'){const pa=G&&G.players[ME()];say(pa?'Bienvenidos a la '+I.AGES[pa.age]:'Nueva era',true)}else if(e.k==='tech'&&Math.random()<.3)say('Investigación completada');break;
- case'die':R.onEvent(e,G);if(e.kind==='unit')sfxAt('die',e.x,e.y,.7);else if(e.kind==='bld'&&!B[e.type].wall&&I.isVisible({kind:'bld',tx:(e.x/T|0),ty:(e.y/T|0),size:1}))sfxAt('collapse',e.x,e.y);break;
+ case'die':R.onEvent(e,G);if(e.kind==='unit'){const v=U[e.type],q=v&&(v.cls==='siege'||v.cls==='cav'||v.air||v.naval)&&G.players[e.owner]&&G.players[e.owner].age>=5;sfxAt(q?'boom':'die',e.x,e.y,.7)}else if(e.kind==='bld'&&!B[e.type].wall&&I.isVisible({kind:'bld',tx:(e.x/T|0),ty:(e.y/T|0),size:1}))sfxAt('collapse',e.x,e.y);break;
  case'depleted':case'built':case'convert':R.onEvent(e,G);if(e.ev==='convert'&&e.from===ME())say('¡Nos han convertido una unidad!',true);break;
  case'impact':R.onEvent(e,G);sfxAt('impact',e.x,e.y);break;
  case'ping':lastPing={x:e.x/T,z:e.y/T};pings.push({x:e.x/T,z:e.y/T,t:0});break;
@@ -596,7 +622,7 @@ $('keyGrid').onclick=ev=>{const b=ev.target.closest('[data-i]');if(b)startRebind
 $('keyList').onclick=ev=>{const b=ev.target.closest('[data-id]');if(b)startRebind({id:b.dataset.id})};
 $('keyReset').onclick=()=>{opts.keys=JSON.parse(JSON.stringify(DEFKEYS));rebinding=null;renderKeys();cmdSig=null;saveOpts();sfx('click')};
 function syncOpts(){for(const b of $('o-quality').children)b.classList.toggle('on',b.dataset.v===opts.quality);$('o-music').value=opts.music;$('o-sfx').value=opts.sfx;$('o-cam').value=opts.cam;
- for(const b of $('o-lang').children)b.classList.toggle('on',b.dataset.v===opts.lang);for(const b of $('o-cap').children)b.classList.toggle('on',String(b.dataset.v)===String(opts.fpsCap||0));for(const b of $('o-ui').children)b.classList.toggle('on',String(b.dataset.v)===String(opts.ui||100));for(const [id,k] of[['o-edge','edge'],['o-fps','fps'],['o-voices','voices'],['o-cb','cb'],['o-ao','ao'],['o-shake','shake']]){$(id).classList.toggle('on',!!opts[k]);$(id).setAttribute('aria-pressed',!!opts[k])}renderKeys()}
+ for(const b of $('o-lang').children)b.classList.toggle('on',b.dataset.v===opts.lang);for(const b of $('o-cap').children)b.classList.toggle('on',String(b.dataset.v)===String(opts.fpsCap||0));for(const b of $('o-ui').children)b.classList.toggle('on',String(b.dataset.v)===String(opts.ui||100));for(const [id,k] of[['o-edge','edge'],['o-fps','fps'],['o-voices','voices'],['o-cb','cb'],['o-ao','ao'],['o-shake','shake'],['o-tips','tips'],['o-upd','upd']]){$(id).classList.toggle('on',!!opts[k]);$(id).setAttribute('aria-pressed',!!opts[k])}renderKeys()}
 function openOpts(){syncOpts();$('opts').hidden=false}
 function closeOpts(){rebinding=null;$('opts').hidden=true;saveOpts()}
 $('o-quality').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;opts.quality=b.dataset.v;applyOpts();syncOpts();sfx('click')};
@@ -821,7 +847,7 @@ function loop(now,id){if(id!=null&&id!==chain)return;
     if(bm&&$('pause').hidden)R.setGhost(bm,ghostTiles());else R.setGhost(null)}
   }
   if(!document.hidden&&mode!=='menu'){R.render(dt,G);drawOverlay()}
-  if(mode==='play'){uiT-=dt;if(uiT<=0){uiT=.12;refreshUI();touchTick();tutCheck()}achT-=dt;if(achT<=0){achT=4;achTick()}scnT-=dt;if(scnT<=0){scnT=.5;drawScn();if(G.replay&&$('rpT'))$('rpT').textContent=fmtT(G.replay.tick/30)+' / '+fmtT(G.replay.len/30)}if(!mp()&&!G.over&&!G.replay&&G.t-(G.autoT||0)>=60){G.autoT=G.t;autoSave()}miniT-=dt;if(miniT<=0){miniT=.2;drawMini()}terT-=dt;if(terT<=0){terT=3;miniTerrain()}
+  if(mode==='play'){uiT-=dt;if(uiT<=0){uiT=.12;refreshUI();touchTick();tutCheck();consejoTick()}achT-=dt;if(achT<=0){achT=4;achTick()}scnT-=dt;if(scnT<=0){scnT=.5;drawScn();if(G.replay&&$('rpT'))$('rpT').textContent=fmtT(G.replay.tick/30)+' / '+fmtT(G.replay.len/30)}if(!mp()&&!G.over&&!G.replay&&G.t-(G.autoT||0)>=60){G.autoT=G.t;autoSave()}miniT-=dt;if(miniT<=0){miniT=.2;drawMini()}terT-=dt;if(terT<=0){terT=3;miniTerrain()}
    ambT-=dt;if(ambT<=0&&(!paused||mp())){ambT=.3+Math.random()*.25;ambient()}}
   fpsN++;fpsT+=dt;if(fpsT>=.5){if(opts.fps)$('fps').textContent=Math.round(fpsN/fpsT)+' fps';fpsN=0;fpsT=0}
  }catch(err){console.error(err&&err.stack||err);if(!window.__imperr){window.__imperr=1;toast('Error: '+err.message,true)}}
@@ -831,7 +857,8 @@ let nativeT=0;window.__nativeTick=()=>{nativeT=performance.now();if(document.hid
 setInterval(()=>{if(performance.now()-lastLoopT>300){rafOK=false;chain++;loop(performance.now(),chain)}if(!rafOK)requestAnimationFrame(()=>{if(!rafOK){rafOK=true;chain++;requestAnimationFrame(t=>loop(t,chain))}})},400);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
 async function boot(){R.init(cv);R.onThunder=()=>{if(mode==='play')setTimeout(()=>sfx('thunder',.9),300+Math.random()*900)};resize();window.addEventListener('resize',resize);
- try{const o=JSON.parse(await Store.read('options')||'null');if(o){const k=Object.assign(JSON.parse(JSON.stringify(DEFKEYS)),o.keys||{});Object.assign(opts,o);opts.keys=k;if(!Array.isArray(k.grid)||k.grid.length!==15)k.grid=DEFKEYS.grid.slice()}}catch(e){}
+ try{const o=JSON.parse(await Store.read('options')||'null');if(o){const k=Object.assign(JSON.parse(JSON.stringify(DEFKEYS)),o.keys||{});Object.assign(opts,o);opts.keys=k;if(!Array.isArray(k.grid)||k.grid.length!==15)k.grid=DEFKEYS.grid.slice();if(o.jugado===undefined)opts.jugado=true}}catch(e){}
+  setTimeout(buscaVersion,2500);
  try{campDone=JSON.parse(await Store.read('campaign')||'null')||{}}catch(e){}
  try{if(LG)LG.load(JSON.parse(await Store.read('perfil')||'null'))}catch(e){}
  try{cq=JSON.parse(await Store.read('conquest')||'null')||null}catch(e){cq=null}

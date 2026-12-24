@@ -112,6 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if message.name == "nativeApp", let m = message.body as? [String: Any], let cmd = m["cmd"] as? String {
             switch cmd {
             case "quit": NSApplication.shared.terminate(nil)
+            case "descargas": NSWorkspace.shared.open(URL(string: "https://github.com/JACKIHHHH/chronosvisor/releases/latest")!)
             case "fullscreen": window.toggleFullScreen(nil)
             default: break
             }
