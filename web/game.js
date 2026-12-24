@@ -1641,8 +1641,8 @@ function stateText(u){if(u.gar){const c=G.ents.get(u.gar);return'Dentro de '+(c?
  case'relic':return'Yendo a por la reliquia';case'trade':return'Comerciando';case'explore':return'Explorando';case'unload':return'Navegando para desembarcar';default:return u.relic?'Lleva una reliquia':'Inactivo'}}
 
 // versiones con las mismas reglas: sus repeticiones siguen valiendo. Al tocar la simulación, vaciar la lista
-const MISMAS=['8.2','8.3','8.4','8.4.1','8.5'];
-root.Imperia={VER:'8.5',repVale:r=>MISMAS.includes(r.ver)||r.ver==='8.1'&&!(r.cfg&&r.cfg.scn),HILL_T,SURV_N,VETK,uMax,techTime,PERS,FORMS,WX,get wx(){return G&&G.wx||'clear'},POWERS,canHitT:(a,b)=>canHit(a,b),subSeen,canAA,score,goSolo,scnStatus,scnDef,visType,UUM,T,get MW(){return MW},get MH(){return MH},get NN(){return NN},get POPMAX(){return POPMAX},CAP,RES,RN,AGES,AGEYEAR,MAXAGE,AGECOST,AGETIME,GEN,BGEN,gd,gdAt,bName,U,B,BPAGES,TECH,UPG,GAR,RDEF,DIFF,CIVS,MAPS,SIZES,PCOLORS,WONDER_T,RELIC_T,
+const MISMAS=['8.2','8.3','8.4','8.4.1','8.5','8.6'];
+root.Imperia={VER:'8.6',repVale:r=>MISMAS.includes(r.ver)||r.ver==='8.1'&&!(r.cfg&&r.cfg.scn),HILL_T,SURV_N,VETK,uMax,techTime,PERS,FORMS,WX,get wx(){return G&&G.wx||'clear'},POWERS,canHitT:(a,b)=>canHit(a,b),subSeen,canAA,score,goSolo,scnStatus,scnDef,visType,UUM,T,get MW(){return MW},get MH(){return MH},get NN(){return NN},get POPMAX(){return POPMAX},CAP,RES,RN,AGES,AGEYEAR,MAXAGE,AGECOST,AGETIME,GEN,BGEN,gd,gdAt,bName,U,B,BPAGES,TECH,UPG,GAR,RDEF,DIFF,CIVS,MAPS,SIZES,PCOLORS,WONDER_T,RELIC_T,
  newGame,update,get G(){return G},exec,hash,setMe,canAfford,unitAvail,bldAvail,techState,canPlace,wallLine,pickAt,isVisible,stateText,entDist,idx:(x,y)=>y*MW+x,hAt,hAtT,realCells:()=>G&&G.real&&root.IMPERIA_MAPS&&root.IMPERIA_MAPS[G.real]?realCells(G.real,MW,MH):null,
  isAlly,isEnemy,uAtk,uArmor,uRange,uSpeed,uMaxHp,uName,bArmor,bAtk,bRange,unitCost,trainTime,carryCap,convTime,trainsOf,tradeGold,garCap,contents,canEnter,
  serialize,deserialize,formMove,checkCustom,exportMap,encA:enc,decA:dec,heroBusy,_dbg:{mkUnit,mkBld,applyTech,order,enter,kill,decoOK,growCity}};

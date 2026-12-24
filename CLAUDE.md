@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.5** (ver `docs/notas-8.5.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.6** (ver `docs/notas-8.6.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -75,7 +75,7 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 - Comparar siempre rendimiento antes y después (aldea, batalla de 200 y mapa gigante). La 8.3 cuesta un 10 % respecto a la 8.2.
 
 ## Menú (8.4; sustituye a lo que se diga antes sobre paneles lisos y fotos de fondo)
-- Decisión de Jack (24-12-2026): **portada con la aldea a pantalla completa** que recorre las nueve edades (`web/menu/0..8.webp`, capturas del juego; `artNext` en ui.js), sin panel liso, con el título y la lista en Forum directamente sobre la imagen. La mesa en 3D de la 8.4 se retiró (está en git, commit f69e6c9, `web/mesa.js`).
+- Decisión de Jack (24-12-2026): **la portada usa la ilustración original** (`web/menu/portada.jpg`), aunque más abajo o en notas antiguas se diga que no haya arte generado en los menús. El título va dentro del marco dibujado (posición calculada con `--ih`) y las opciones abajo, sobre el humo, para no tapar la escena. Probadas y retiradas: la mesa 3D (commit f69e6c9) y la aldea de las nueve edades (de7a576).
 - **Las pantallas interiores siguen siendo hojas de carta náutica.** No volver a paneles lisos con pastillas de texto.
 - `adorno.js`: papel (`--papel`), escudos de las ocho civilizaciones. Las pantallas son `.box` y `#mSetup`: tinta `#1a2a33`, papel `#e8e6db`, tierra `#dcc48c`, magenta `#a02a6e` y borde graduado con `border-image`.
 - `menu/mapas.webp`: miniaturas de los 13 mapas, una debajo de otra, en el orden de `MAPS`. Si se añade un mapa hay que rehacerla y ajustar los porcentajes del CSS.
