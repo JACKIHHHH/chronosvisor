@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.6** (ver `docs/notas-8.6.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **9.0** (ver `docs/notas-9.0.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
