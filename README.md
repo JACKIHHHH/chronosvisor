@@ -24,7 +24,7 @@ En **[Releases](../../releases)**:
 
 ## Qué tiene
 
-- **Nuevo en la 9.0**: paneles y editor en estilo carta náutica, vehículos y barcos nuevos, ruinas y daños por fases, IA que avanza de edad, civilizaciones reequilibradas, consejos y aviso de versión ([detalle](docs/notas-9.0.md)).
+- **Nuevo en la 9.0**: paneles y editor en estilo carta náutica, vehículos y barcos nuevos, ruinas y daños por fases, IA que avanza de edad, civilizaciones reajustadas, consejos y aviso de versión ([detalle](docs/notas-9.0.md)).
 - **Nuevo en la 8.6**: la portada recupera la ilustración original, con las pantallas de carta náutica de la 8.4.
 - **Nuevo en la 8.3**: gráficos más realistas en todo el juego ([detalle](docs/ROADMAP-8.3.md)).
 - **Nuevo en la 8.2**: menús nuevos, campaña sobre cartas náuticas y misiones reescritas ([detalle](docs/ROADMAP-8.2.md)).

@@ -8,7 +8,7 @@
 
 **Rivales que juegan mejor**: la IA se quedaba atascada en las primeras edades aunque le sobraran recursos; ahora llega a la era moderna. Cada carácter (agresivo, económico, defensivo) prefiere sus propias tropas. En Difícil y Muy difícil se nota bastante.
 
-**Civilizaciones más igualadas**, ajustadas con más de mil partidas automáticas entre ellas.
+**Civilizaciones reajustadas** a partir de más de mil partidas automáticas entre ellas: francos y nazaríes ceden un poco; britanos, vikingos, mongoles y bizantinos ganan.
 
 **Consejos en las primeras partidas**: avisan solo cuando hace falta (aldeanos parados, faltan casas, ya puedes cambiar de edad…). Se quitan en Opciones.
 
