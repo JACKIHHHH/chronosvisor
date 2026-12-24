@@ -4,7 +4,7 @@
 'use strict';
 const A=root.ImperiaArt,TH=root.THREE;if(!A)return;
 const {box,cyl,cylC,cone,sph,Kit,M,PC}=A._;
-const DARK=0x24262a,GUN=0x3a3d42,OLIVE=0x7a8a50,OLIVE2=0x606c40,SAND=0xb8a47a,GREY=0x7c828a,LGREY=0xb4bac2,WHITE=0xe8ecef,TIRE=0x1c1c1e,WOOD=0x8a6443,BRASS=0xc8a040,CYAN=0x39f0ff;
+const DARK=0x24262a,GUN=0x3a3d42,OLIVE=0x626d40,OLIVE2=0x525c36,SAND=0xb8a47a,GREY=0x7c828a,LGREY=0xb4bac2,WHITE=0xe8ecef,TIRE=0x1c1c1e,WOOD=0x8a6443,BRASS=0xc8a040,CYAN=0x39f0ff;
 // 9.0: chapa de vehículo y de barco con uso: manchas de camuflaje, polvo en los bajos, desconchones y chorretes de óxido. El dibujo va pegado al modelo (no al suelo), así no se desliza al moverse
 const UM={};let SHIP=0;
 function used(mk,ship){const k=mk+(ship?'S':'');if(UM[k])return UM[k];const src=M[mk],m=A._.std({map:src.map||null,roughness:mk==='poly'?.42:.62,metalness:mk==='poly'?.05:.3});const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
@@ -226,7 +226,7 @@ function railgun(parts,pc,plasma){parts.hover=true;parts.body.add(mesh(k=>{k.add
  else{for(const z of[.07,-.07])k.add(box(1.1,.05,.03),'panel',0x2a3036,.25,.45,z);k.add(box(1.0,.02,.03),'neon',CYAN,.28,.45,0);k.add(box(.4,.18,.3),'poly',LGREY,-.25,.4,0)}
  k.add(box(.3,.02,.3),'cloth',pc,-.3,.505,0)}))}
 // ---------- comercio
-function wagon(parts,pc,tier){parts.body.add(mesh(k=>{k.add(box(.7,.12,.4),'planks',WOOD,-.05,.26,0);if(tier===3){k.add(new TH.CylinderGeometry(.24,.24,.68,12,1,true,0,Math.PI).rotateZ(Math.PI/2).rotateX(Math.PI/2),'cloth',0xe8e0cc,-.05,.32,0);k.add(box(.7,.02,.06),'cloth',pc,-.05,.5,0)}
+function wagon(parts,pc,tier){parts.body.add(mesh(k=>{k.add(box(.7,.12,.4),'planks',WOOD,-.05,.26,0);if(tier===3){k.add(new TH.CylinderGeometry(.24,.24,.68,14,1,true,0,Math.PI).rotateZ(Math.PI/2),'cloth',0xe8e0cc,-.05,.32,0);k.add(box(.7,.02,.06),'cloth',pc,-.05,.5,0)}
  else{k.add(box(.6,.3,.42),'planks',0x5a2a22,-.05,.46,0);k.add(box(.64,.03,.46),'planks',DARK,-.05,.62,0);k.add(box(.1,.12,.3),'cloth',pc,-.05,.46,.215);k.add(box(.3,.08,.3),'planks',0x7a5a3a,-.05,.68,0)}
  const H=(x,z,c)=>{const c2=new TH.Color(c).multiplyScalar(.55).getHex();k.add(caps2(.085,.2).rotateZ(Math.PI/2),'matte',c,x,.36,z);k.add(sph(.09,10,8),'matte',c,x-.11,.375,z);k.add(sph(.085,10,8),'matte',c,x+.11,.37,z);k.add(caps2(.045,.14),'matte',c,x+.2,.48,z,0,0,-.62);k.add(caps2(.032,.1),'matte',c,x+.3,.55,z,0,0,-1.95);k.add(box(.03,.17,.014),'matte',c2,x+.165,.52,z,0,0,-.62);k.add(cone(.014,.04,5),'matte',c,x+.25,.6,z);k.add(caps2(.016,.16),'matte',c2,x-.21,.3,z,0,0,.25);
   for(const [dx,a] of[[-.13,.12],[-.1,-.16],[.1,.14],[.13,-.12]])for(const q of[dx<0===a>0?.045:-.045]){k.add(cyl(.019,.03,.17,6),'matte',c,x+dx,.15,z+q,0,0,a*.4);k.add(cyl(.015,.018,.16,6),'matte',c2,x+dx+a*.05,0,z+q)}k.add(new TH.TorusGeometry(.075,.014,6,14).rotateY(Math.PI/2),'leather',0x3a2a1c,x+.15,.41,z,0,0,-.3)};H(.62,.12,0x7a5230);H(.62,-.12,0x5c3c24);for(const z of[.2,-.2,0])k.add(box(.6,.018,.018),'planks',WOOD,.5,.31,z)}));
@@ -235,7 +235,7 @@ function truck(parts,pc,tier){const auto=tier>=7;parts.body.add(mesh(k=>{truckBa
  if(auto){k.add(box(.7,.36,.47),'panel',LGREY,-.23,.42,0);for(let i=0;i<9;i++)for(const s of[1,-1])k.add(box(.012,.33,.012),'panel',0x9aa0a6,-.55+i*.08,.42,s*.24);k.add(box(.008,.02,.42),'neon',CYAN,.6,.31,0);k.add(box(.24,.2,.006),'cloth',pc,-.23,.42,.249);k.add(box(.24,.2,.006),'cloth',pc,-.23,.42,-.249);k.add(box(.3,.012,.24),'solar',0x223040,-.23,.606,0)}
  else{for(const s of[1,-1]){k.add(box(.7,.13,.016),'planks',0x7a5c3a,-.23,.3,s*.235);for(let i=0;i<4;i++)k.add(box(.02,.15,.024),'planks',0x5a4028,-.54+i*.2,.3,s*.24)}k.add(box(.016,.13,.47),'planks',0x7a5c3a,-.58,.3,0);
   // toldo de lona con arcos
-  k.add(new TH.CylinderGeometry(.24,.24,.62,14,1,true,0,Math.PI).rotateZ(Math.PI/2).rotateX(Math.PI/2),'canvas',0xa79c78,-.22,.36,0,0,0,0,1,1.05,.97);for(let i=0;i<4;i++)k.add(new TH.TorusGeometry(.238,.009,4,14,Math.PI).rotateY(Math.PI/2),'canvas',0x7f7656,-.5+i*.19,.365,0,0,0,0,1,1.06,.98);
+  k.add(new TH.CylinderGeometry(.24,.24,.62,14,1,true,0,Math.PI).rotateZ(Math.PI/2),'canvas',0xa79c78,-.22,.36,0,0,0,0,1,1.05,.97);for(let i=0;i<4;i++)k.add(new TH.TorusGeometry(.238,.009,4,14,Math.PI).rotateY(Math.PI/2),'canvas',0x7f7656,-.5+i*.19,.365,0,0,0,0,1,1.06,.98);
   k.add(box(.13,.012,.5),'cloth',pc,-.22,.615,0);k.add(box(.1,.1,.12),'planks',0x8a6a42,-.5,.36,.08);k.add(cyl(.045,.045,.12,10),'metal',0x4a5a3a,-.52,.3,-.1)}}));
  wheels(parts,[[.47,.12,.21],[.47,.12,-.21],[-.18,.12,.21],[-.18,.12,-.21],[-.45,.12,.21],[-.45,.12,-.21]],k=>tireK(k,.12,.08),'ttire3')}
 function cargoDrone(parts,pc){drone(parts,pc);parts.body.add(mesh(k=>{k.add(box(.22,.16,.2),'panel',0xc8c0b0,0,-.14,0);k.add(box(.23,.05,.21),'cloth',pc,0,-.1,0)}))}
@@ -264,8 +264,17 @@ function casetaK(k,x,y,l,h,w,col,mat){k.add(box(l,h,w),mat||'steel',col,x,y+h/2,
 function chimeneaK(k,x,y,h,r,pc,incl){k.add(cyl(r*.9,r,h,14),'steel',0x4a4e52,x,y,0,0,0,incl||0,1.25,1,1);k.add(cyl(r*.94,r*.96,h*.16,14),'cloth',pc,x+(incl?-Math.sin(incl)*h*.62:0),y+h*.62,0,0,0,incl||0,1.25,1,1);k.add(cyl(r*.95,r*.93,h*.1,14),'metal',0x14161a,x+(incl?-Math.sin(incl)*h*.9:0),y+h*.9,0,0,0,incl||0,1.25,1,1)}
 function boteK(k,x,y,z){k.add(sph(.045,10,6,).scale(2.1,.8,1),'steel',0xd8d2c0,x,y,z);k.add(box(.13,.008,.05),'cloth',0x8a8468,x,y+.03,z)}
 function radarK(k,x,y,h){k.add(cyl(.008,.014,h,6),'metal',LGREY,x,y,0);for(const q of[.55,.78])k.add(box(.006,.006,.2-.08*q),'metal',LGREY,x,y+h*q,0);k.add(box(.016,.05,.14),'metal',0x5a6068,x+.02,y+h*.92,0);k.add(cyl(.0025,.0025,h*.5,3),'metal',LGREY,x,y+h,0)}
-function shipEra(parts,pc,type,tier){parts.ship=true;parts.legs=[];parts.body.add(mesh(k=>{
- if(type==='galley'){
+function shipEra(parts,pc,type,tier){parts.ship=true;parts.legs=[];
+ if(tier===0&&type==='galley'){parts.oars=[];for(let i=0;i<7;i++)for(const sz of[-1,1]){const oa=pivot(-.52+i*.17,.16,sz*.2);oa.add(cached('oar9',k=>{k.add(cyl(.01,.012,.46,6).rotateX(Math.PI/2+.28),'planks',0xb08a5a,0,0,.02);k.add(box(.012,.012,.1),'planks',0xb08a5a,0,-.15,.5,0,.28)}));oa.rotation.y=sz<0?Math.PI:0;parts.body.add(oa);parts.oars.push({o:oa,s:sz})}}
+ parts.body.add(mesh(k=>{
+ if(tier===0){const g=type==='galley',f=type==='fishship',L=g?1.75:f?1.15:1.5,W=g?.44:f?.42:.64;const y=hullK(k,L,W,f?.24:.3,g?0x6b452a:0x7a5434,0xa07c50,{madera:true});
+  mastilK(k,g?.02:.04,y-.05,f?.72:1.12,W*.94);const vw=f?.44:g?.66:.76,vh=f?.38:.6,vy=y+(f?.42:.64);velaK(k,(g?.02:.04)+.03,vy,vw,vh,0xe9dfc6,.13);for(const q of[-.25,.08])k.add(box(.012,vh*.12,vw*.86),'cloth',pc,(g?.02:.04)+.03+.12,vy+vh*q,0);
+  for(const [x,h,a] of g?[[-L/2-.02,.34,.35],[L/2+.12,.3,-.42]]:[[-L/2-.01,.2,.25]])k.add(cyl(.014,.035,h,6),'planks',0x5a3a22,x,y+.06,0,0,0,a);
+  if(g){k.add(cone(.045,.22,8).rotateZ(-Math.PI/2),'metal',0xa87a3a,L/2+.1,.0,0);for(let i=0;i<7;i++)for(const s of[1,-1]){k.add(cyl(.05,.05,.014,14).rotateX(Math.PI/2),'cloth',i%2?pc:0xd8c8a0,-.52+i*.17,y+.02,s*(W/2+.015)-(s<0?.014:0));k.add(sph(.014,6,5),'metal',0xb08a4a,-.52+i*.17,y+.02,s*(W/2+.03))}for(let i=0;i<6;i++)k.add(box(.03,.02,W*.7),'planks',0x8a6238,-.45+i*.17,y-.0,0)}
+  else if(f){k.add(cyl(.045,.05,.1,10),'planks',0x6a4a2c,-.3,y-.03,.08);k.add(cyl(.007,.009,.5,5),'timber',0xb89060,.3,y,0,0,0,-.9);for(let i=0;i<3;i++)k.add(sph(.025,8,6),'matte',0xc0a070,-.1+i*.17,y+.02,.2)}
+  else{for(const [x,z] of[[.36,.13],[.5,-.06],[.32,-.14]])k.add(box(.14,.13,.14),'planks',0xa07c4a,x,y+.02,z,x*7);for(const z of[.12,-.04,.27-.4])k.add(cyl(.045,.055,.15,10),'matte',0xa8623c,-.3,y-.04,z);k.add(box(.3,.02,W*.7),'planks',0x7a5434,-.56,y+.12,0);for(const s of[1,-1])k.add(box(.02,.14,.02),'planks',0x5a3a22,-.44,y+.04,s*W*.3)}
+  k.add(cyl(.009,.014,.34,5),'planks',0x5a3a22,-L/2+.06,-.02,W*.42,0,0,.3);flagK(k,pc,-L/2+.04,y+.04,0,.32)}
+ else if(type==='galley'){
   if(tier===3){const y=hullK(k,1.95,.6,.36,0x7a5232,0x9a7a52,{madera:true});for(const [x,h,w] of[[-.5,1.15,.5],[.02,1.35,.62],[.5,1.15,.54]]){mastilK(k,x,y-.04,h,.56);velaK(k,x+.03,y+h*.34,w,h*.36,0xece2c8);velaK(k,x+.03,y+h*.71,w*.8,h*.27,x===.02?pc:0xece2c8,.1)}
    k.add(cyl(.01,.02,.5,6),'timber',0xc8a070,.98,y+.06,0,0,0,-1.12);k.add(sideG([[-.98,y-.05],[-.62,y-.05],[-.6,y+.14],[-1.02,y+.24]],.48,.006),'planks',0x6a4526,0,0,0);for(let i=0;i<3;i++)k.add(box(.006,.06,.08),'glass',0xe8b860,-1.012,y+.06,-.14+i*.14);
    for(let i=0;i<6;i++)for(const s of[1,-1]){const x=-.5+i*.2;k.add(box(.07,.07,.01),'planks',0x3a2616,x,.17,s*.292);k.add(cyl(.02,.024,.12,8).rotateX(Math.PI/2),'metal',0x26282c,x,.17,s>0?.27:-.39)}flagK(k,pc,-1,y+.2,0,.34)}
@@ -423,7 +432,7 @@ function heli(parts,pc,tier){parts.plane=true;parts.low=true;parts.rotors=[];con
 A.heroMark=function(g,o,age){const pc=PC[o%8];const f=mesh(k=>{k.add(cyl(.014,.014,1.25,6),'metal',0xe0b84a,-.3,.2,-.02);k.add(sph(.035,10,8),'gold',0xffffff,-.3,1.47,-.02);k.add(box(.02,.36,.3),'cloth',pc,-.3,1.2,.14);k.add(box(.024,.05,.3),'gold',0xffffff,-.3,1.38,.14);k.add(box(.024,.1,.1),'gold',0xffffff,-.3,1.2,.14)});
  g.add(f);const r=new TH.Mesh(new TH.RingGeometry(.42,.5,40).rotateX(-Math.PI/2),new TH.MeshBasicMaterial({color:0xffd56a,transparent:true,opacity:.55,depthWrite:false,blending:TH.AdditiveBlending}));r.position.y=.035;r.renderOrder=2;g.add(r);return g};
 // qué edad concreta usa cada tipo (null = modelo clásico)
-const STEPS={heli:[0,7,8],airlift:[0,6,7,8],carrier:[0,6,7,8],fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[3,4,5,6,7,8],transport:[3,4,5,7],fishship:[4,5,7]};
+const STEPS={heli:[0,7,8],airlift:[0,6,7,8],carrier:[0,6,7,8],fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[0,3,4,5,6,7,8],transport:[0,3,4,5,7],fishship:[0,4,5,7]};
 A.unitEraTier=function(type,age){const s=STEPS[type];if(!s)return null;let t=null;for(const v of s)if(age>=v)t=v;return t};
 A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)return null;const g=new TH.Group(),body=new TH.Group();g.add(body);const parts={body};const pc=PC[o%8];SHIP=/^(galley|transport|fishship|carrier|sub|battleship)$/.test(type)?1:0;
  switch(type){

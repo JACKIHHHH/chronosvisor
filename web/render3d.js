@@ -718,7 +718,7 @@ function fsq(frag,uni){const m=new TH.ShaderMaterial({uniforms:uni,vertexShader:
 // oclusión ambiental en espacio de pantalla (mitad de resolución, con desenfoque que respeta la profundidad): asienta edificios, árboles y tropas en el suelo
 const LZ='float lz(float d){float z=d*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}';
 const AOF='uniform sampler2D tD;uniform vec2 px,nf;uniform vec4 pr;uniform float rad,ns;varying vec2 vUv;'+LZ+`
-vec3 vp(vec2 u){float z=lz(texture2D(tD,u).r);return vec3((u*2.-1.)*pr.xy*z,-z);}
+vec3 vp(vec2 u){u=(floor(u/px+.25)+.5)*px;float z=lz(texture2D(tD,u).r);return vec3((u*2.-1.)*pr.xy*z,-z);}
 void main(){float d0=texture2D(tD,vUv).r;if(d0>=.9999){gl_FragColor=vec4(1.);return;}vec3 p=vp(vUv);
  vec3 r=vp(vUv+vec2(px.x,0.))-p,l=p-vp(vUv-vec2(px.x,0.)),t=vp(vUv+vec2(0.,px.y))-p,b=p-vp(vUv-vec2(0.,px.y));vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(t.z)<abs(b.z)?t:b;vec3 n=normalize(cross(dx,dy));
  float ang=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831,occ=0.;float R=rad/(-p.z);
