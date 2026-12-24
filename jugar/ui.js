@@ -839,6 +839,7 @@ async function boot(){R.init(cv);R.onThunder=()=>{if(mode==='play')setTimeout(()
  try{const s=JSON.parse(await Store.read('setup')||'null');if(s)for(const k in cfg)if(s[k]!=null&&(k!=='map'||MAPS[s[k]]))cfg[k]=s[k]}catch(e){}
  if(ED)await ED.init({Store,sfx,esc,toast:(t,b)=>{const m=$('edMsg');m.textContent=t;m.className=b?'bad':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2600);if(b)sfx('err')},R,play:c=>{$('menu').hidden=true;startGame(c);if(c.scnd)startCine(c.scnd)},back:()=>{showMenu()},changed:()=>{if(marks.map){mineList();descs()}}});
  if(LN)LN.start(opts.lang,TACT);applyOpts();setupMenu();
+ if(window.ImperiaArt&&ImperiaArt.listo)await ImperiaArt.listo();
  for(const t in U)R.icon('u:'+t);for(const t in B)R.icon('b:'+t);for(const t in RDEF)R.icon('r:'+t);R.icon('r:relic');for(const t in TECH)R.icon('t:'+t);
  ['f_box','f_line','f_column','f_wedge','f_spread','stop','amove','patrol','explore','age1','age2','age3','age4','age5','age6','age7','age8','del','page0','page1','page2','upwall','st0','st1','st2','ungar','bell','unload','buy_food','buy_wood','buy_stone','sell_food','sell_wood','sell_stone'].forEach(t=>R.icon('x:'+t));
  showMenu();last=performance.now();requestAnimationFrame(t=>loop(t,chain));

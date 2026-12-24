@@ -11,7 +11,7 @@ const VHEAD=`
 uniform highp sampler2D uVat;
 attribute vec4 aSkin;attribute vec4 aW;attribute vec4 aCol;attribute float aPart;
 attribute vec4 iClip;attribute vec4 iMisc;attribute vec3 iTeam;attribute vec3 iCarry;
-varying vec3 vTint;varying float vGlow;varying vec3 vTeamC;mat4 vS;
+varying vec3 vTint,vP0;varying float vGlow;varying vec3 vTeamC;mat4 vS;
 vec4 vatRow(int x,int y0,int y1,float a){return mix(texelFetch(uVat,ivec2(x,y0),0),texelFetch(uVat,ivec2(x,y1),0),a);}
 mat4 vatBone(float b,int y0,int y1,float a){int x=int(b)*3;vec4 r0=vatRow(x,y0,y1,a),r1=vatRow(x+1,y0,y1,a),r2=vatRow(x+2,y0,y1,a);
  return mat4(vec4(r0.x,r1.x,r2.x,0.),vec4(r0.y,r1.y,r2.y,0.),vec4(r0.z,r1.z,r2.z,0.),vec4(r0.w,r1.w,r2.w,1.));}
@@ -32,15 +32,20 @@ function patchVertex(sh,withColor){
   .replace('#include <beginnormal_vertex>',VSKIN+'vec3 objectNormal=normalize(mat3(vS)*normal);\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')
   .replace('#include <begin_vertex>','\n#ifndef VAT_N\nvS=vatSkin();\n#endif\nvec3 transformed=(vS*vec4(position,1.)).xyz;if(vatHidden())transformed=vec3(0.);'
    +(withColor?`vec3 c0=pow(aCol.rgb,vec3(2.2));float tm=step(.75,aCol.a),gl=step(.25,aCol.a)*(1.-tm);
-    vTeamC=iTeam;if(aPart>14.5)c0=iCarry;float lu=dot(c0,vec3(.3,.59,.11));vTint=mix(c0,iTeam*clamp(.55+lu*2.2,.55,1.35),tm);vGlow=gl;`:''));
+    vTeamC=iTeam;if(aPart>14.5)c0=iCarry;float lu=dot(c0,vec3(.3,.59,.11));vec3 tc=mix(iTeam,vec3(dot(iTeam,vec3(.3,.59,.11))),.34)*.62;vTint=mix(mix(c0,vec3(lu),.12)*.9,tc*clamp(.5+lu*2.1,.5,1.2),tm);vP0=position;vGlow=gl;`:''));
  return sh}
 function makeMaterials(tex){
  // (van en la lista transparente, después de su silueta, para que la silueta solo compare con árboles y edificios, no con otras unidades)
- const m=new TH.MeshStandardMaterial({roughness:.78,metalness:.05,transparent:true,depthWrite:true});
- m.onBeforeCompile=sh=>{patchVertex(sh,true);sh.uniforms.uVat.value=tex;
-  sh.fragmentShader='varying vec3 vTint;varying float vGlow;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vTint;')
+ const m=new TH.MeshStandardMaterial({roughness:.94,metalness:0,envMapIntensity:.75,transparent:true,depthWrite:true});
+ m.onBeforeCompile=sh=>{patchVertex(sh,true);sh.uniforms.uVat.value=tex;sh.uniforms.uN3=root.ImperiaArt.ruido3();
+  sh.fragmentShader=`varying vec3 vTint,vP0;varying float vGlow;
+precision highp sampler3D;uniform sampler3D uN3;
+float cn3(vec3 x){return texture(uN3,x*.03125).r;}
+`+sh.fragmentShader.replace('#include <color_fragment>',`float cw=cn3(vP0*17.)*.55+cn3(vP0*46.)*.45;diffuseColor.rgb*=vTint*(.8+.36*cw)*mix(.7,1.,smoothstep(.0,.24,vP0.y));`)
+   // arrugas y grosor de la tela: relieve por derivadas, sin texturas
+   .replace('#include <normal_fragment_maps>',`{float hf=cn3(vP0*vec3(34.,9.,34.))*.006+cn3(vP0*vec3(70.,40.,70.))*.002;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hf)*r1+dFdy(hf)*r2);normal=normalize(abs(dt)*normal-gg);}`)
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vTint*vGlow*1.8;')};
- m.customProgramCacheKey=()=>'vat1';
+ m.customProgramCacheKey=()=>'vat4';
  const d=new TH.MeshDepthMaterial({depthPacking:TH.RGBADepthPacking});
  d.onBeforeCompile=sh=>{patchVertex(sh,false);sh.uniforms.uVat.value=tex};d.customProgramCacheKey=()=>'vatd1';
  // silueta: la parte del personaje tapada por árboles o edificios se ve como una sombra del color del jugador

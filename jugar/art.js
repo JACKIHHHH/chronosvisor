@@ -79,6 +79,29 @@ function waterNormal(){const W=256,c=canvas(W),x=c.getContext('2d'),d=x.createIm
 // ---------- materiales
 const M={};A.M=M;
 function std(o){return fogify(new TH.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0,vertexColors:true},o)))}
+// 8.3: sustituye las texturas pintadas por materiales fotografiados (materiales_data.js) en cuanto se descodifican
+const MATS=root.CHRONO_MATERIALES||null;
+// una sola imagen por material aunque la usen varios; A.listo() espera a que estén todas (los iconos se dibujan una vez y saldrían negros)
+const FT={},FTP=[];
+function foto(uri,lin,rep){let b=FT[uri];if(!b){b=FT[uri]={src:null,ts:[]};const im=new Image();FTP.push(new Promise(ok=>{im.onload=()=>{for(const t of b.ts){t.source.data=im;t.needsUpdate=true}ok()};im.onerror=ok}));im.src=uri}
+ const t=new TH.Texture();if(b.src)t.source=b.src;else b.src=t.source;b.ts.push(t);if(t.source.data)t.needsUpdate=true;
+ t.colorSpace=lin?TH.NoColorSpace:TH.SRGBColorSpace;t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=8;if(rep&&rep!==1)t.repeat.set(rep,rep);return t}
+A.listo=()=>Promise.race([Promise.all(FTP),new Promise(ok=>setTimeout(ok,20000))]);
+A.foto=function(m,k,o){const D=MATS&&MATS[k];if(!D||!m)return;o=o||{};const rep=o.rep||D.rep;m.map=foto(D.c,false,rep);m.bumpMap=null;m.normalMap=foto(D.n,true,rep);m.normalScale=new TH.Vector2(1,1).multiplyScalar(D.ns*(o.ns||1));
+ if(D.r){m.roughnessMap=foto(D.r,true,rep);m.roughness=o.rough||1}m.needsUpdate=true};
+A.fotoTex=(k,n)=>{const D=MATS&&MATS[k];return D&&D[n||'c']?foto(D[n||'c'],n==='n'):null};
+// paso del tiempo: manchas y desgaste en coordenadas del mundo (rompen la repetición) y zócalo oscurecido por la humedad y el barro
+// ruido 3D compartido (32³): la tarjeta gráfica lo interpola sola, mucho más barato que calcularlo por píxel
+A.n3={value:null};A.ruido3=()=>{if(A.n3.value)return A.n3;const N=32,d=new Uint8Array(N*N*N);let q=9137;for(let i=0;i<d.length;i++){q=(q*16807)%2147483647;d[i]=q/2147483647*255}const t=new TH.Data3DTexture(d,N,N,N);t.format=TH.RedFormat;t.type=TH.UnsignedByteType;t.minFilter=t.magFilter=TH.LinearFilter;t.wrapS=t.wrapT=t.wrapR=TH.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;A.n3.value=t;return A.n3};
+A.patina=function(m,k,base){const p=m.onBeforeCompile;m.onBeforeCompile=sh=>{p&&p(sh);sh.uniforms.uN3=A.ruido3();
+ sh.vertexShader='varying vec3 vLoc;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLoc=position;');
+ sh.fragmentShader=`varying vec3 vLoc;
+precision highp sampler3D;uniform sampler3D uN3;
+float pn3(vec3 x){return texture(uN3,x*.03125).r;}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float pg=pn3(vFogW*vec3(1.7,1.1,1.7))*.6+pn3(vFogW*vec3(5.3,2.2,5.3))*.4;float pz=smoothstep(.42,.0,vLoc.y+pg*.16-.08);
+ diffuseColor.rgb*=mix(1.,.72+.5*pg,${(k||1).toFixed(2)});diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.55,.46),pz*${(base??.8).toFixed(2)});`)};
+ const kk=(m.customProgramCacheKey?m.customProgramCacheKey():'')+'pau'+(k||1)+(base??.8);m.customProgramCacheKey=()=>kk;return m};
 A.init=function(opts){fogify=opts.fogify||fogify;
  const t0=performance.now();
  const T={grass:tex(grassTex()),dirt:tex(dirtTex()),sand:tex(sandTex()),rock:tex(rockTex()),thatch:tex(thatchTex()),tiles:tex(tilesTex()),slate:tex(slateTex()),planks:tex(planksTex(false)),timber:tex(planksTex(true)),
@@ -91,6 +114,10 @@ A.init=function(opts){fogify=opts.fogify||fogify;
  M.matte=std({roughness:.85});M.metal=std({roughness:.38,metalness:.65});M.gold=std({roughness:.3,metalness:.8,emissive:0x2a1c00});
  M.leaf=std({roughness:.8});M.glow=fogify(new TH.MeshStandardMaterial({color:0x2a1a12,emissive:0xff7a2a,emissiveIntensity:1.4,vertexColors:true}));
  M.window=fogify(new TH.MeshStandardMaterial({color:0x2a2f38,roughness:.4,emissive:0xffb35c,emissiveIntensity:0,vertexColors:true}));
+ M.dirt=std(Object.assign(bump(T.dirt,.03),{roughness:1}));
+ if(MATS)for(const k of['thatch','tiles','slate','planks','timber','stone','plaster','cobble','soil','bark','dirt'])A.foto(M[k],k);
+ for(const k of['thatch','tiles','slate'])A.patina(M[k],.9,0);for(const k of['planks','timber','stone','plaster','bark'])A.patina(M[k],.8,.8);for(const k of['cobble','dirt','soil'])A.patina(M[k],.9,0);
+ A.patina(M.matte,.45,.35);A.patina(M.metal,.5,.3);
  A.ms=performance.now()-t0};
 
 // ---------- geometría: primitivas con UV proporcionales y fusión por material

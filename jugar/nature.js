@@ -16,7 +16,7 @@ function windy(m,amp,key){const prev=m.onBeforeCompile;m.onBeforeCompile=sh=>{pr
 #endif`)};m.customProgramCacheKey=()=>'natw'+key;return m}
 function material(part,key){const leaf=!!part.leaf,k=(leaf?'L':'B')+(part.tex||'-')+(key.startsWith('dead')?'d':'');if(matC[k])return matC[k];
  const map=tex(part.tex)||(key.startsWith('dead')?tex('NormalTree_Bark.jpg'):null);
- const o={map,roughness:leaf?.78:.95,metalness:0,color:key.startsWith('dead')?0x8a8680:0xffffff};
+ const o={map,envMapIntensity:leaf?.35:.7,roughness:leaf?.96:.95,metalness:0,color:key.startsWith('dead')?0x8a8680:0xffffff};
  if(leaf)Object.assign(o,{alphaTest:.42,side:TH.DoubleSide});
  const m=new TH.MeshStandardMaterial(o);fogify(m);if(leaf){const pv=m.onBeforeCompile;/* las hojas vistas por detrás no se oscurecen (antes salían motas negras en las copas) y dejan pasar algo de luz */m.onBeforeCompile=sh=>{pv&&pv(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',TH.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing\s*\?\s*1\.0\s*:\s*-\s*1\.0/,'1.0'))}}
  if(leaf)windy(m,/Grass|Flowers/.test(part.tex||'')?.09:.018,part.tex);else m.customProgramCacheKey=()=>'natb';
