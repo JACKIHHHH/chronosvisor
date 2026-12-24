@@ -404,7 +404,8 @@ const _cm=new TH.Matrix4(),_cq=new TH.Quaternion(),_cy=new TH.Vector3(0,1,0),_c1
 const TOOLBIT={axe:1,pick:2,hoe:3,hammer:4,basket:5};const CARRYC={food:0xc2533d,wood:0x8a5c33,gold:0xe8c24c,stone:0xa8adb2};
 function charKey(e){if(!CHR||!CHR.ok||!(CH_TYPES[e.type]||I.UUM[e.type]||e.type==='hero'))return null;const p=I.G.players[e.owner];let t=p?Math.min(8,p.age):0;if(t<2&&upOf(e))t++;const ty=I.visType?I.visType(e.type,t):e.type;if(!CH_TYPES[ty])return null;if(CH_SKIP[ty]&&CH_SKIP[ty].includes(t))return null;
  for(let k=t;k>=0;k--){const key=ty+'_'+k;if(CHR.has(key))return(e.id%3===1&&CHR.has(key+'f'))?key+'f':key}return null}
-function dropObj(o){(o.e.kind==='bld'?bldRoot:unitRoot).remove(o.g);if(o.ch){CHR.free(o.ch);o.ch=null}}
+// al desaparecer algo se libera su geometría en la GPU (si está en caché, three la vuelve a subir sola cuando haga falta)
+function dropObj(o){o.g.traverse(m=>{if(m.geometry&&(o.e.kind==='bld'||m.geometry.type==='RingGeometry')&&!m.userData.chars)m.geometry.dispose()});(o.e.kind==='bld'?bldRoot:unitRoot).remove(o.g);if(o.ch){CHR.free(o.ch);o.ch=null}}
 function charPose(o,e,dt,g,dying){const h=o.ch;const key=o.ck;const pc=(ART._&&ART._.PC||[0x2f6fd6,0xc8352a,0xe0b12a,0x8a4fcf])[e.owner%8];
  if(!g.visible){_cm.compose(_c0,_cq.identity(),_c0);CHRset(h,_cm,'idle',0,pc,0);return}
  _cq.setFromAxisAngle(_cy,g.rotation.y);_cm.compose(g.position,_cq,_c1);
