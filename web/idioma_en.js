@@ -1121,7 +1121,7 @@ anfitrión|host
 tú|you
 (tú)|(you)
 Entrenar 5|Train 5
-Versión 9.0|Version 9.0
+Versión 9.0.1|Version 9.0.1
 Editor de mapas|Map editor
 Otro mapa|Another map
 Superada|Completed
