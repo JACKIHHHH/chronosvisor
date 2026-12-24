@@ -125,7 +125,7 @@ root.__net=function(ev){try{switch(ev.type){
  }}catch(e){console.error(e)}};
 function fromClient(id,m){const p=N.peers[id];if(!p)return;
  switch(m.t){
- case'hello':{if(m.v!==9){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 8.3'});return}
+ case'hello':{if(m.v!==9){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 8.4'});return}
   if(m.spec){p.spec=true;p.slot=-1;p.pl=null;p.name=String(m.name||'Espectador').slice(0,18);(N.L.specs||(N.L.specs=[])).push(p.name);chatOut('Sistema',p.name+' mira la partida',-1);
    if(N.inGame){p.ack=N.execTurn;N.resync('spec')}else lobbyOut();return}
   if(N.inGame){const rj=m.rejoin;let pl=-1;if(rj&&N.tok)for(const k in N.tok)if(N.tok[k]===rj.tok&&+k===rj.pl)pl=+k;
@@ -142,7 +142,7 @@ function fromClient(id,m){const p=N.peers[id];if(!p)return;
  case'chat':chatOut(p.name,String(m.text||'').slice(0,160),p.pl!=null?p.pl:-1);break;
  case'pause':N.setPause(!!m.v);break}}
 function fromHost(m){switch(m.t){
- case'lobby':if(m.v!==9){emit('error','El anfitrión usa otra versión del juego: los dos necesitáis Chronosvisor 8.3');N.leave();break}N.L=m.L;N.you=m.you;emit('lobby',N.L,N.you);break;
+ case'lobby':if(m.v!==9){emit('error','El anfitrión usa otra versión del juego: los dos necesitáis Chronosvisor 8.4');N.leave();break}N.L=m.L;N.you=m.you;emit('lobby',N.L,N.you);break;
  case'refused':emit('error',m.why);N.leave();break;
  case'kicked':emit('error','El anfitrión te ha expulsado de la sala');N.leave();break;
  case'start':begin(m.cfg,m.seed);break;

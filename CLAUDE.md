@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.3** (ver `docs/ROADMAP-8.3.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **8.4** (ver `docs/ROADMAP-8.4.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -73,3 +73,10 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 - Terreno y agua: sombreadores en `buildTerrain`. Las capas se mezclan por su relieve; la orilla se moja; la espuma y las olas salen de la textura `wn`.
 - `fogify` lleva también las sombras de nubes (`uCK`). Las tropas (`chars.js`) tienen tela con relieve por derivadas.
 - Comparar siempre rendimiento antes y después (aldea, batalla de 200 y mapa gigante). La 8.3 cuesta un 10 % respecto a la 8.2.
+
+## Menú (8.4; sustituye a lo que se diga antes sobre paneles lisos y fotos de fondo)
+- Jack rechazó dos veces menús planos: parecían un formulario web. La portada es un objeto real en 3D y las pantallas, hojas de carta náutica sobre esa mesa. No volver a paneles lisos con pastillas de texto.
+- `mesa.js`: mesa de roble, aro de latón con las nueve edades y maqueta con los edificios, árboles y personas del juego. Se dibuja con `R.menuRender` (render3d.js). `Mesa.poner(edad)` gira el aro y cambia la maqueta; `Mesa.encajar(nav)` coloca título y lista; `Mesa.luz(y)` lleva la lámpara a la opción señalada. `mesa_data.js` es la textura de la madera.
+- `adorno.js`: papel (`--papel`), escudos de las ocho civilizaciones. Las pantallas son `.box` y `#mSetup`: tinta `#1a2a33`, papel `#e8e6db`, tierra `#dcc48c`, magenta `#a02a6e` y borde graduado con `border-image`.
+- `menu/mapas.webp`: miniaturas de los 13 mapas, una debajo de otra, en el orden de `MAPS`. Si se añade un mapa hay que rehacerla y ajustar los porcentajes del CSS.
+- Elegir con imagen cuando se pueda (escudo, mapa, edificio) y con regla de casillas cuando no.
