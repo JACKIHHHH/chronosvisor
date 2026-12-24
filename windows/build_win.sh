@@ -6,13 +6,14 @@ set -e
 cd "$(dirname "$0")"
 EV=44.7.0
 VER=$(grep -o 'Versión [0-9.]*' ../web/index.html | head -1 | cut -d' ' -f2)
+V3=$(echo $VER.0.0 | cut -d. -f1-3)   # 8.4 → 8.4.0 · 8.4.1 → 8.4.1
 mkdir -p cache
 fetch(){ local f=cache/electron-v$EV-$1.zip; [ -s $f ] || { echo "› Descargando Electron $EV ($1)"; curl -L --fail --retry 3 -o $f.part https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-$1.zip && mv $f.part $f; }; }
 fetch win32-x64
 
 echo "› Preparando la aplicación $VER"
 rm -rf app && mkdir -p app/web/voces app/web/musica app/web/sfx
-sed "s/\"version\": \"[^\"]*\"/\"version\": \"$VER.0\"/" package.json > app/package.json
+sed "s/\"version\": \"[^\"]*\"/\"version\": \"$V3\"/" package.json > app/package.json
 cp main.js preload.js app/
 cp ../web/index.html ../web/three.min.js ../web/game.js ../web/materiales_data.js ../web/mesa_data.js ../web/mesa.js ../web/adorno.js ../web/art.js ../web/art_eras.js ../web/art_units.js ../web/chars_data.js ../web/chars.js ../web/maps_data.js ../web/nature_data.js ../web/nature.js ../web/terrain_data.js ../web/render3d.js ../web/audio.js ../web/net.js ../web/ui.js ../web/campaign.js ../web/editor.js ../web/idioma.js ../web/idioma_en.js ../web/conquest.js ../web/logros.js ../web/carta.js ../web/cartas_data.js app/web/
 cp -R ../web/menu ../web/fuentes app/web/
@@ -37,7 +38,7 @@ mkdir -p $D/resources/app && cp -R app/ $D/resources/app/
 # icono y datos del ejecutable (resedit: JavaScript puro, sin Wine)
 npx --yes resedit-cli@3.1.1 --in $D/Chronosvisor.exe --out $D/Chronosvisor.exe --icon 1,ico/imperia.ico \
   --product-name Chronosvisor --file-description "Chronosvisor: La guerra de las eras" --company-name "Jacobo Vale" --original-filename Chronosvisor.exe --internal-name Chronosvisor \
-  --file-version $VER.0.0 --product-version $VER.0.0 --lang 1033 >/dev/null
+  --file-version $V3.0 --product-version $V3.0 --lang 1033 >/dev/null
 cat > $D/LEEME.txt <<TXT
 CHRONOSVISOR: LA GUERRA DE LAS ERAS $VER para Windows 10/11 (64 bits)
 
