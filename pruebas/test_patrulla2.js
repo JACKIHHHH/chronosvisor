@@ -6,7 +6,7 @@ for(const t of tipos){const nav=!!I.U[t].naval;const G=I.newGame({map:nav?'islas
  if(nav){let w=null;for(let r=3;r<40&&!w;r++)for(let y=-r;y<=r&&!w;y++)for(let x=-r;x<=r;x++){const X=tc.tx+x,Y=tc.ty+y;if(X<2||Y<2||X>I.MW-14||Y>=I.MH-2)continue;let ok=true;for(let k=0;k<=10;k++)if(G.ter[Y*I.MW+X+k]!==1){ok=false;break}if(ok){w=[X,Y];break}}if(!w){console.log(t,'sin agua');continue}sx=(w[0]+.5)*T;sy=(w[1]+.5)*T;dx=9*T}
  const u=I._dbg.mkUnit(t,0,sx,sy);const ok=I.exec(0,{c:'patrol',ids:[u.id],x:sx+dx,y:sy+dy});const xs=[];
  for(let i=0;i<80*15;i++){I.update(1/15);G.ev.length=0;if(i%20===0)xs.push(Math.round((u.x-sx)/T))}
- const turns=xs.filter((x,i)=>i>1&&(xs[i-1]-xs[i-2])*(x-xs[i-1])<0).length;const bien=ok&&turns>=(I.U[t].speed<40?1:2)&&u.o.t==='patrol';if(!bien)fails++;
+ const ys=xs.filter((x,i)=>i===0||x!==xs[i-1]),turns=ys.filter((x,i)=>i>1&&(ys[i-1]-ys[i-2])*(x-ys[i-1])<0).length;const bien=ok&&turns>=(I.U[t].speed<40?1:2)&&u.o.t==='patrol';if(!bien)fails++;
  console.log((bien?'ok   ':'FALLO'),t.padEnd(12),'giros',turns,'orden',u.o.t,'max',Math.max(...xs))}
 console.log(fails?'FALLOS '+fails:'TODO OK');
 // ruta de 3 puntos con Mayús

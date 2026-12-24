@@ -80,3 +80,5 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 - `adorno.js`: papel (`--papel`), escudos de las ocho civilizaciones. Las pantallas son `.box` y `#mSetup`: tinta `#1a2a33`, papel `#e8e6db`, tierra `#dcc48c`, magenta `#a02a6e` y borde graduado con `border-image`.
 - `menu/mapas.webp`: miniaturas de los 13 mapas, una debajo de otra, en el orden de `MAPS`. Si se añade un mapa hay que rehacerla y ajustar los porcentajes del CSS.
 - Elegir con imagen cuando se pueda (escudo, mapa, edificio) y con regla de casillas cuando no.
+- Al quitar objetos de una escena hay que llamar a `geometry.dispose()`: las que están en caché se vuelven a subir solas. Hasta la 8.4 cada partida dejaba decenas en la GPU (comprobar con `R._renderer().info.memory` tras varias partidas).
+- Repeticiones: `MISMAS` (game.js) lista las versiones con las mismas reglas. Si cambia la simulación, dejar solo la versión nueva; si no cambia, añadirla.

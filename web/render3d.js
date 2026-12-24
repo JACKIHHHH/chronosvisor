@@ -719,7 +719,7 @@ R.dayK=()=>dayK;
 R.resize=function(){const c=renderer.domElement;W=c.clientWidth||1;H=c.clientHeight||1;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()};
 R.build=function(G){
  MW=I.MW;MH=I.MH;mapU.value.set(MW,MH);
- if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&!o.userData.chars)o.dispose()})}
+ if(world){scene.remove(world);world.traverse(o=>{if(o.isInstancedMesh&&!o.userData.chars)o.dispose();if(o.geometry)o.geometry.dispose()})/* las geometrías en caché se vuelven a subir solas; sin esto cada partida dejaba decenas en la GPU */}
  objs.clear();resInst.clear();instMeshes.length=0;fx.length=0;rubble.length=0;arrowPool=[];stonePool=[];selSet=new Set();R.setGhost(null);rallyObj=null;
  for(const k in PPOOL)delete PPOOL[k];scorch.length=0;trans.length=0;world=new TH.Group();scene.add(world);arrowPool=[];stonePool=[];javPool=[];axePool=[];unitRoot=new TH.Group();bldRoot=new TH.Group();fxRoot=new TH.Group();resRoot=new TH.Group();world.add(unitRoot,bldRoot,fxRoot,resRoot);if(CHR)CHR.init(world);
  buildTerrain(G);buildResources(G);buildDecor(G);

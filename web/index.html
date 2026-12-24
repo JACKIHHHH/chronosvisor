@@ -367,7 +367,7 @@ body.inmenu .screen{background:none;-webkit-backdrop-filter:none;backdrop-filter
 .mnav hr{width:230px;height:1px;border:0;background:rgba(236,214,164,.2);margin:14px 0 12px}
 .mb{display:flex;align-items:baseline;gap:14px;width:100%;padding:3px 0;border:0;background:none;color:#e4d2a4;font:400 39px/1.12 Forum,Georgia,serif;text-align:left;cursor:pointer;text-shadow:0 -1px 1px rgba(0,0,0,.85),0 1px 0 rgba(255,226,160,.16)}.mb[hidden]{display:none}
 .mb small{font:400 17px/1.2 Archivo,system-ui,sans-serif;color:#b9a57c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mb.min{font-size:26px;padding:3px 0;color:#c9b689}
+.mnav.corta .mb small{display:none}.mb.min{font-size:26px;padding:3px 0;color:#c9b689}
 .mb:hover,.mb.hv,.mb:focus-visible{color:#fff6dc;outline:none;text-shadow:0 0 18px rgba(255,205,120,.55),0 -1px 1px rgba(0,0,0,.7)}.mb:hover small,.mb.hv small,.mb:focus-visible small{color:#f0dcae}
 #mTitle .ver{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px;color:#a8946c}
 #menu.fade{animation:mfade .3s ease forwards}@keyframes mfade{to{opacity:0}}
@@ -495,7 +495,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
    <button class="mb min" data-go="how"><span>Controles</span></button>
    <button class="mb min quit" data-go="quit" id="mQuit"><span>Salir</span></button>
   </nav>
-  <div class="ver">Versión 8.4</div>
+  <div class="ver">Versión 8.4.1</div>
  </div>
  <div class="card" id="mSetup" hidden>
   <h2>Nueva partida</h2>

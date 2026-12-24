@@ -487,7 +487,7 @@ function menuStage(st){$('mTitle').hidden=st!=='title';$('mSetup').hidden=st!=='
 const Mesa=window.ChronoMesa;function encajar(){if(Mesa&&Mesa.ok&&mode==='menu')Mesa.encajar($('mTitle').hidden?null:document.querySelector('#menu .mnav'))}
 function quitApp(){try{window.webkit.messageHandlers.nativeApp.postMessage({cmd:'quit'})}catch(e){window.close()}}
 function showMenu(){if(G&&mode==='play'&&!G.over)autoSave();menuStage('title');AU.scene('menu');AU.ambient(null);lastAuto().then(r=>{const b=$('mCont');if(!b)return;b.hidden=!r;if(r)b.querySelector('small').textContent=CIVS[r.m.civ].name+' · '+AGES[r.m.age]+' · '+fmtT(r.m.t)});if(cine){cine=null;R.reveal=false;document.body.classList.remove('cine');$('cine').classList.remove('on');$('cine').hidden=true}if(Net&&Net.role)Net.leave();mode='menu';paused=false;tut.on=false;$('tut').hidden=true;$('hud').hidden=true;hideScreens();$('menu').hidden=false;$('tip').hidden=true;
- if(!G||!G.menuDemo){G=I.newGame({map:'continental',size:'small',nAI:1,diff:'normal',civ:cfg.civ},Math.floor(Math.random()*1e9));G.menuDemo=true;MW=I.MW;MH=I.MH;G.vis.fill(1);G.exp.fill(1);R.build(G);R.view.tdist=R.view.dist=21}if(Mesa&&Mesa.ok){Mesa.entrar();encajar()}sel=[];R.setSelection([]);R.setGhost(null)}
+ if(!G||!G.menuDemo){G=I.newGame({map:'continental',size:'small',nAI:1,diff:'normal',civ:cfg.civ},Math.floor(Math.random()*1e9));G.menuDemo=true;MW=I.MW;MH=I.MH;G.vis.fill(1);G.exp.fill(1);R.build(G);R.view.tdist=R.view.dist=21}if(Mesa&&Mesa.ok){Mesa.entrar();encajar()}sel=[];drawOverlay();R.setSelection([]);R.setGhost(null)}
 // ---------- 8.0: perfil y logros
 const LG=window.CHRONO_LOGROS;let achQ=[],achBusy=false;
 const achOK=()=>LG&&G&&mode==='play'&&!G.replay&&!G.spectate&&!G.cfg.tutorial&&!G.menuDemo;
@@ -576,7 +576,7 @@ async function recSave(){if(!REC||!G||REC.saved)return;REC.saved=true;const p=G.
 let RP=null;
 function replayCmds(){const r=G.replay;while(r.i<r.cmds.length&&r.cmds[r.i][0]<=r.tick){const [,pl,c]=r.cmds[r.i++];try{I.exec(pl,c)}catch(e){}}r.tick++}
 async function playReplay(n){const data=await Store.read('replay'+n);if(!data){toast('No hay repetición',true);return}let rec;try{rec=JSON.parse(data)}catch(e){toast('Repetición dañada',true);return}
- if(rec.ver!==I.VER){toast('Esta repetición es de otra versión del juego y ya no se puede reproducir',true);showMenu();return}
+ if(!I.repVale(rec)){toast('Esta repetición es de otra versión del juego y ya no se puede reproducir',true);showMenu();return}
  AU.init();G=rec.snap?I.deserialize(rec.snap):I.newGame(rec.cfg,rec.seed);G.mp=false;G.replay={cmds:rec.cmds,i:0,tick:0,len:rec.tick};I.setMe(rec.me||0);REC=null;R.build(G);setupHUD();tut.on=false;showTut();speed=2;$('spd').textContent='2×';
  const tc=G.bl.find(e=>e.owner===ME()&&e.type==='tc');if(tc)R.centerOn(tc.x/T,tc.y/T);setSel([]);$('replayBar').hidden=false;renderReplayBar();toast('Repetición: no puedes dar órdenes. Cambia de jugador para ver su niebla.')}
 function renderReplayBar(){if(G&&G.spectate&&!G.replay){$('replayBar').hidden=false;$('replayBar').innerHTML=`<b>Espectador</b><select id="rpMe">${G.players.map(p=>`<option value="${p.i}"${p.i===ME()?' selected':''}>Ver a ${esc(G.players[p.i].name)}</option>`).join('')}</select><button class="ib" id="rpExit">Salir</button>`;return}

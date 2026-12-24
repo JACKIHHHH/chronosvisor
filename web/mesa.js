@@ -49,6 +49,7 @@ const PLAN=[['tc',-.5,-.7],['house',-4.0,1.0],['house',-3.2,3.6],['house',-.9,4.
 const PER_A=['villager_0','villager_0f','villager_0','villager_0','villager_4','villager_4f','villager_6','villager_6f','villager_8f'];
 const RONDA=[[-2.2,1.5,.9,3.3],[.9,1.9,1.1,-2.6],[-2.4,-2.6,1.0,2.8],[1.0,2.4,.6,2.2],[3.0,-1.4,.9,-3.1],[-1.6,2.4,1.4,-3.6],[.3,-2.4,.5,2.1]];
 const fac=e=>e<0?0:e>1?1:e*e*(3-2*e);
+const fuera=p=>{dio.remove(p);p.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})};
 function levantar(a,ya){for(const o of obras)if(o.fin==null){o.fin=T+(o.i*.05);}
  PLAN.forEach(([t,x,z],i)=>{const g=K.buildModel(t,0,null,a);if(g.userData.crop)g.userData.crop.count=169;const p=new TH.Group();g.rotation.y=-Math.PI/4+(t==='house'?(i%3-1)*.22:0);if(t==='dock')g.rotation.y=-Math.PI/4;p.add(g);p.position.set(x,0,z);p.userData.y=t==='dock'?-.16:Math.max(-.05,alt(x,z));dio.add(p);obras.push({p,i,ini:ya?-9:T+.55+i*.07,fin:null})});
  {const s=K.unitModel('galley',0,false,a);if(s.userData.parts&&s.userData.parts.ring)s.remove(s.userData.parts.ring);const p=new TH.Group();p.add(s);p.position.set(5.0,0,4.35);p.rotation.y=.5;p.userData.y=-.1;p.userData.nave=1;dio.add(p);obras.push({p,i:9,ini:ya?-9:T+1.2,fin:null})}
@@ -95,8 +96,8 @@ M.init=function(){if(M.ok)return true;try{sc=new TH.Scene();sc.background=new TH
   agua=new TH.Mesh(new TH.CircleGeometry(RD,64).rotateX(-Math.PI/2),new TH.MeshStandardMaterial({color:0x0a3a48,roughness:.16,metalness:0,transparent:true,opacity:.86,normalMap:ART.T.wn.clone(),normalScale:new TH.Vector2(.5,.5),envMapIntensity:.55}));agua.material.normalMap.needsUpdate=true;agua.material.normalMap.repeat.set(4,4);agua.position.y=-.17;dio.add(agua);
   gentRoot=new TH.Group();dio.add(gentRoot);arboles();M.ok=true;M.entrar()}catch(e){console.error('mesa',e);M.ok=false}return M.ok};
 // al volver al menú tras una partida las instancias de personas son otras: se piden de nuevo
-M.entrar=function(){if(!M.ok)return;if(CHR)CHR.init(gentRoot);gente=[];for(const o of obras)dio.remove(o.p);obras=[];levantar(M.age,true);giro=giroD=-M.age*SEC};
-M.poner=function(a){a=((a%9)+9)%9;if(!M.ok||a===M.age)return;let d=a-M.age;if(d>4)d-=9;if(d<-4)d+=9;giroD-=d*SEC;M.age=a;levantar(a,false);M.cambio&&M.cambio(a)};
+M.entrar=function(){if(!M.ok)return;if(CHR)CHR.init(gentRoot);gente=[];for(const o of obras)fuera(o.p);obras=[];levantar(M.age,true);giro=giroD=-M.age*SEC};
+M.poner=function(a){if(!Number.isFinite(a))return;a=((a%9)+9)%9;if(!M.ok||a===M.age)return;let d=a-M.age;if(d>4)d-=9;if(d<-4)d+=9;giroD-=d*SEC;M.age=a;levantar(a,false);M.cambio&&M.cambio(a)};
 // ---- cámara y encaje del texto sobre la mesa
 const v=new TH.Vector3(),ray=new TH.Raycaster(),pl=new TH.Plane(new TH.Vector3(0,1,0),0);
 const aMesa=(sx,sy,y)=>{ray.setFromCamera({x:sx/W*2-1,y:1-sy/H*2},cam);pl.constant=-(y||0);return ray.ray.intersectPlane(pl,v)?v.clone():null};
@@ -107,7 +108,7 @@ let navR=null;
 M.encajar=function(nav){if(!M.ok)return;const vert=encuadre(),mx=Math.max(vert?W*.07:W*.042,18);
  // el rótulo se planta paralelo a la pantalla, a media distancia; la lista es texto normal encima de la mesa
  {const d=14,k=2*d*Math.tan(cam.fov*Math.PI/360)/H,lw=(vert?W*.62:Math.min(W*.30,H*.56)),y=vert?H*.555:H*.075;for(const q of monedas)q.visible=!vert;const dir=(sx,sy)=>{ray.setFromCamera({x:sx/W*2-1,y:1-sy/H*2},cam);const f=cam.getWorldDirection(new TH.Vector3());return ray.ray.at(d/ray.ray.direction.dot(f),new TH.Vector3())};letrero.position.copy(dir(mx-3,y));letrero.quaternion.copy(cam.quaternion);letrero.scale.setScalar(lw*k)}
- if(!nav)return;nav.style.left=mx+'px';const y0=(vert?H*.555+W*.62*.27:H*.075+Math.min(W*.30,H*.56)*.27),h=nav.offsetHeight,libre=H-y0-H*.035,e=Math.min(1,libre/h);nav.style.top=y0+'px';nav.style.transform=`scale(${e.toFixed(3)})`;
+ if(!nav)return;nav.style.left=mx+'px';const y0=(vert?H*.555+W*.62*.27:H*.075+Math.min(W*.30,H*.56)*.27),h=nav.offsetHeight,libre=H-y0-H*.035,e=Math.min(1,libre/h);nav.style.top=y0+'px';nav.style.transform=`scale(${e.toFixed(3)})`;{const libreX=(vert?W*.86:W*.325-mx)/e,an=Math.min(430,libreX);nav.style.width=an+'px';nav.classList.toggle('corta',an<395)}
  navR={mx,y0,e,h,w:nav.offsetWidth};M.luz(null)};
 M.luz=function(y){if(!navR)return;const {mx,y0,e,h}=navR,p=aMesa(mx+W*.09,y0+(y==null?h*.4:y)*e);if(p)lampD.set(p.x,p.z,y==null?8.5:4.6)};
 M.edadEn=function(sx,sy){if(!M.ok)return-1;const p=aMesa(sx,sy,.72);if(!p)return-1;const r=Math.hypot(p.x,p.z);if(r<7.2||r>9.5)return-1;let a=Math.atan2(p.x,p.z)-giro;a=((a%TAU)+TAU)%TAU;return Math.floor(((a+SEC/2)%TAU)/SEC)};
@@ -115,7 +116,7 @@ const m4=new TH.Matrix4(),q4=new TH.Quaternion(),e4=new TH.Euler(),s4=new TH.Vec
 M.titulo=true;
 M.dibujar=function(dt){if(!M.ok)return;letrero.visible=M.titulo;T+=dt;ART.timeU.value+=dt;giro+=(giroD-giro)*Math.min(1,dt*2.6);aro.rotation.y=giro-SEC/2;mando.rotation.y=-giro*3;sway=Math.sin(T*.11)*.10;dio.rotation.y=sway;
  lampU.value.x+=(lampD.x-lampU.value.x)*Math.min(1,dt*6);lampU.value.y+=(lampD.y-lampU.value.y)*Math.min(1,dt*6);lampU.value.z+=(lampD.z-lampU.value.z)*Math.min(1,dt*6);
- for(let i=obras.length-1;i>=0;i--){const o=obras[i],p=o.p;let y;if(o.fin!=null){const k=(T-o.fin)/.55;if(k>=1){dio.remove(p);obras.splice(i,1);continue}y=-5.2*fac(k)*fac(k)}else{const k=(T-o.ini)/.85;y=k<0?-5.2:k>=1?0:-5.2*(1-fac(k))**2}p.visible=y>-5.1;p.position.y=p.userData.y+y+(p.userData.nave?Math.sin(T*1.3)*.02:0);if(p.userData.nave)p.rotation.z=Math.sin(T*.9)*.03}
+ for(let i=obras.length-1;i>=0;i--){const o=obras[i],p=o.p;let y;if(o.fin!=null){const k=(T-o.fin)/.55;if(k>=1){fuera(p);obras.splice(i,1);continue}y=-5.2*fac(k)*fac(k)}else{const k=(T-o.ini)/.85;y=k<0?-5.2:k>=1?0:-5.2*(1-fac(k))**2}p.visible=y>-5.1;p.position.y=p.userData.y+y+(p.userData.nave?Math.sin(T*1.3)*.02:0);if(p.userData.nave)p.rotation.z=Math.sin(T*.9)*.03}
  if(paveT.value!==paveN||paveD<paveK.value){paveK.value=Math.max(0,paveK.value-dt*2.4);if(paveK.value<=0||paveD===0&&paveK.value===0)paveT.value=paveN}else paveK.value=Math.min(paveD,paveK.value+dt*1.6);
  agua.material.normalMap.offset.set(T*.012,T*.008);
  for(const g of gente){const [cx,cz,r,w]=g.r,par=((T*.21+g.i*.37)%1)>.72;g.a=(g.a==null?g.i*1.7:g.a)+(par?0:dt*.42/r*Math.sign(w));const a=g.a,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;p4.set(x,Math.max(alt(x,z),0),z);const u=Math.sign(w),dir=-Math.atan2(Math.cos(a)*u,-Math.sin(a)*u);e4.set(0,dir,0);q4.setFromEuler(e4);m4.compose(p4,q4,s4);const clip=par?'idle':'walk';const L=CHR.clipLen(g.k,clip)||1;CHR.set(g.h,m4,clip,(T*1.05+g.i)%L,0x3f6fc4,0)}
