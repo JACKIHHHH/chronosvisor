@@ -9,3 +9,5 @@
 **Más detalle.** Trigales tupidos, tropas con aspecto de tela y árboles con el color de las hojas corregido. Los bancos de peces nadan.
 
 Si tu equipo va justo, baja la calidad gráfica en Opciones. Las partidas guardadas se conservan, y en red puedes jugar con quien tenga la 8.1 o la 8.2.
+
+También: los árboles de cada misión corresponden al lugar histórico (Lindisfarne ya no tiene palmeras).

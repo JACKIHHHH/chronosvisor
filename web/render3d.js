@@ -207,10 +207,10 @@ function buildTerrain(G){
   float od=max(max(-vWUv.x,vWUv.x-1.)*uMap2.x,max(-vWUv.y,vWUv.y-1.)*uMap2.y);diffuseColor.rgb*=1.-.8*smoothstep(0.,6.,od);
   diffuseColor.a=mix(mix(.84,.46,seaK),.96,smoothstep(0.,.42,dp))+fo*.4;`)
    .replace('#include <normal_fragment_maps>',`{vec2 q=vWUv*uMap2;vec3 a=texture2D(normalMap,q*.21+vec2(uTime*.011,uTime*.007)).xyz,b=texture2D(normalMap,q.yx*.47+vec2(-uTime*.017,uTime*.012)).xyz,c=texture2D(normalMap,q*1.25+vec2(uTime*.03,-uTime*.022)).xyz;
-    vec2 wv=((a.xy-.5)*2.4+(b.xy-.5)*1.9+(c.xy-.5)*1.3)*mix(.5,1.,seaK);normal=normalize((viewMatrix*vec4(normalize(vec3(wv.x,1.,wv.y)),0.)).xyz);}`)
+    vec2 wv=((a.xy-.5)*2.4+(b.xy-.5)*1.9+(c.xy-.5)*1.3)*mix(.42,.74,seaK);normal=normalize((viewMatrix*vec4(normalize(vec3(wv.x,1.,wv.y)),0.)).xyz);}`)
    // el destello del sol se comprime: sin esto cada ola pasa el umbral del resplandor y el mar se llena de puntos blancos
-   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{vec3 ds=reflectedLight.directSpecular;reflectedLight.directSpecular=ds*.42/(.42+max(ds.r,max(ds.g,ds.b)));}')};
- waterMat.customProgramCacheKey=()=>'water9';
+   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{vec3 ds=reflectedLight.directSpecular;reflectedLight.directSpecular=ds*.15/(.34+max(ds.r,max(ds.g,ds.b)));}')};
+ waterMat.customProgramCacheKey=()=>'water10';
  {const wseg=2,WG=20,ww=(MW+2*WG)*wseg+1,wh=(MH+2*WG)*wseg+1;const P=[],F=[],FL=[],IX=[];const vid=new Int32Array(ww*wh).fill(-1);const near=new Uint8Array(n);
   for(let i=0;i<n;i++)if(G.ter[i]===1||G.ter[i]===2){const x=i%MW,y=(i/MW)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<MW&&yy<MH)near[yy*MW+xx]=1}}
   // caída del agua por casilla: desnivel con las casillas de agua vecinas (solo ríos; el mar no tiene saltos)
@@ -266,7 +266,9 @@ function buildDecorNat(G){let s=77;const rr=()=>{s=(s*16807)%2147483647;return s
 const natChunks=[];
 // contexto del bioma por casilla para elegir especie
 function natCtx(G){const RC=WI&&WI.RC,mapId=G.cfg&&G.cfg.map;let hmax=0;if(G.hgt)for(let i=0;i<MW*MH;i++)hmax=Math.max(hmax,G.hgt[i]);
- const lat=y=>RC?NAT.latAt(G.real,y,MH):mapId==='arabia'?29:mapId==='islas'?19:mapId==='bosque'?52:46;
+ // en la campaña manda la latitud del lugar histórico: nada de palmeras en Lindisfarne
+ const cN=root.CHRONO_CARTA&&G.cfg&&G.cfg.scn&&root.CHRONO_CARTA.N[G.cfg.scn],cLat=cN?cN.o[1]:null;
+ const lat=y=>RC?NAT.latAt(G.real,y,MH):cLat!=null?cLat:mapId==='arabia'?29:mapId==='islas'?19:mapId==='bosque'?52:46;
  const f=(x,y,u)=>{const i=y*MW+x;return{lat:lat(y),el:RC?RC.el[i]:0,r:RC?RC.col[i*3]:null,g:RC?RC.col[i*3+1]:null,b:RC?RC.col[i*3+2]:null,hi:G.hgt&&hmax>.5?G.hgt[i]/hmax:0,coast:WI?WI.seaD[i]:99,arid:mapId==='arabia'?.75:TR?TR.aridT[i]:0,patch:ART.fbm(x/13,y/13,313,2),u}};
  f.aridAt=(x,y)=>TR?Math.min(1,TR.aridT[y*MW+x]):0;return f}
 // instancias por (especie, trozo); los recursos se registran para poder talarlos y los decorativos no
