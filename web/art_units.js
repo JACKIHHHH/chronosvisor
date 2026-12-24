@@ -23,7 +23,7 @@ float un3(vec3 x){return texture(uV3,x*.03125).r;}
  m.customProgramCacheKey=()=>pk+'usado'+(ship?1:0);return UM[k]=m}
 const km=(mat)=>(mat==='steel'||mat==='poly'||mat==='panel'||mat==='camo')?used(mat==='camo'?'steel':mat,SHIP):M[mat]||M.matte;
 // materiales de un vehículo destruido: el mismo modelo, quemado
-A.quemar=function(g){if(!A._cq){A._cq=A._.std({color:0x2a2521,roughness:.97});A.patina(A._cq,.9,.3)}g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshBasicMaterial&&!o.userData.nq)o.material=A._cq})};
+A.quemar=function(g){if(!A._cq){A._cq=A._.std({color:0x6e6257,roughness:.97});A.patina(A._cq,.9,.3)}g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshBasicMaterial&&!o.userData.nq)o.material=A._cq})};
 // piezas finas que no aportan sombra visible: cada una costaba un dibujado más en la pasada de sombras
 const NOSH={glass:1,neon:1,cloth:1,paint:1,rubber:1,window:1};
 function mesh(build){const k=new Kit();build(k);const g=new TH.Group();const gs=k.geos();for(const m in gs){const me=new TH.Mesh(gs[m],km(m));me.castShadow=!NOSH[m];me.receiveShadow=true;g.add(me)}return g}
