@@ -69,6 +69,7 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 ## Gráficos (8.3)
 - `materiales_data.js` (generado con `tools/pack_materiales.py`, texturas CC0 de Poly Haven): color, relieve y rugosidad. `ART.foto(material,clave)` los aplica sobre los materiales de `art.js` y `art_eras.js`; `SEL` fija repetición y color medio.
 - `ART.patina` añade manchas, desgaste y humedad en el zócalo con ruido 3D compartido (`ART.ruido3`, textura de 32³: no calcular ruido por píxel, cuesta fps).
+- `ART.listo()` espera a que las imágenes estén descodificadas; `ui.js` lo aguarda antes de dibujar los iconos (se guardan una sola vez y saldrían negros).
 - Terreno y agua: sombreadores en `buildTerrain`. Las capas se mezclan por su relieve; la orilla se moja; la espuma y las olas salen de la textura `wn`.
 - `fogify` lleva también las sombras de nubes (`uCK`). Las tropas (`chars.js`) tienen tela con relieve por derivadas.
 - Comparar siempre rendimiento antes y después (aldea, batalla de 200 y mapa gigante). La 8.3 cuesta un 10 % respecto a la 8.2.

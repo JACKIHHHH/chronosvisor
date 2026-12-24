@@ -81,7 +81,12 @@ const M={};A.M=M;
 function std(o){return fogify(new TH.MeshStandardMaterial(Object.assign({roughness:.9,metalness:0,vertexColors:true},o)))}
 // 8.3: sustituye las texturas pintadas por materiales fotografiados (materiales_data.js) en cuanto se descodifican
 const MATS=root.CHRONO_MATERIALES||null;
-function foto(uri,lin,rep){const t=new TH.TextureLoader().load(uri);t.colorSpace=lin?TH.NoColorSpace:TH.SRGBColorSpace;t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=8;if(rep&&rep!==1)t.repeat.set(rep,rep);return t}
+// una sola imagen por material aunque la usen varios; A.listo() espera a que estén todas (los iconos se dibujan una vez y saldrían negros)
+const FT={},FTP=[];
+function foto(uri,lin,rep){let b=FT[uri];if(!b){b=FT[uri]={src:null,ts:[]};const im=new Image();FTP.push(new Promise(ok=>{im.onload=()=>{for(const t of b.ts){t.source.data=im;t.needsUpdate=true}ok()};im.onerror=ok}));im.src=uri}
+ const t=new TH.Texture();if(b.src)t.source=b.src;else b.src=t.source;b.ts.push(t);if(t.source.data)t.needsUpdate=true;
+ t.colorSpace=lin?TH.NoColorSpace:TH.SRGBColorSpace;t.wrapS=t.wrapT=TH.RepeatWrapping;t.anisotropy=8;if(rep&&rep!==1)t.repeat.set(rep,rep);return t}
+A.listo=()=>Promise.race([Promise.all(FTP),new Promise(ok=>setTimeout(ok,20000))]);
 A.foto=function(m,k,o){const D=MATS&&MATS[k];if(!D||!m)return;o=o||{};const rep=o.rep||D.rep;m.map=foto(D.c,false,rep);m.bumpMap=null;m.normalMap=foto(D.n,true,rep);m.normalScale=new TH.Vector2(1,1).multiplyScalar(D.ns*(o.ns||1));
  if(D.r){m.roughnessMap=foto(D.r,true,rep);m.roughness=o.rough||1}m.needsUpdate=true};
 A.fotoTex=(k,n)=>{const D=MATS&&MATS[k];return D&&D[n||'c']?foto(D[n||'c'],n==='n'):null};
