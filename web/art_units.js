@@ -26,10 +26,12 @@ const km=(mat)=>(mat==='steel'||mat==='poly'||mat==='panel'||mat==='camo')?used(
 A.quemar=function(g){if(!A._cq){A._cq=A._.std({color:0x6e6257,roughness:.97});A.patina(A._cq,.9,.3)}g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshBasicMaterial&&!o.userData.nq)o.material=A._cq})};
 // piezas finas que no aportan sombra visible: cada una costaba un dibujado más en la pasada de sombras
 const NOSH={glass:1,neon:1,cloth:1,paint:1,rubber:1,window:1};
-function mesh(build){const k=new Kit();build(k);const g=new TH.Group();const gs=k.geos();for(const m in gs){const me=new TH.Mesh(gs[m],km(m));me.castShadow=!NOSH[m];me.receiveShadow=true;g.add(me)}return g}
+// 9.0: la geometría de cada vehículo (tipo, dueño y edad) se construye una vez y la comparten todos los iguales: crear tropas no da tirones ni deja geometrías huérfanas
+const GEO=new Map();let CK=null,CN=0;
+function mesh(build){let gs=null;const ck=CK&&CK+'#'+CN++;if(ck)gs=GEO.get(ck);if(!gs){const k=new Kit();build(k);gs=k.geos();if(ck)GEO.set(ck,gs)}const g=new TH.Group();for(const m in gs){const me=new TH.Mesh(gs[m],km(m));me.castShadow=!NOSH[m];me.receiveShadow=true;g.add(me)}return g}
 function pivot(x,y,z){const g=new TH.Group();g.position.set(x,y,z);return g}
 const cache=new Map();
-function cached(key,build){let g=cache.get(key);if(!g){g=mesh(build);cache.set(key,g)}return g.clone()}
+function cached(key,build){let g=cache.get(key);if(!g){const c=CK;CK=null;g=mesh(build);CK=c;cache.set(key,g)}return g.clone()}
 // ---------- piezas
 function tireK(k,r,w){k.add(new TH.CylinderGeometry(r,r,w*.72,18).rotateX(Math.PI/2),'rubber',TIRE,0,0,0);k.add(new TH.CylinderGeometry(r*.9,r*.9,w,18).rotateX(Math.PI/2),'rubber',0x232323,0,0,0);
  for(let a=0;a<14;a++){const an=a/14*6.283;k.add(box(r*.13,r*.2,w*.86),'rubber',0x151515,Math.cos(an)*r*.97,Math.sin(an)*r*.97,0,0,0,an)}
@@ -434,7 +436,7 @@ A.heroMark=function(g,o,age){const pc=PC[o%8];const f=mesh(k=>{k.add(cyl(.014,.0
 // qué edad concreta usa cada tipo (null = modelo clásico)
 const STEPS={heli:[0,7,8],airlift:[0,6,7,8],carrier:[0,6,7,8],fighter:[5,6,7,8],bomber:[5,6,7,8],aagun:[5,6,7,8],sub:[5,6,7,8],battleship:[5,6,7,8],scout:[5,6,7,8],knight:[5,6,7,8],ram:[3,4,5,6,7,8],mangonel:[3,4,5,6,7,8],trade:[3,4,5,7,8],galley:[0,3,4,5,6,7,8],transport:[0,3,4,5,7],fishship:[0,4,5,7]};
 A.unitEraTier=function(type,age){const s=STEPS[type];if(!s)return null;let t=null;for(const v of s)if(age>=v)t=v;return t};
-A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)return null;const g=new TH.Group(),body=new TH.Group();g.add(body);const parts={body};const pc=PC[o%8];SHIP=/^(galley|transport|fishship|carrier|sub|battleship)$/.test(type)?1:0;
+A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)return null;const g=new TH.Group(),body=new TH.Group();g.add(body);const parts={body};const pc=PC[o%8];CK=type+'|'+o+'|'+tier;CN=0;SHIP=/^(galley|transport|fishship|carrier|sub|battleship)$/.test(type)?1:0;
  switch(type){
  case'scout':if(tier===5)jeep(parts,pc,false);else if(tier===6)recon(parts,pc);else if(tier===7)drone(parts,pc);else hoverTank(parts,pc,false);break;
  case'knight':if(tier===8)mechFallback(parts,pc);else tank(parts,pc,tier);break;
@@ -449,7 +451,7 @@ A.unitEra=function(type,o,age){const tier=A.unitEraTier(type,age);if(tier==null)
  case'aagun':aaGun(parts,pc,tier);break;
  case'sub':subK(parts,pc,tier);break;
  case'battleship':battleship(parts,pc,tier);break;
- default:shipEra(parts,pc,type,tier)}SHIP=0;
+ default:shipEra(parts,pc,type,tier)}SHIP=0;CK=null;
  const ring=new TH.Mesh(new TH.RingGeometry(.3,.37,32).rotateX(-Math.PI/2),new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false}));ring.position.y=.03;ring.visible=false;ring.renderOrder=2;g.add(ring);parts.ring=ring;
  ring.scale.setScalar(type==='carrier'?3.3:type==='airlift'?2.4:type==='battleship'?3:type==='galley'||type==='transport'||type==='sub'||type==='bomber'?2.3:type==='fishship'||type==='fighter'||type==='heli'?1.7:1.6);
  g.userData.parts=parts;g.userData.era=tier;return g};
