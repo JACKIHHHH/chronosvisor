@@ -480,14 +480,16 @@ function startMP(c,seed){AU.init();G=I.newGame(c,seed);if(c.spec)G.spectate=true
 function pause(){if(mode!=='play'||G.over)return;if(!mp())paused=true;tipCmd=null;$('pause').hidden=false;$('tip').hidden=true;$('pauseEye').textContent=mp()?'Menú · la partida sigue en marcha':'Partida en pausa';$('mpPause').textContent=Net.paused?'Reanudar para todos':'Pausar para todos'}
 function resume(){paused=false;$('pause').hidden=true}
 // en el menú (y sus pantallas: multijugador, opciones, sala…) se ve la ilustración y no se dibuja el 3D
-const menuArt=()=>{const im=mode==='menu',it=im&&!$('menu').hidden&&!$('mTitle').hidden,b=document.body.classList;if(b.contains('inmenu')!==im)b.toggle('inmenu',im);if(b.contains('intitle')!==it)b.toggle('intitle',it);const ho=im&&!!document.querySelector('.screen:not(#menu):not([hidden])');if(b.contains('hoja')!==ho)b.toggle('hoja',ho);if(Mesa)Mesa.titulo=it&&!ho;return im};
+const menuArt=()=>{const im=mode==='menu',it=im&&!$('menu').hidden&&!$('mTitle').hidden,b=document.body.classList;if(b.contains('inmenu')!==im)b.toggle('inmenu',im);if(b.contains('intitle')!==it)b.toggle('intitle',it);const ho=im&&!!document.querySelector('.screen:not(#menu):not([hidden])');if(b.contains('hoja')!==ho)b.toggle('hoja',ho);return im};
 // fondo del menú: la misma aldea en las nueve edades, dibujada con el motor del juego
-function menuStage(st){$('mTitle').hidden=st!=='title';$('mSetup').hidden=st!=='setup';$('menu').classList.remove('fade');$('menu').classList.toggle('insetup',st==='setup');encajar()}
-// 8.4: el menú es una mesa en 3D (mesa.js); los textos se apoyan en ella con la misma perspectiva
-const Mesa=window.ChronoMesa;function encajar(){if(Mesa&&Mesa.ok&&mode==='menu')Mesa.encajar($('mTitle').hidden?null:document.querySelector('#menu .mnav'))}
+// fondo de la portada: la misma aldea en las nueve edades, capturada del juego
+let artI=-1,artT=0;const artQ=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function artNext(){const b=$('menubg');artI=(artI+1)%9;const im=new Image();im.alt='';im.src='menu/'+artI+'.webp';const i=artI;(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{const old=[...b.querySelectorAll('img')];b.insertBefore(im,$('menuera'));void im.offsetWidth;im.classList.add('on');$('menuera').textContent=AGES[i];setTimeout(()=>old.forEach(o=>o.remove()),1800)})}
+setInterval(()=>{if(mode==='menu'&&!document.hidden&&!artQ&&performance.now()-artT>9000&&$('menubg').offsetWidth){artT=performance.now();artNext()}},1000);
+function menuStage(st){$('mTitle').hidden=st!=='title';$('mSetup').hidden=st!=='setup';$('menu').classList.remove('fade');$('menu').classList.toggle('insetup',st==='setup');if(artI<0){artT=performance.now();artNext()}}
 function quitApp(){try{window.webkit.messageHandlers.nativeApp.postMessage({cmd:'quit'})}catch(e){window.close()}}
 function showMenu(){if(G&&mode==='play'&&!G.over)autoSave();menuStage('title');AU.scene('menu');AU.ambient(null);lastAuto().then(r=>{const b=$('mCont');if(!b)return;b.hidden=!r;if(r)b.querySelector('small').textContent=CIVS[r.m.civ].name+' · '+AGES[r.m.age]+' · '+fmtT(r.m.t)});if(cine){cine=null;R.reveal=false;document.body.classList.remove('cine');$('cine').classList.remove('on');$('cine').hidden=true}if(Net&&Net.role)Net.leave();mode='menu';paused=false;tut.on=false;$('tut').hidden=true;$('hud').hidden=true;hideScreens();$('menu').hidden=false;$('tip').hidden=true;
- if(!G||!G.menuDemo){G=I.newGame({map:'continental',size:'small',nAI:1,diff:'normal',civ:cfg.civ},Math.floor(Math.random()*1e9));G.menuDemo=true;MW=I.MW;MH=I.MH;G.vis.fill(1);G.exp.fill(1);R.build(G);R.view.tdist=R.view.dist=21}if(Mesa&&Mesa.ok){Mesa.entrar();encajar()}sel=[];drawOverlay();R.setSelection([]);R.setGhost(null)}
+ if(!G||!G.menuDemo){G=I.newGame({map:'continental',size:'small',nAI:1,diff:'normal',civ:cfg.civ},Math.floor(Math.random()*1e9));G.menuDemo=true;MW=I.MW;MH=I.MH;G.vis.fill(1);G.exp.fill(1);R.build(G);R.view.tdist=R.view.dist=21}sel=[];drawOverlay();R.setSelection([]);R.setGhost(null)}
 // ---------- 8.0: perfil y logros
 const LG=window.CHRONO_LOGROS;let achQ=[],achBusy=false;
 const achOK=()=>LG&&G&&mode==='play'&&!G.replay&&!G.spectate&&!G.cfg.tutorial&&!G.menuDemo;
@@ -774,12 +776,8 @@ $('start').onclick=()=>{AU.init();sfx('click');$('menu').classList.add('fade');s
   if(g==='cont'){lastAuto().then(r=>{if(r)loadSlot(r.n)});return}
   if(g==='play'){menuStage('setup');preview(!seedNext)}else if(g==='mp')$('mpBtn').click();else if(g==='camp')showCamp();else if(g==='conq')showConq();else if(g==='edit'){hideScreens();$('menu').hidden=true;ED.show()}else if(g==='tut'){$('menu').classList.add('fade');setTimeout(()=>$('tutBtn').click(),380)}
   else if(g==='load')$('loadBtn').click();else if(g==='opt')$('optBtn').click();else if(g==='how')$('howBtn').click();else if(g==='ach')showAch();else if(g==='quit')quitApp()};
- nav.addEventListener('mouseover',e=>{const b=e.target.closest('.mb');if(b&&b!==nav._h){nav._h=b;sfx('hover')}});nav.addEventListener('mouseleave',()=>{nav._h=null;Mesa&&Mesa.luz&&Mesa.luz(null)});
- // la lámpara sigue a la opción señalada; un clic en el aro cambia de época
- if(Mesa){const foco=e=>{const b=e.target.closest('.mb');if(b&&Mesa.ok)Mesa.luz(b.offsetTop+b.offsetHeight/2)};nav.addEventListener('mouseover',foco);nav.addEventListener('focusin',foco);new ResizeObserver(encajar).observe(nav);window.addEventListener('resize',()=>requestAnimationFrame(encajar));
-  const mt=$('mTitle');mt.addEventListener('pointermove',e=>{mt.style.cursor=!e.target.closest('.mb')&&Mesa.ok&&Mesa.edadEn(e.clientX,e.clientY)>=0?'pointer':''});
-  mt.addEventListener('click',e=>{if(e.target.closest('.mb')||!Mesa.ok)return;const a=Mesa.edadEn(e.clientX,e.clientY);if(a>=0&&a!==Mesa.age){AU.init();sfx('click');mesaT=performance.now()+20000;Mesa.poner(a)}});
-  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let mesaT=performance.now();setInterval(()=>{if(!quieto&&mode==='menu'&&!document.hidden&&Mesa.ok&&!$('menu').hidden&&!$('mTitle').hidden&&performance.now()-mesaT>11000){mesaT=performance.now();Mesa.poner(Mesa.age+1)}},1000)}
+ nav.addEventListener('mouseover',e=>{const b=e.target.closest('.mb');if(b&&b!==nav._h){nav._h=b;sfx('hover')}});nav.addEventListener('mouseleave',()=>{nav._h=null});
+
  $('mBack').onclick=()=>{sfx('click');menuStage('title')}}$('tutBtn').onclick=()=>startGame({tutorial:true,map:'continental',size:'small',nAI:1,teams:'ffa',diff:'easy',win:'conquest'});
 $('mpBtn').onclick=showMP;
 $('howBtn').onclick=$('helpBtn2').onclick=()=>{$('help').hidden=false;AU.init();sfx('click')};$('helpBack').onclick=()=>{$('help').hidden=true;sfx('click')};
@@ -827,7 +825,6 @@ function loop(now,id){if(id!=null&&id!==chain)return;
     if(bm&&$('pause').hidden)R.setGhost(bm,ghostTiles());else R.setGhost(null)}
   }
   if(!document.hidden&&mode!=='menu'){R.render(dt,G);drawOverlay()}
-  else if(mode==='menu'&&!document.hidden&&Mesa&&Mesa.ok)Mesa.dibujar(dt);
   if(mode==='play'){uiT-=dt;if(uiT<=0){uiT=.12;refreshUI();touchTick();tutCheck()}achT-=dt;if(achT<=0){achT=4;achTick()}scnT-=dt;if(scnT<=0){scnT=.5;drawScn();if(G.replay&&$('rpT'))$('rpT').textContent=fmtT(G.replay.tick/30)+' / '+fmtT(G.replay.len/30)}if(!mp()&&!G.over&&!G.replay&&G.t-(G.autoT||0)>=60){G.autoT=G.t;autoSave()}miniT-=dt;if(miniT<=0){miniT=.2;drawMini()}terT-=dt;if(terT<=0){terT=3;miniTerrain()}
    ambT-=dt;if(ambT<=0&&(!paused||mp())){ambT=.3+Math.random()*.25;ambient()}}
   fpsN++;fpsT+=dt;if(fpsT>=.5){if(opts.fps)$('fps').textContent=Math.round(fpsN/fpsT)+' fps';fpsN=0;fpsT=0}
@@ -846,7 +843,6 @@ async function boot(){R.init(cv);R.onThunder=()=>{if(mode==='play')setTimeout(()
  if(ED)await ED.init({Store,sfx,esc,toast:(t,b)=>{const m=$('edMsg');m.textContent=t;m.className=b?'bad':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2600);if(b)sfx('err')},R,play:c=>{$('menu').hidden=true;startGame(c);if(c.scnd)startCine(c.scnd)},back:()=>{showMenu()},changed:()=>{if(marks.map){mineList();descs()}}});
  if(LN)LN.start(opts.lang,TACT);applyOpts();
  if(window.ImperiaArt&&ImperiaArt.listo)await ImperiaArt.listo();
- if(Mesa){try{await Promise.all([document.fonts.load('80px Forum'),document.fonts.load('500 17px Archivo')])}catch(e){}Mesa.init()}
  setupMenu();
  for(const t in U)R.icon('u:'+t);for(const t in B)R.icon('b:'+t);for(const t in RDEF)R.icon('r:'+t);R.icon('r:relic');for(const t in TECH)R.icon('t:'+t);
  ['f_box','f_line','f_column','f_wedge','f_spread','stop','amove','patrol','explore','age1','age2','age3','age4','age5','age6','age7','age8','del','page0','page1','page2','upwall','st0','st1','st2','ungar','bell','unload','buy_food','buy_wood','buy_stone','sell_food','sell_wood','sell_stone'].forEach(t=>R.icon('x:'+t));

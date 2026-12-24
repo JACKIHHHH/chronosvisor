@@ -24,7 +24,7 @@ En **[Releases](../../releases)**:
 
 ## Qué tiene
 
-- **Nuevo en la 8.4**: menú en 3D y pantallas en papel de carta náutica ([detalle](docs/ROADMAP-8.4.md)).
+- **Nuevo en la 8.5**: la portada recupera la aldea de las nueve edades, con las pantallas de carta náutica de la 8.4.
 - **Nuevo en la 8.3**: gráficos más realistas en todo el juego ([detalle](docs/ROADMAP-8.3.md)).
 - **Nuevo en la 8.2**: menús nuevos, campaña sobre cartas náuticas y misiones reescritas ([detalle](docs/ROADMAP-8.2.md)).
 - **Nuevo en la 8.1**: editor de mapas y escenarios, nueve misiones nuevas, héroes, helicópteros, minas y juego en inglés ([detalle](docs/ROADMAP-8.1.md)).

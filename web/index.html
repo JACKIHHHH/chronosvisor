@@ -361,15 +361,22 @@ body.inmenu .screen{background:none;-webkit-backdrop-filter:none;backdrop-filter
 .inp{border-radius:2px!important}
 /* portada */
 #menu.hasbg{padding:0;background:none}
-#mTitle{position:absolute;inset:0;overflow:hidden}#mTitle[hidden]{display:none}
-#mLogoWrap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.mnav{position:absolute;left:0;top:0;width:430px;display:flex;flex-direction:column;transform-origin:0 0;will-change:transform}
-.mnav hr{width:230px;height:1px;border:0;background:rgba(236,214,164,.2);margin:14px 0 12px}
-.mb{display:flex;align-items:baseline;gap:14px;width:100%;padding:3px 0;border:0;background:none;color:#e4d2a4;font:400 39px/1.12 Forum,Georgia,serif;text-align:left;cursor:pointer;text-shadow:0 -1px 1px rgba(0,0,0,.85),0 1px 0 rgba(255,226,160,.16)}.mb[hidden]{display:none}
-.mb small{font:400 17px/1.2 Archivo,system-ui,sans-serif;color:#b9a57c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mnav.corta .mb small{display:none}.mb.min{font-size:26px;padding:3px 0;color:#c9b689}
-.mb:hover,.mb.hv,.mb:focus-visible{color:#fff6dc;outline:none;text-shadow:0 0 18px rgba(255,205,120,.55),0 -1px 1px rgba(0,0,0,.7)}.mb:hover small,.mb.hv small,.mb:focus-visible small{color:#f0dcae}
-#mTitle .ver{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px;color:#a8946c}
+#menubg{display:none;position:fixed;inset:0;z-index:1;background:#10222d;overflow:hidden}body.inmenu #menubg{display:block}
+#menubg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;opacity:0;transition:opacity 1.6s linear}#menubg img.on{opacity:1}
+#menubg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,14,16,.86) 0,rgba(9,14,16,.74) 22%,rgba(9,14,16,.3) 40%,rgba(9,14,16,0) 56%);transition:background-color .3s}body.hoja #menubg::after,body:has(#menu.insetup:not([hidden])) #menubg::after{background-color:rgba(9,14,16,.45)}
+#menuera{position:absolute;z-index:2;right:max(22px,env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));color:#fbf3dc;font:400 26px/1.15 Forum,Georgia,serif;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 16px rgba(0,0,0,.6)}
+body:not(.intitle) #menuera,body.hoja #menuera{display:none}
+#mTitle{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3.4vh,34px);padding:calc(14px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom)) max(4.4vw,24px,env(safe-area-inset-left))}#mTitle[hidden]{display:none}
+#mTitle .logo{font:400 clamp(40px,min(9.4vh,6.4vw),92px)/.95 Forum,Georgia,serif;letter-spacing:0;margin:0;color:#ecd29a;text-shadow:0 2px 3px rgba(0,0,0,.75)}#mTitle .logosub{font:400 clamp(17px,2.7vh,25px)/1.2 Forum,Georgia,serif;color:#dcc48c;margin:6px 0 0 3px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.mnav{display:flex;flex-direction:column;align-items:flex-start;width:min(460px,100%)}
+.mnav hr{width:230px;height:1px;border:0;background:rgba(236,214,164,.38);margin:clamp(5px,1.5vh,14px) 0}
+.mb{display:flex;align-items:baseline;gap:14px;max-width:100%;padding:clamp(1px,.45vh,4px) 0;border:0;background:none;color:#f1e4c0;font:400 clamp(23px,4.4vh,40px)/1.12 Forum,Georgia,serif;text-align:left;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.85)}.mb[hidden]{display:none}
+.mb small{font:400 clamp(13px,1.9vh,16.5px)/1.2 Archivo,system-ui,sans-serif;color:#d3c6a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb.min{font-size:clamp(18px,2.95vh,26px);color:#ddcfa8}
+.mb:hover,.mb.hv,.mb:focus-visible{color:#fff;outline:none;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-color:#dcc48c}.mb small{display:inline-block;text-decoration:none}
+#mTitle .ver{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px;color:#f1e4c0;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+body.touch .mb{padding-top:clamp(3px,.8vh,8px);padding-bottom:clamp(3px,.8vh,8px)}
+@media (max-aspect-ratio:1/1){#menubg::after{background:linear-gradient(0deg,rgba(9,14,16,.9) 0,rgba(9,14,16,.74) 48%,rgba(9,14,16,.1) 76%)}#mTitle{justify-content:safe flex-end;padding-bottom:calc(46px + env(safe-area-inset-bottom))}#mTitle .logo{font-size:clamp(44px,11vw,92px)}#menuera{bottom:auto;top:calc(18px + env(safe-area-inset-top))}}
 #menu.fade{animation:mfade .3s ease forwards}@keyframes mfade{to{opacity:0}}
 /* pausa: lista como la portada */
 #pause .box{width:372px;height:auto;align-self:center}#pause h2{font-size:36px;white-space:nowrap}#pause .actions{position:static;margin:14px 0 18px;padding:0;display:block;border:0;background:none}#pause .btn,#pause .btn.pri{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:400 25px/1.15 Forum,Georgia,serif;text-align:left;padding:10px 6px}#pause .btn[hidden]{display:none}#pause .btn:hover,#pause .btn:focus-visible{background:#dcc48c;color:var(--ink);outline:none}
@@ -413,7 +420,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 #loading{background:#10222d;color:#e9efec;font:400 40px/1 Forum,Georgia,serif;letter-spacing:0}
 /* editor */
 #editor{background:#0c1b23}.edtop{background:#10222d;border-color:var(--line)}.edttl{font-size:28px;color:var(--ink)}.edl1,.edr1{background:#10222d;border-color:var(--line)}.edg button,.edents button,.edm,.edtop input,#editor select,#editor textarea,#editor input[type=number]{border-radius:2px;border-color:var(--line-2);background:none}.edg button.on,.edents button.on{background:var(--ink);color:#10222d;border-color:var(--ink)}.edg i{border-radius:0}#edDlg .box{width:min(640px,100%)}#editor .lab{font-size:13.5px}
-@media (prefers-reduced-motion:reduce){#cqMap .tr.tgt circle{animation:none}}
+@media (prefers-reduced-motion:reduce){#cqMap .tr.tgt circle{animation:none}#menubg img{transition:none}}
 .screen.center{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #cq-civ .escudo{width:22px;height:26px;margin:-4px 7px -6px 0;vertical-align:middle}#campList .chp .escudo{width:20px;height:24px;margin:0 9px -4px 0}
 #s-age img{display:block}#menu.insetup{display:flex;justify-content:center}
@@ -477,6 +484,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 <div id="tip" hidden></div>
 <div id="tbar"></div>
 
+<div id="menubg"><div id="menuera"></div></div>
 <div id="menu" class="screen hasbg" hidden>
  <div id="mTitle">
   <div id="mLogoWrap"><h1 class="logo">Chronosvisor</h1><div class="logosub">La guerra de las eras</div></div>
@@ -495,7 +503,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
    <button class="mb min" data-go="how"><span>Controles</span></button>
    <button class="mb min quit" data-go="quit" id="mQuit"><span>Salir</span></button>
   </nav>
-  <div class="ver">Versión 8.4.1</div>
+  <div class="ver">Versión 8.5</div>
  </div>
  <div class="card" id="mSetup" hidden>
   <h2>Nueva partida</h2>
@@ -707,7 +715,6 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 <script src="conquest.js"></script>
 <script src="game.js"></script>
 <script src="materiales_data.js"></script>
-<script src="mesa_data.js"></script>
 <script src="art.js"></script>
 <script src="art_eras.js"></script>
 <script src="art_units.js"></script>
@@ -728,7 +735,6 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 <script src="editor.js"></script>
 <script src="cartas_data.js"></script>
 <script src="carta.js"></script>
-<script src="mesa.js"></script>
 <script src="adorno.js"></script>
 <script src="ui.js"></script>
 </body>
