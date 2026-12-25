@@ -70,7 +70,7 @@ function paintBase(){const n=M.n;if(!base||base.width!==n){base=document.createE
   if(t===1){let c=0;for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<n&&Y<n&&M.ter[Y*n+X]!==1)c++}q=[38+c*9,88+c*11,120+c*8]}else if(t===2)q=[108,150,156];else if(t===3)q=[150+v*3,144+v*3,134+v*3];else q=[g[0]+h*10+v,g[1]+h*7+v,g[2]+h*6+v];
   for(let k=0;k<3;k++)d.data[i*4+k]=q[k]+(t===1?0:sh);d.data[i*4+3]=255}bx.putImageData(d,0,0)}
 function draw(){raf=0;if(!open_)return;const c=$('edC'),w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,root.devicePixelRatio||1);if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}if(dirty){paintBase();dirty=false}
- const x=c.getContext('2d'),n=M.n,k=view.k;x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#0b0c0f';x.fillRect(0,0,w,h);x.setTransform(dp*k,0,0,dp*k,dp*view.x,dp*view.y);x.imageSmoothingEnabled=k<14;x.drawImage(base,0,0);
+ const x=c.getContext('2d'),n=M.n,k=view.k;x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#c9d3cf';x.fillRect(0,0,w,h);x.setTransform(dp*k,0,0,dp*k,dp*view.x,dp*view.y);x.imageSmoothingEnabled=k<14;x.drawImage(base,0,0);
  const X0=Math.max(0,Math.floor(-view.x/k)),Y0=Math.max(0,Math.floor(-view.y/k)),X1=Math.min(n,Math.ceil((w-view.x)/k)),Y1=Math.min(n,Math.ceil((h-view.y)/k));
  if(k>=12){x.strokeStyle='rgba(0,0,0,.13)';x.lineWidth=1/k;x.beginPath();for(let a=X0;a<=X1;a++){x.moveTo(a,Y0);x.lineTo(a,Y1)}for(let a=Y0;a<=Y1;a++){x.moveTo(X0,a);x.lineTo(X1,a)}x.stroke()}
  const RC=[null,['#203a20','#3f6a38'],['#7c2034','#d8566c'],['#8a6414','#ffd65a'],['#6d6f72','#d9dad6'],['#4f86a6','#c4e4f2'],['#4f86a6','#c4e4f2']];
