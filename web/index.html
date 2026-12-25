@@ -423,6 +423,7 @@ body.cine #tbar{display:none!important}.info *,#tut .step,.panel .lab{letter-spa
 .screen.center{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #cq-civ .escudo{width:22px;height:26px;margin:-4px 7px -6px 0;vertical-align:middle}#campList .chp .escudo{width:20px;height:24px;margin:0 9px -4px 0}
 #s-age img{display:block}#menu.insetup{display:flex;justify-content:center}
+.sprev .ritmo{margin:14px 0 4px}.sprev .ritmo .hintline{min-height:0}@media(max-height:860px) and (min-width:900px){.sprev .pvw{max-width:220px;margin-left:auto;margin-right:auto}}
 /* ===== 9.0: los paneles de la partida y el editor, impresos como las cartas ===== */
 body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif}
 .panel,body[data-age] .panel,#tip,.msg,.vc,.grp,#scnObj,#tbar button,#chat,#prod .pc,#editor{--ink:#1a2a33;--mut:#5b6a6d;--dim:#7d8886;--line:rgba(26,42,51,.22);--line-2:rgba(26,42,51,.55);--acc:#a02a6e;--acc-2:#7f1c55;--bad:#b3341f;--good:#4c8a3c;--panel-2:#e8e6db;--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif;}
@@ -551,7 +552,6 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
    <section id="lab-mine" hidden><div class="lab">Mis mapas</div><div class="seg" id="s-mine" hidden></div></section>
    <section><div class="lab">Época inicial</div><div class="seg vis" id="s-age"></div><div class="hintline" id="ageDesc"></div></section>
    <div class="reglas">
-    <section><div class="lab">Ritmo</div><div class="seg" id="s-ritmo"><button data-v="normal">Normal</button><button data-v="rapido">Rápido</button></div><div class="hintline" id="ritmoDesc"></div></section>
     <section><div class="lab">Rivales</div><div class="seg" id="s-nai"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button></div></section>
     <section><div class="lab">Dificultad</div><div class="seg" id="s-diff"></div></section>
     <section><div class="lab">Modo</div><div class="seg" id="s-teams"><button data-v="ffa">Todos contra todos</button><button data-v="teams">Por equipos</button></div><div class="hintline" id="teamDesc"></div></section>
@@ -565,6 +565,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
   <aside class="sprev">
    <div class="pvw"><canvas id="pv" width="640" height="640"></canvas><div class="pvl" id="pvLoad">Dibujando el mapa…</div></div>
    <div class="pvt" id="pvTxt"></div>
+   <section class="ritmo"><div class="lab">Ritmo</div><div class="seg" id="s-ritmo"><button data-v="normal">Normal</button><button data-v="rapido">Rápido</button></div><div class="hintline" id="ritmoDesc"></div></section>
    <button class="btn sm" id="pvNew" title="Genera otro mapa con los mismos ajustes">Otro mapa</button>
   <div class="actions">
    <button class="btn pri" id="start">Comenzar partida</button>
