@@ -408,10 +408,10 @@ function charKey(e){if(!CHR||!CHR.ok||!(CH_TYPES[e.type]||I.UUM[e.type]||e.type=
 function dropObj(o){o.g.traverse(m=>{if(m.geometry&&(o.e.kind==='bld'||m.geometry.type==='RingGeometry')&&!m.userData.chars)m.geometry.dispose()});(o.e.kind==='bld'?bldRoot:unitRoot).remove(o.g);if(o.ch){CHR.free(o.ch);o.ch=null}}
 function charPose(o,e,dt,g,dying){const h=o.ch;const key=o.ck;const pc=(ART._&&ART._.PC||[0x2f6fd6,0xc8352a,0xe0b12a,0x8a4fcf])[e.owner%8];
  if(!g.visible){_cm.compose(_c0,_cq.identity(),_c0);CHRset(h,_cm,'idle',0,pc,0);return}
- _cq.setFromAxisAngle(_cy,g.rotation.y);_cm.compose(g.position,_cq,_c1);
- if(dying!=null){CHRset(h,_cm,'die',dying,pc,0);return}
+ const cv=CHR.CIV[(I.G.players[e.owner]||{}).civ]||0,pz=CHR.piezas(cv);_cq.setFromAxisAngle(_cy,g.rotation.y);_cm.compose(g.position,_cq,_c1);
+ if(dying!=null){CHRset(h,_cm,'die',dying,pc,pz,null,cv,e.id);return}
  const gun=CHR.models[key].D.gun,d=U[e.type],task=e.work?e.task:null;
- if(e.atkAnim>0&&e.atkAnim>(o.pa||0)+.01){o.atkT=0;o.atkC=gun?'shoot':'attack'}o.pa=e.atkAnim;
+ if(e.atkAnim>0&&e.atkAnim>(o.pa||0)+.01){o.atkT=gun?0:.1;o.atkC=gun?'shoot':'attack'}o.pa=e.atkAnim;
  let clip,rate=1;
  if(o.atkT!=null&&o.atkT<CHR.clipLen(key,o.atkC)){clip=o.atkC;o.atkT+=dt*1.25}
  else{o.atkT=null;
@@ -421,10 +421,10 @@ function charPose(o,e,dt,g,dying){const h=o.ch;const key=o.ck;const pc=(ART._&&A
   else if(e.walk){const sp=I.uSpeed?I.uSpeed(e):d.speed;if(sp>75){clip='run';rate=sp/120}else{clip='walk';rate=sp/52}}
   else clip=gun?'idle_gun':'idle'}
  if(o.cc!==clip||!Number.isFinite(o.ct)){o.cc=clip;o.ct=clip==='idle'||clip==='idle_gun'||clip==='walk'?(e.id*.37)%2:0}o.ct+=Number.isFinite(rate)?dt*rate:dt;
- let mask=0;if(e.type==='villager'){let tool=null;if(e.o.t==='build'&&(e.work||e.walk))tool='hammer';else if(e.o.t==='gather'){const r=I.G.ents.get(e.o.id);tool=r&&r.kind==='bld'?'hoe':({wood:'axe',gold:'pick',stone:'pick'})[e.o.rt]||(r&&r.type==='berry'?'basket':null)}
+ let mask=pz;if(e.type==='villager'){let tool=null;if(e.o.t==='build'&&(e.work||e.walk))tool='hammer';else if(e.o.t==='gather'){const r=I.G.ents.get(e.o.id);tool=r&&r.kind==='bld'?'hoe':({wood:'axe',gold:'pick',stone:'pick'})[e.o.rt]||(r&&r.type==='berry'?'basket':null)}
   if(tool)mask|=1<<TOOLBIT[tool];if(e.carry&&e.carry.a>0)mask|=1<<15}
- CHRset(h,_cm,clip,o.ct,pc,mask,e.carry&&CARRYC[e.carry.t])}
-function CHRset(h,m,clip,t,pc,mask,carry){CHR.set(h,m,clip,t,pc,mask,carry)}
+ CHRset(h,_cm,clip,o.ct,pc,mask,e.carry&&CARRYC[e.carry.t],cv,e.id)}
+function CHRset(h,m,clip,t,pc,mask,carry,cv,id){CHR.set(h,m,clip,t,pc,mask,carry,cv,id)}
 function upOf(e){const p=I.G.players[e.owner];return !!(p&&p.up&&p.up[e.type])}
 function bldY(e){const s=e.size;if(B[e.type].coast)return 0;let m=99,M=-99;for(let a=0;a<=2;a++)for(let b=0;b<=2;b++){const h=hT(e.tx+s*a/2,e.ty+s*b/2);m=Math.min(m,h);M=Math.max(M,h)}return B[e.type].trap?m+(M-m)*.7+.015:B[e.type].wall||B[e.type].farm?m:m+(M-m)*.85}
 const plG={};function plinth(s,o){const t=tierOf(o),mk=t>=8?'poly':t>=5?'concrete':'stone',k=s+mk,geo=plG[k]||(plG[k]=(()=>{const q=new ART.Kit();q.add(ART.prim.box(s-.04,1.1,s-.04,1.2),mk,mk==='stone'?0xb9b0a2:mk==='poly'?0x5c636b:0xa9a69e,0,0,0);return q.geos()[mk]})());const m=new TH.Mesh(geo,ART.M[mk]);m.receiveShadow=true;m.position.y=.012-1.1;m.castShadow=false;return m}

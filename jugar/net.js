@@ -55,8 +55,8 @@ const civs=()=>Object.keys(root.Imperia.CIVS);
 
 // ---------- sala
 function newLobby(name){return{slots:[{k:'host',name,civ:civs()[0],team:0},{k:'open',team:1},{k:'ai',name:null,civ:civs()[1],team:1},{k:'closed',team:1},{k:'closed',team:2},{k:'closed',team:3},{k:'closed',team:4},{k:'closed',team:5}],
- cfg:{map:'continental',size:'medium',diff:'normal',win:'standard',reveal:'normal',startAge:'0',pop:'200'}}}
-function lobbyOut(){for(const id in N.peers)sendTo(+id,{t:'lobby',v:11,L:N.L,you:N.peers[id].slot});emit('lobby',N.L,N.you)}
+ cfg:{map:'continental',size:'medium',diff:'normal',win:'standard',reveal:'normal',startAge:'0',pop:'200',ritmo:'normal'}}}
+function lobbyOut(){for(const id in N.peers)sendTo(+id,{t:'lobby',v:12,L:N.L,you:N.peers[id].slot});emit('lobby',N.L,N.you)}
 N.host=function(name){N.leave();if(N.mode==='online'&&!N.code)N.code='…';N.role='host';N.you=0;N.peers={};N.L=newLobby(name||'Anfitrión');post({op:'host',name:(name||'Chronosvisor')+' · Chronosvisor',port:N.port});emit('lobby',N.L,N.you)};
 N.browse=function(){post({op:'browse'})};
 N.stopBrowse=function(){post({op:'stopBrowse'})};
@@ -116,7 +116,7 @@ root.__net=function(ev){try{switch(ev.type){
  case'ips':N.ips=ev.ips||[];emit('lobby',N.L,N.you);break;
  case'peers':N.found=ev.list||[];emit('peers',N.found);break;
  case'error':emit('error',ev.msg);break;
- case'open':if(N.role==='client'){N.hostId=ev.id;sendTo(ev.id,N.spec?{t:'hello',name:N.myName,v:11,spec:true}:N.inGame&&N.myTok?{t:'hello',name:N.myName,v:11,rejoin:{pl:N.you,tok:N.myTok}}:{t:'hello',name:N.myName,v:11});if(N.inGame){N.retries=0;emit('status','Reconectado')}}else if(N.role==='host')N.peers[ev.id]={slot:-1,name:'?',ack:-1,addr:ev.addr};break;
+ case'open':if(N.role==='client'){N.hostId=ev.id;sendTo(ev.id,N.spec?{t:'hello',name:N.myName,v:12,spec:true}:N.inGame&&N.myTok?{t:'hello',name:N.myName,v:12,rejoin:{pl:N.you,tok:N.myTok}}:{t:'hello',name:N.myName,v:12});if(N.inGame){N.retries=0;emit('status','Reconectado')}}else if(N.role==='host')N.peers[ev.id]={slot:-1,name:'?',ack:-1,addr:ev.addr};break;
  case'close':if(N.role==='host'){const p=N.peers[ev.id];if(!p)break;delete N.peers[ev.id];if(p.spec){if(N.L&&N.L.specs){const k=N.L.specs.indexOf(p.name);if(k>=0)N.L.specs.splice(k,1)}if(!N.inGame)lobbyOut();break}
    if(N.inGame){if(p.pl!=null&&!Object.values(N.peers).some(q=>q.pl===p.pl)){N.pending.push([-1,{c:'drop',pl:p.pl}]);chatOut('Sistema',p.name+' se ha desconectado',-1)}}
    else if(p.slot>=0&&N.L.slots[p.slot].k==='human'){N.L.slots[p.slot]={k:'open',team:N.L.slots[p.slot].team};lobbyOut()}}
@@ -125,7 +125,7 @@ root.__net=function(ev){try{switch(ev.type){
  }}catch(e){console.error(e)}};
 function fromClient(id,m){const p=N.peers[id];if(!p)return;
  switch(m.t){
- case'hello':{if(m.v!==11){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 9.0.1'});return}
+ case'hello':{if(m.v!==12){sendTo(id,{t:'refused',why:'Versión distinta del juego: todos los jugadores necesitan Chronosvisor 9.1'});return}
   if(m.spec){p.spec=true;p.slot=-1;p.pl=null;p.name=String(m.name||'Espectador').slice(0,18);(N.L.specs||(N.L.specs=[])).push(p.name);chatOut('Sistema',p.name+' mira la partida',-1);
    if(N.inGame){p.ack=N.execTurn;N.resync('spec')}else lobbyOut();return}
   if(N.inGame){const rj=m.rejoin;let pl=-1;if(rj&&N.tok)for(const k in N.tok)if(N.tok[k]===rj.tok&&+k===rj.pl)pl=+k;
@@ -142,7 +142,7 @@ function fromClient(id,m){const p=N.peers[id];if(!p)return;
  case'chat':chatOut(p.name,String(m.text||'').slice(0,160),p.pl!=null?p.pl:-1);break;
  case'pause':N.setPause(!!m.v);break}}
 function fromHost(m){switch(m.t){
- case'lobby':if(m.v!==11){emit('error','El anfitrión usa otra versión del juego: los dos necesitáis Chronosvisor 9.0.1');N.leave();break}N.L=m.L;N.you=m.you;emit('lobby',N.L,N.you);break;
+ case'lobby':if(m.v!==12){emit('error','El anfitrión usa otra versión del juego: los dos necesitáis Chronosvisor 9.1');N.leave();break}N.L=m.L;N.you=m.you;emit('lobby',N.L,N.you);break;
  case'refused':emit('error',m.why);N.leave();break;
  case'kicked':emit('error','El anfitrión te ha expulsado de la sala');N.leave();break;
  case'start':begin(m.cfg,m.seed);break;

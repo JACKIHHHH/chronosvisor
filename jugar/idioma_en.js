@@ -755,6 +755,16 @@ Todos contra todos|Free for all
 Por equipos|Teams
 Población máx.|Max. population
 Clima|Weather
+Ritmo|Pace
+Rápido|Fast
+Todo se recolecta, entrena y construye el doble de rápido: las nueve edades en una media hora.|Gathering, training and building run twice as fast: all nine ages in about half an hour.
+El ritmo de siempre: partidas largas, de una hora o más si llegas a la última edad.|The usual pace: long games, an hour or more if you reach the last age.
+Informe de la partida|Game report
+Informe de fallos y fluidez|Bug and performance report
+Guardar informe|Save report
+Informe guardado en Descargas. Mándaselo a quien te pasó el juego.|Report saved in Downloads. Send it to whoever gave you the game.
+Informe enviado.|Report sent.
+No se ha podido guardar el informe.|The report could not be saved.
 Variable|Variable
 Época inicial|Starting age
 Dificultad|Difficulty
@@ -1121,7 +1131,7 @@ anfitrión|host
 tú|you
 (tú)|(you)
 Entrenar 5|Train 5
-Versión 9.0.1|Version 9.0.1
+Versión 9.1|Version 9.1
 Editor de mapas|Map editor
 Otro mapa|Another map
 Superada|Completed
