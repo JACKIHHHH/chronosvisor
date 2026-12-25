@@ -15,7 +15,9 @@ const FPS=cfg.fps||20;
 
 function loadGLTF(file){const buf=fs.readFileSync(file);const data=file.endsWith('.glb')?buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength):buf.toString('utf8');
  return new Promise((res,rej)=>new GLTFLoader().parse(data,path.dirname(file)+'/',res,rej))}
-const cache=new Map();async function gltfOf(f){const p=path.resolve(base,f);if(!cache.has(p))cache.set(p,await loadGLTF(p));return cache.get(p)}
+const cache=new Map();async function gltfOf(f){const p=path.resolve(base,f);if(!cache.has(p)){const g=await loadGLTF(p),r=[];g.scene.traverse(o=>r.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]));g.reposo=r;cache.set(p,g)}
+ // el mismo esqueleto sirve a muchos modelos: siempre se devuelve en reposo, no como lo dejó la última animación
+ const g=cache.get(p);for(const [o,a,b,c] of g.reposo){o.position.copy(a);o.quaternion.copy(b);o.scale.copy(c)}g.scene.updateMatrixWorld(true);return g}
 const toSRGB=c=>{c=Math.max(0,Math.min(1,c));return c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055};
 
 // ---------- utilería (armas y herramientas) en el espacio de agarre: mango en el origen, a lo largo de +Z, arriba +Y
@@ -186,6 +188,9 @@ async function bake(m){
  let idx=Uint32Array.from(IDX.map(i=>used[i]));
  // corrección de ejes: los modelos miran a +Z; el juego espera +X. Escala a la altura pedida, pies en y=0
  const bb=new THREE.Box3();const vv=new THREE.Vector3();bb.copy(body)
+ // los vestidos a medida llevan todos la misma caja (ni el casco ni la lanza los encogen o descentran): comparten animaciones y miden lo mismo a pie que a caballo
+ if(m.dress){bb.min.set(-1,0,-.95);bb.max.set(1,1.885,1.05)}else if(m.caballo){bb.min.set(-1,0,-2);bb.max.set(1,6.22,2.4)}
+if(process.env.VER)console.log(m.key,bb.min.toArray().map(x=>x.toFixed(2)).join(),bb.max.toArray().map(x=>x.toFixed(2)).join(),(m.height||.8)/(bb.max.y-bb.min.y));
  const H=bb.max.y-bb.min.y,S=(m.height||.8)/H,ctr=bb.getCenter(new THREE.Vector3());
  const Cm=new THREE.Matrix4().makeRotationY(Math.PI/2+(m.yaw||0)).multiply(new THREE.Matrix4().makeScale(S,S,S)).multiply(new THREE.Matrix4().makeTranslation(-ctr.x,-bb.min.y,-ctr.z));
  const Ci=Cm.clone().invert(),Cn=new THREE.Matrix3().getNormalMatrix(Cm);
@@ -206,7 +211,7 @@ async function bake(m){
  const idx0=Uint32Array.from(L0,i=>use2[i]),idx1=Uint32Array.from(L1,i=>use2[i]);
  const cntF=cnt;{cnt=vn;pos=pos2;nor=nor2;col=col2;sidx=si2;swt=sw2;part=pt2}
  // animaciones → matrices por hueso (3 filas de 4) en media precisión
- const nVir=m.caballo?2:0;const vkey=JSON.stringify([m.file,m.clips,m.fold||'',m.height||.8,m.yaw||0,FPS,m.caballo&&m.caballo.arma]);let V=VATS.get(vkey);
+ const nVir=m.caballo?2:0;const vkey=JSON.stringify([m.file,m.clips,m.fold||'',m.height||.8,m.yaw||0,FPS,m.caballo&&m.caballo.arma,/* los huesos que usa, y en qué orden: dos modelos solo comparten animación si coinciden */keep.map(b=>b.name||b)]);let V=VATS.get(vkey);
  if(!V){const mixer=new THREE.AnimationMixer(root);const clips={};const rows=[];let fr=0;const M=new THREE.Matrix4();
  const clipList=Object.entries(m.clips);
  for(const [key,spec] of clipList){const sp=typeof spec==='string'?{name:spec}:spec;const src=(sp.file?await gltfOf(sp.file):g).animations.find(a=>a.name===sp.name);
@@ -214,7 +219,7 @@ async function bake(m){
   mixer.stopAllAction();mixer.uncacheRoot(root);const act=mixer.clipAction(src,root);act.play();const loop=sp.loop!==false&&key!=='die';
   let a0=sp.from||0,a1=sp.to??src.duration;const dur=sp.dur||(a1-a0);if(sp.hold!=null){a0=a1=sp.hold==='end'?src.duration-1e-4:sp.hold}
   const n=a0===a1&&!sp.keys?1:Math.max(2,Math.round(dur*FPS));const count=loop||n===1?n:n+1;
-  for(let f=0;f<count;f++){const t=a0+(a1-a0)*(n===1?0:(loop?f/n:f/n));mixer.setTime(0);act.time=t;mixer.update(0);root.updateMatrixWorld(true);
+  for(let f=0;f<count;f++){const t=a0+(a1-a0)*(n===1?0:(loop?f/n:f/n));if(sp.keys){/* las posturas propias tocan los huesos a mano: mezclador nuevo en cada fotograma para partir siempre de cero */const m2=new THREE.AnimationMixer(root),a2=m2.clipAction(src);a2.play();a2.time=t;m2.update(0)}else{mixer.setTime(0);act.time=t;mixer.update(0)}root.updateMatrixWorld(true);
    const q0=sp.keys?bones.map(b=>b.quaternion.clone()):null,p0=sp.keys?bones.map(b=>b.position.clone()):null;const saved=sp.pose?bones.map(b=>b.quaternion.clone()):null;if(sp.pose){for(const [bn,rx,ry,rz] of sp.pose){const b=byName(bn);b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)))}root.updateMatrixWorld(true)}
    if(sp.keys)posar(sp,f/(count-1||1),root,byName,bones,inv,bIdx);
    for(const kb of keep){const bi=bIdx.get(kb);M.multiplyMatrices(bones[bi].matrixWorld,inv[bi]).multiply(Wi);M.premultiply(Cm).multiply(Ci);const e=M.elements;rows.push(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}
@@ -283,7 +288,7 @@ function posar(sp,u,root,byName,bones,inv,bIdx){const K=sp.keys;const t=u*(sp.du
  const wp=wp0;for(const n in CAD){const d=dir(n);if(!d)continue;const b=byName(CAD[n][0]),c=byName(CAD[n][1]);const cp=/C$/.test(n)?enl(c).applyMatrix4(new THREE.Matrix4().multiplyMatrices(b.matrixWorld,inv[bIdx.get(b)])):wp(c);gira(b,new THREE.Quaternion().setFromUnitVectors(cp.sub(wp(b)).normalize(),d))}
  // el pie de este esqueleto cuelga de la raíz: se lleva a mano al final de la espinilla, y el cuerpo baja hasta que pisa
  if(A.LC){const fin=['L','R'].map(h=>{const l=byName('LowerLeg.'+h),f=byName('Foot.'+h);return[f,enl(f).applyMatrix4(new THREE.Matrix4().multiplyMatrices(l.matrixWorld,inv[bIdx.get(l)]))]});const y0=Math.min(...fin.map(q=>q[1].y))-SUELO;root.position.y-=y0;root.updateMatrixWorld(true);for(const [f,p] of fin){p.y-=y0;f.position.copy(f.parent.worldToLocal(p));f.updateMatrixWorld(true)}}
- for(const [h,n,arma] of[['R','W',sp.arma],['L','WL',sp.armaL]]){const d=dir(n);if(!d||!arma)continue;const b=byName('Wrist.'+h),bi=bIdx.get(b);const ax=new THREE.Vector3(...(arma==='bow'?[0,1,0]:[0,0,1])).applyEuler(new THREE.Euler(...GIRO[arma]));const cur=ax.transformDirection(new THREE.Matrix4().multiplyMatrices(b.matrixWorld,inv[bi]));gira(b,new THREE.Quaternion().setFromUnitVectors(cur,d))}}
+ for(const [h,n,arma] of[['R','W',sp.arma],['L','WL',sp.armaL]]){const d=dir(n);if(!d||!arma)continue;const b=byName('Wrist.'+h),bi=bIdx.get(b);const ax=new THREE.Vector3(...(arma==='bow'?[0,1,0]:[0,0,1])).applyEuler(new THREE.Euler(...(GIRO[arma]||[0,0,0])));const cur=ax.transformDirection(new THREE.Matrix4().multiplyMatrices(b.matrixWorld,inv[bi]));gira(b,new THREE.Quaternion().setFromUnitVectors(cur,d))}}
 // ---------- caballo con arnés y jinete vestido
 async function ensillar(m,g,root,s){const {caballo:c}=m;const T=new Traje();const {pelaje}=await import('./caballo.mjs');const nn=x=>x.replace(/[.\s]/g,'');
  const base=[];const bs=s.skeleton.bones,inv=s.skeleton.boneInverses,W=new THREE.Matrix4().multiplyMatrices(bs[0].matrixWorld,inv[0]);

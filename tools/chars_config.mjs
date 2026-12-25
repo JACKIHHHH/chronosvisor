@@ -61,6 +61,9 @@ const LANZA_ALTO=a=>({name:'Idle_Sword',arma:a,keys:[{t:0,RU:[-.45,-.85,.12],RL:
 const QUIETO=a=>({name:'Idle_Sword',arma:a,keys:[{t:0,RU:[-.4,-.85,.1],RL:[-.1,.1,1],LU:[.38,-.8,.25],LL:[-.25,0,1],W:[.12,.75,.65]},{t:9,RU:[-.4,-.85,.1],RL:[-.1,.1,1],LU:[.38,-.8,.25],LL:[-.25,0,1],W:[.12,.75,.65]}]});
 const QARCO={name:'Idle_Sword',armaL:'bow',keys:[{t:0,LU:[.4,-.9,.12],LL:[.05,-.45,.9],RU:[-.3,-.95,.05],RL:[-.05,-.8,.5],WL:[.35,.85,-.3]},{t:9,LU:[.4,-.9,.12],LL:[.05,-.45,.9],RU:[-.3,-.95,.05],RL:[-.05,-.8,.5],WL:[.35,.85,-.3]}]};
 const ANDAR=(a,n='Walk',W=[0,1,.12])=>({name:n,arma:a,keys:[{t:0,RU:[-.42,-.85,.1],RL:[-.1,-.02,1],W},{t:9,RU:[-.42,-.85,.1],RL:[-.1,-.02,1],W}]});
+// apuntar con arma larga: culata al hombro, el retroceso empuja el cuerpo y levanta el cañón
+const AP={RU:[-.83,-.46,.34],RL:[.5,.47,.7],LU:[-.3,-.33,.9],LL:[-.45,.32,.88],...PIE,giro:-.6,incl:.04};
+const DISPARO={name:'Idle_Sword',loop:false,dur:.9,to:.9,arma:'rifle',keys:[{t:0,...AP,W:[0,0,1]},{t:.07,golpe:1,...AP,W:[0,.2,1],z:-.05,incl:-.07},{t:.3,...AP,W:[0,.02,1]},{t:.9,...AP,W:[0,0,1]}]};
 const BASE={idle:'Idle',walk:'Walk',run:'Run',hit:{name:'HitRecieve',loop:false},die:{name:'Death',loop:false},cast:'Wave'};
 const CLP={
  espada:{...BASE,idle:QUIETO('sword'),attack:REVES('sword')},
@@ -69,7 +72,7 @@ const CLP={
  lanza:{...BASE,idle:LANZA_ALTO('spear'),walk:ANDAR('spear'),run:ANDAR('spear','Run',[0,.75,.65]),attack:ESTOCADA('spear')},
  pica:{...BASE,idle:LANZA_ALTO('pike'),walk:ANDAR('pike'),run:ANDAR('pike','Run',[0,.8,.6]),attack:ESTOCADA('pike')},
  arco:{...BASE,idle:QARCO,attack:FLECHA},
- fuego:{...BASE,idle:'Idle_Gun',idle_gun:'Idle_Gun',attack:{name:'Gun_Shoot',loop:false},shoot:{name:'Gun_Shoot',loop:false}},
+ fuego:{...BASE,idle:'Idle_Gun',idle_gun:'Idle_Gun',attack:DISPARO,shoot:DISPARO},
  baculo:{...BASE,idle:LANZA_ALTO('staff'),walk:ANDAR('staff'),run:ANDAR('staff','Run'),attack:{name:'Sword_Slash',loop:false}},
  aldeano:{...BASE,attack:TAJO('axe',.9),work:TAJO('axe',.95,true),gather:'Interact'},
 };
@@ -101,7 +104,7 @@ unit('villager_8','space',[...TOOLS]);unit('villager_8f','w_scifi',[...TOOLS]);
 gente('militia_0','espada',{sinPelo:1,color:{...calzas(PARDO),...zap},ropa:[cascos('nasal'),(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0xa0a0a0),{x:.4,y1:.6}),R.brazal(CUERO),R.cinto(CUERO2),R.vendas(est('tela',0x8a7a58),.46),escudos],armas:[arma('sword')]});
 gente('militia_1','espada',{sinPelo:1,color:{...calzas(GRIS),...zap},ropa:[cascos('nasal'),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.5,y1:.6}),R.sobreveste(EQ('tela',0xa0a0a0),.68),R.cinto(CUERO2,1.0,.178),R.guantes(CUERO),R.botas(CUERO2,.44),escudos],armas:[arma('sword')]});
 gente('militia_2','mandoble',{sinPelo:1,piezas:{legs:['King',/Legs/],feet:['King',/Feet/]},color:{'legs:DarkBrown':MALLA},ropa:[cascos('great'),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.56,y1:.62}),R.sobreveste(EQ('tela',0xa6a6a6),.44,{cruz:1}),R.hombreras(ACERO),R.brazal(ACERO),R.guantes(ACERO2),R.cinto(CUERO2,1.0,.182)],armas:[arma('greatsword')]});
-gente('militia_3','espada',{sinPelo:1,color:{...calzas(est('tela',0x8d2f2a)),...zap},ropa:[TOC.morion,(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0x9c9c9c),{x:.52,y1:.99,ribete:0}),R.bombacho(EQ('tela',0x8c8c8c)),R.peto(),R.hombreras(ACERO,.075),R.guantes(CUERO),R.banda(CUERO,1,.035,.055),escudo('redondo')],armas:[arma('sword')]});
+gente('militia_3','espada',{sinPelo:1,color:{...calzas(est('tela',0x8d2f2a)),...zap},ropa:[TOC.morion,PELO1,(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0x9c9c9c),{x:.52,y1:.99,ribete:0}),R.bombacho(EQ('tela',0x8c8c8c)),R.peto(),R.hombreras(ACERO,.075),R.guantes(CUERO),R.banda(CUERO,1,.035,.055),escudo('redondo')],armas:[arma('sword')]});
 gente('militia_4','fuego',{color:{...calzas(BLA),...zap},ropa:[TOC.chaco,PELO1,R.casaca(EQ('tela',0xa0a0a0),{pecho:BLA}),R.banda(BLA,1),R.banda(BLA,-1,.045,.034),R.botas(NEGRO,.5),R.cinto(BLA,1.0,.168),R.mochila(est('cuero',0x4a3626))],armas:[arma('musket'),arma('bayoneta')]});
 const soldado=(toc,w,x)=>({color:{...calzas(OLIVA2),...zap},ropa:[toc,PELO1,R.tunica(OLIVA,{x:.54,y1:.78,ribete:0,vuelo:.03}),R.banda(CUERO,1,.03,.026),R.cinto(CUERO2,1.0,.166),R.cartuchera(CUERO),R.vendas(est('tela',0x7c7850),.48),R.mochila(),(T,b)=>capa(T,b,{x0:.23,x1:.31,y0:1.2},.03,EQ('tela',0xffffff),{de:['body'],tapa:false})],armas:[arma(w)],...x});
 gente('militia_5','fuego',soldado(TOC.brodie,'rifle'));gente('militia_5f','fuego',soldado(TOC.brodie,'rifle',{sexo:'w'}));
@@ -112,7 +115,7 @@ unit('militia_8','space',[RH('laser'),BACK('jetpack')]);unit('militia_8f','w_sci
 gente('spear_0','lanza',{color:{...calzas(PARDO),...zap},sinPelo:1,ropa:[cascos('kettle'),R.tunica(EQ('tela',0x9c9c9c),{x:.34,y1:.66}),R.cinto(CUERO),R.vendas(est('tela',0x9a8a68),.42),escudo('redondo')],armas:[arma('spear')]});
 gente('spear_1','lanza',{color:{...calzas(GRIS),...zap},sinPelo:1,ropa:[cascos('kettle'),(T,b)=>TOC.almofar(T,{},b),R.tunica(est('tela',0xb3a079),{x:.5,y1:.62,d:.024,ribete:CUERO}),R.sobreveste(EQ('tela',0xa0a0a0),.7,{d:.036}),R.cinto(CUERO2,1.0,.186),R.botas(CUERO2,.4),escudos],armas:[arma('spear')]});
 gente('spear_2','pica',{color:{...calzas(GRIS),...zap},sinPelo:1,ropa:[cascos('sallet'),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.5,y1:.6}),R.sobreveste(EQ('tela',0xa0a0a0),.72),R.hombreras(ACERO,.075),R.brazal(ACERO),R.cinto(CUERO2,1.0,.18),R.botas(CUERO2,.48)],armas:[arma('pike')]});
-gente('spear_3','pica',{sinPelo:1,color:{...calzas(est('tela',0xb9a86a)),...zap},ropa:[TOC.morion,R.tunica(EQ('tela',0x9c9c9c),{x:.52,y1:.99,ribete:0}),R.bombacho(EQ('tela',0x8c8c8c)),R.peto(),R.guantes(CUERO)],armas:[arma('pike')]});
+gente('spear_3','pica',{sinPelo:1,color:{...calzas(est('tela',0xb9a86a)),...zap},ropa:[TOC.morion,PELO1,R.tunica(EQ('tela',0x9c9c9c),{x:.52,y1:.99,ribete:0}),R.bombacho(EQ('tela',0x8c8c8c)),R.peto(),R.guantes(CUERO)],armas:[arma('pike')]});
 gente('spear_4','fuego',{color:{...calzas(BLA),...zap},ropa:[TOC.tricornio,R.pelo(est('pelo',0xcfc8b8)),R.casaca(EQ('tela',0xa0a0a0),{pecho:BLA}),R.banda(BLA,1),R.botas(NEGRO,.5),R.cinto(BLA,1.0,.168)],armas:[arma('musket'),arma('bayoneta')]});
 gente('spear_5','fuego',soldado(TOC.m1,'bazooka'));
 unit('spear_6','swat',[H('helm_m1'),RH('atgm'),ARMBAND],{recolor:SWAT_OLIVE,team:[]});
@@ -123,7 +126,7 @@ gente('archer_0','arco',{color:{...calzas(GRIS),...zap},ropa:[(T,b)=>TOC.capucha
 gente('archer_0f','arco',{sexo:'w',color:{...calzas(GRIS),...zap},ropa:[R.pelo(est('pelo',0x7a4a26)),(T,b)=>{const o=EQ('tela',0x8c8c8c);torno(T,[[1.62,1.33],[1.45,1.42],[1.0,1.49],[.72,1.535]],o,{z:.045,sx:.155,sz:.12,w:[['Chest',1]],n:18})},R.tunica(est('tela',0x6d6a45),{x:.36,y1:.6}),R.brazal(CUERO),R.cinto(CUERO2,1.04,.14),R.carcaj()],armas:[arma('bow',{mano:'L'})]});
 gente('archer_2','fuego',{sinPelo:1,color:{...calzas(PARDO),...zap},ropa:[cascos('kettle'),(T,b)=>TOC.almofar(T,{},b),R.tunica(est('tela',0xa8946c),{x:.5,y1:.66,d:.024,ribete:CUERO}),R.sobreveste(EQ('tela',0xa0a0a0),.74,{d:.036}),R.cinto(CUERO2,1.0,.186),R.botas(CUERO2,.4),R.carcaj()],armas:[arma('crossbow')]});
 gente('archer_2f','fuego',{sexo:'w',sinPelo:1,color:{...calzas(PARDO),...zap},ropa:[cascos('kettle'),(T,b)=>TOC.almofar(T,{},b),R.tunica(est('tela',0xa8946c),{x:.5,y1:.6,d:.024,ribete:CUERO}),R.sobreveste(EQ('tela',0xa0a0a0),.72,{d:.036}),R.cinto(CUERO2,1.04,.176),R.carcaj()],armas:[arma('crossbow')]});
-gente('archer_3','fuego',{sinPelo:1,color:{...calzas(est('tela',0x5a4a3a)),...zap},ropa:[TOC.morion,(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0x9c9c9c),{x:.54,y1:.82,vuelo:.03}),R.bombacho(EQ('tela',0x7c7c7c)),R.banda(CUERO,1,.04,.03),(T)=>{for(let i=0;i<7;i++){const k=i/6;T.geo(C(.013,.013,.06,7),est('madera',0x8d6a40),[[k>.5?'Chest':'Torso',1]],mat(-.12+k*.24,1.08+k*.3,.2-Math.abs(k-.5)*.07))}},R.cinto(CUERO2)],armas:[arma('musket')]});
+gente('archer_3','fuego',{sinPelo:1,color:{...calzas(est('tela',0x5a4a3a)),...zap},ropa:[TOC.morion,PELO1,(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0x9c9c9c),{x:.54,y1:.82,vuelo:.03}),R.bombacho(EQ('tela',0x7c7c7c)),R.banda(CUERO,1,.04,.03),(T)=>{for(let i=0;i<7;i++){const k=i/6;T.geo(C(.013,.013,.06,7),est('madera',0x8d6a40),[[k>.5?'Chest':'Torso',1]],mat(-.12+k*.24,1.08+k*.3,.2-Math.abs(k-.5)*.07))}},R.cinto(CUERO2)],armas:[arma('musket')]});
 gente('archer_4','fuego',{color:{...calzas(EQ('tela',0x5c5c5c)),...zap},ropa:[TOC.bicornio,R.pelo(est('pelo',0x3a2414)),R.casaca(EQ('tela',0x7c7c7c),{y1:.72}),R.banda(NEGRO,1),R.botas(NEGRO,.56),R.cinto(NEGRO,1.0,.168),R.cartuchera(NEGRO)],armas:[arma('rifle')]});
 gente('archer_5','fuego',soldado(TOC.brodie,'mg'));gente('archer_5f','fuego',soldado(TOC.brodie,'mg',{sexo:'w'}));
 unit('archer_6','swat',[H('helm_m1'),RH('mg'),ARMBAND],{recolor:SWAT_OLIVE,team:[]});
@@ -152,12 +155,12 @@ function cav(key,claro,armaK,jin,o){M.push(Object.assign({key,file:A(claro?'Hors
 const J=(ropa,armas,x)=>Object.assign({sinPelo:1,color:{...calzas(GRIS),...zap},ropa,armas},x||{});
 const ARM={piezas:{legs:['King',/Legs/],feet:['King',/Feet/]},color:{'legs:DarkBrown':MALLA}};
 cav('scout_0',0,'spear',J([cascos('kettle'),R.tunica(EQ('tela',0x9c9c9c),{x:.36,y1:.68}),R.cinto(CUERO2),R.botas(CUERO,.46),R.capa2(est('tela',0x6e5438),.75)],[arma('javelin')]),{petate:1});
-cav('scout_3',1,'sabre',J([TOC.chaco,R.casaca(EQ('tela',0xa0a0a0),{pecho:BLA,y1:.8}),R.banda(BLA,1),R.cinto(BLA,1.0,.168),R.botas(NEGRO,.56)],[arma('sabre')],{color:{...calzas(BLA),...zap}}),{petate:1});
-cav('scout_4',0,'gun',J([TOC.bicornio,R.casaca(EQ('tela',0x8c8c8c),{y1:.8}),R.banda(NEGRO,1),R.cinto(NEGRO,1.0,.168),R.botas(NEGRO,.56)],[arma('rifle')],{color:{...calzas(BLA),...zap}}),{petate:1,alforjas:1});
+cav('scout_3',1,'sabre',J([TOC.chaco,PELO1,R.casaca(EQ('tela',0xa0a0a0),{pecho:BLA,y1:.8}),R.banda(BLA,1),R.cinto(BLA,1.0,.168),R.botas(NEGRO,.56)],[arma('sabre')],{color:{...calzas(BLA),...zap}}),{petate:1});
+cav('scout_4',0,'gun',J([TOC.bicornio,PELO1,R.casaca(EQ('tela',0x8c8c8c),{y1:.8}),R.banda(NEGRO,1),R.cinto(NEGRO,1.0,.168),R.botas(NEGRO,.56)],[arma('rifle')],{color:{...calzas(BLA),...zap}}),{petate:1,alforjas:1});
 cav('knight_0',0,'lance',J([cascos('nasal'),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.52,y1:.62}),R.sobreveste(EQ('tela',0xa0a0a0),.7),R.guantes(CUERO),R.cinto(CUERO2,1.0,.178),R.botas(CUERO2,.46),escudo('cometa')],[arma('lance')]));
 cav('knight_1',0,'lance',J([cascos('great'),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.56,y1:.62}),R.sobreveste(EQ('tela',0xa6a6a6),.62,{cruz:1}),R.hombreras(ACERO),R.guantes(ACERO2),R.cinto(CUERO2,1.0,.182),escudo('cometa')],[arma('lance')],ARM),{gualdrapa:'tela'});
 cav('knight_2',1,'lance',J([cascos('great'),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.56,y1:.62}),R.peto(),R.hombreras(ACERO,.095),R.brazal(ACERO),R.guantes(ACERO2),R.capa2(EQ('tela',0xa6a6a6),.7),escudo('cometa')],[arma('lance')],ARM),{gualdrapa:'tela',testera:1});
-cav('knight_3',0,'sabre',J([TOC.morion,(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0x9c9c9c),{x:.54,y1:.8,ribete:0}),R.bombacho(EQ('tela',0x8c8c8c)),R.peto(),R.hombreras(ACERO,.08),R.guantes(CUERO),R.botas(CUERO2,.56)],[arma('sword')]),{petate:1});
+cav('knight_3',0,'sabre',J([TOC.morion,PELO1,(T,b)=>TOC.barba(T,{},b),R.tunica(EQ('tela',0x9c9c9c),{x:.54,y1:.8,ribete:0}),R.bombacho(EQ('tela',0x8c8c8c)),R.peto(),R.hombreras(ACERO,.08),R.guantes(CUERO),R.botas(CUERO2,.56)],[arma('sword')]),{petate:1});
 cav('knight_4',1,'sabre',J([TOC.tricornio,R.pelo(est('pelo',0xcfc8b8)),R.casaca(EQ('tela',0xa0a0a0),{y1:.8}),R.peto(ACERO),R.cinto(BLA,1.0,.19),R.botas(NEGRO,.58)],[arma('sabre')],{sinPelo:0,color:{...calzas(BLA),...zap}}),{petate:1});
 cav('cataphract_0',0,'lance',J([(T)=>TOC.biz(T,{}),(T,b)=>TOC.almofar(T,{},b),R.malla({x:.56,y1:.6}),R.peto(est('malla',0xb39a5a)),R.hombreras(ORO,.085),R.brazal(ACERO),R.guantes(ACERO2)],[arma('lance')],ARM),{gualdrapa:'escamas',testera:1});
 

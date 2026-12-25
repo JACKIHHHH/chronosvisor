@@ -9,10 +9,10 @@ export function pelaje(T,base,c){const claro=c.claro;
  const paño=EQ('tela',0xa2a2a2),rib=CIV();
  if(c.gualdrapa){// caballero: el caballo va vestido hasta los corvejones, con cabeza cubierta
   const o=c.gualdrapa==='malla'?est('malla',0x9aa0a6):c.gualdrapa==='escamas'?est('malla',0xb39a5a):paño;
-  capa(T,base,{y0:2.1,y1:4.2,z0:-2.05,z1:2.35},p=>.07+Math.max(0,2.9-p.y)*.1,o);
+  capa(T,base,{y0:2.1,y1:4.2,z0:-2.05,z1:2.35},p=>.07+Math.max(0,2.9-p.y)*.1,o,{mat:/Main/});
   // vuelo de la tela, alrededor de todo el cuerpo
-  const n=30,per=[[2.35,1],[1.75,1.1],[1.22,1.17],[1.08,1.18]];const w=p=>{const z=p.z>0,k=Math.max(0,Math.min(.55,(2.3-p.y)*.5));const l=p.x>0?'L':'R';return z?[['Torso3',1-k],['FrontUpperLeg'+l,k]]:[['Torso',1-k],['BackUpperLeg'+l,k]]};
-  for(const s of[1,-1]){const ids=per.map(([y,k])=>Array.from({length:n+1},(_,i)=>{const a=i/n*6.28319,q=1+.03*Math.sin(a*11);const p=new THREE.Vector3(Math.sin(a)*.74*k*q,y,-.12+Math.cos(a)*(Math.cos(a)>0?1.72:1.86)*k**.4*q),N=new THREE.Vector3(Math.sin(a)*2,.2,Math.cos(a)).normalize().multiplyScalar(s);return T.vert(p,N,y<1.15?rib:o,w(p))}));
+  const n=30,per=[[2.35,1],[1.75,1.1],[1.15,1.18]];const w=p=>{const z=p.z>0,k=Math.max(0,Math.min(.55,(2.3-p.y)*.5));const l=p.x>0?'L':'R';return z?[['Torso3',1-k],['FrontUpperLeg'+l,k]]:[['Torso',1-k],['BackUpperLeg'+l,k]]};
+  for(const s of[1,-1]){const ids=per.map(([y,k])=>Array.from({length:n+1},(_,i)=>{const a=i/n*6.28319,q=1+.03*Math.sin(a*11);const p=new THREE.Vector3(Math.sin(a)*.93*k*q,y,-.12+Math.cos(a)*(Math.cos(a)>0?1.72:1.86)*k**.4*q),N=new THREE.Vector3(Math.sin(a)*2,.2,Math.cos(a)).normalize().multiplyScalar(s);return T.vert(p,N,s>0?o:est('tela',0x5a4a34),w(p))}));
    for(let j=0;j+1<per.length;j++)for(let i=0;i<n;i++){const a=ids[j][i],b=ids[j][i+1],e=ids[j+1][i+1],d=ids[j+1][i];s>0?T.t.push([a,d,e],[a,e,b]):T.t.push([a,e,d],[a,b,e])}}
   capa(T,base,{y0:3.4,z0:2.0,z1:3.12},.05,o,{mat:/Main/});
  }else{// manta bajo la silla y pretal
