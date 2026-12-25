@@ -1,6 +1,6 @@
 ## Chronosvisor 9.1
 
-**Partida rápida**: al crear una partida (también en red) puedes elegir el ritmo. En «Rápido» se recolecta, entrena y construye más o menos el doble de rápido, las edades cuestan la mitad y los rivales atacan antes. En las partidas de prueba, los reinos llegan a la Edad del Futuro en unos 20-23 minutos y la mayoría de las partidas acaba entre los 15 y los 40. El ritmo normal no cambia.
+**Partida rápida**: al crear una partida (también en red) puedes elegir el ritmo. En «Rápido» se recolecta, entrena y construye más o menos el doble de rápido, las edades cuestan la mitad y los rivales atacan antes. En las partidas de prueba, los reinos que se dedican a crecer llegan a la Edad del Futuro en unos 20 minutos, y las partidas duran entre 13 y 40. El ritmo normal no cambia.
 
 **Personas y caballos nuevos** hasta la Segunda Guerra Mundial: proporciones más naturales y ropa hecha a medida (túnicas, cotas de malla, hábitos, casacas, armaduras, mochilas). Cada civilización lleva su casco y su escudo en la Edad Media, los caballeros montan caballos con gualdrapa y cada caballo tiene su pelaje.
 
