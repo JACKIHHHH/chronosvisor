@@ -540,7 +540,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
    <button class="mb min" data-go="how"><span>Controles</span></button>
    <button class="mb min quit" data-go="quit" id="mQuit"><span>Salir</span></button>
   </nav>
-  <div class="ver"><button id="nueva" hidden></button><span>Versión 9.0.1</span></div>
+  <div class="ver"><button id="nueva" hidden></button><span>Versión 9.1</span></div>
  </div>
  <div class="card" id="mSetup" hidden>
   <h2>Nueva partida</h2>
@@ -551,6 +551,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
    <section id="lab-mine" hidden><div class="lab">Mis mapas</div><div class="seg" id="s-mine" hidden></div></section>
    <section><div class="lab">Época inicial</div><div class="seg vis" id="s-age"></div><div class="hintline" id="ageDesc"></div></section>
    <div class="reglas">
+    <section><div class="lab">Ritmo</div><div class="seg" id="s-ritmo"><button data-v="normal">Normal</button><button data-v="rapido">Rápido</button></div><div class="hintline" id="ritmoDesc"></div></section>
     <section><div class="lab">Rivales</div><div class="seg" id="s-nai"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button></div></section>
     <section><div class="lab">Dificultad</div><div class="seg" id="s-diff"></div></section>
     <section><div class="lab">Modo</div><div class="seg" id="s-teams"><button data-v="ffa">Todos contra todos</button><button data-v="teams">Por equipos</button></div><div class="hintline" id="teamDesc"></div></section>
@@ -582,7 +583,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
 <div id="pause" class="screen center" hidden>
  <div class="box">
   <h2 id="pauseEye">Partida en pausa</h2>
-  <div class="actions"><button class="btn pri" id="resume">Continuar</button><button class="btn" id="mpPause" hidden>Pausar para todos</button><button class="btn" id="saveBtn">Guardar partida</button><button class="btn" id="optBtn2">Opciones</button><button class="btn" id="helpBtn2">Controles</button><button class="btn" id="restart">Reiniciar</button><button class="btn" id="resign" hidden>Rendirse</button><button class="btn" id="toMenu">Menú principal</button></div>
+  <div class="actions"><button class="btn pri" id="resume">Continuar</button><button class="btn" id="mpPause" hidden>Pausar para todos</button><button class="btn" id="saveBtn">Guardar partida</button><button class="btn" id="optBtn2">Opciones</button><button class="btn" id="helpBtn2">Controles</button><button class="btn" id="informe">Informe de la partida</button><button class="btn" id="restart">Reiniciar</button><button class="btn" id="resign" hidden>Rendirse</button><button class="btn" id="toMenu">Menú principal</button></div>
  </div>
 </div>
 
@@ -655,6 +656,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
    <div class="lab">Temblor de cámara</div><button class="tgl" id="o-shake" aria-label="Temblor de cámara"></button>
    <div class="lab">Consejos durante la partida</div><button class="tgl" id="o-tips" aria-label="Consejos durante la partida"></button>
    <div class="lab" id="lab-upd">Avisar de versiones nuevas</div><button class="tgl" id="o-upd" aria-label="Avisar de versiones nuevas"></button>
+   <div class="lab">Informe de fallos y fluidez</div><button class="btn" id="informe3">Guardar informe</button>
    <div class="lab">Mostrar FPS</div><button class="tgl" id="o-fps" aria-label="Mostrar FPS"></button>
    <div class="lab">Voces</div><button class="tgl" id="o-voices" aria-label="Voces"></button>
    <div class="lab">Colores para daltónicos</div><div><button class="tgl" id="o-cb" aria-label="Colores para daltónicos"></button><div class="hintline" style="margin-top:6px">Azul, naranja, amarillo y rosa. Se aplica al volver a abrir el juego.</div></div>
@@ -674,7 +676,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
   <div class="tabs seg" id="graphTabs"><button data-k="score" class="on">Puntuación</button><button data-k="army">Ejército</button><button data-k="pop">Población</button><button data-k="res">Recursos</button></div>
   <canvas class="graph" id="endGraph"></canvas>
   <div style="overflow-x:auto"><table class="st" id="endStats"></table></div>
-  <div class="actions"><button class="btn pri" id="again">Jugar otra vez</button><button class="btn" id="endReplay">Ver repetición</button><button class="btn" id="endMenu">Menú principal</button></div>
+  <div class="actions"><button class="btn pri" id="again">Jugar otra vez</button><button class="btn" id="endReplay">Ver repetición</button><button class="btn" id="informe2">Informe de la partida</button><button class="btn" id="endMenu">Menú principal</button></div>
  </div>
 </div>
 
@@ -752,6 +754,7 @@ body,body[data-age]{--disp:Forum,Georgia,serif;--ui:Archivo,system-ui,sans-serif
 <script src="maps_data.js"></script>
 <script src="campaign.js"></script>
 <script src="conquest.js"></script>
+<script src="informe.js"></script>
 <script src="game.js"></script>
 <script src="materiales_data.js"></script>
 <script src="art.js"></script>

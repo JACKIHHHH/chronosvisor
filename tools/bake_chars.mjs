@@ -1,14 +1,15 @@
 // Imperia — horneado de personajes animados (glTF CC0) a un formato compacto para instancing en GPU.
 // Cada modelo se fusiona en una sola malla con color por vértice (máscara de color de equipo en el canal A),
 // se simplifica (LOD0/LOD1 con meshoptimizer) y sus animaciones se hornean a matrices de hueso (VAT, media precisión).
-// Uso: node tools/bake_chars.mjs tools/chars.json   (requiere: npm i three@0.158.0 meshoptimizer@0.21.0)
+// Uso: node tools/bake_chars.mjs   (requiere: npm i three@0.158.0 meshoptimizer@0.21.0)
 globalThis.self=globalThis;if(!globalThis.ProgressEvent)globalThis.ProgressEvent=class extends Event{constructor(t,o){super(t);Object.assign(this,o||{})}};
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptSimplifier} from 'meshoptimizer';
 import fs from 'fs';import path from 'path';
+import {Traje,mat} from './vestir.mjs';import {ARMA} from './armas.mjs';
 
-const cfgPath=path.resolve(process.argv[2]);const cfg=JSON.parse(fs.readFileSync(cfgPath,'utf8'));const base=path.dirname(cfgPath);
+const base=path.dirname(new URL(import.meta.url).pathname);const cfg=(await import('./chars_config.mjs')).default;
 await MeshoptSimplifier.ready;
 const FPS=cfg.fps||20;
 
@@ -98,6 +99,7 @@ async function bake(m){
  // huesos plegados (dedos...): sus vértices pasan al antecesor conservado; la textura solo guarda los conservados
  const fre=m.fold?new RegExp(m.fold):null;const keep=bones.filter(b=>!fre||!fre.test(b.name));const kIdx=new Map(keep.map((b,i)=>[b,i]));
  const foldI=bones.map(b=>{let x=b;while(x&&!kIdx.has(x))x=x.parent;return kIdx.get(x)??0});
+ const vuelca=(T,hueso)=>{const b0=nv;for(const v of T.v){P.push(v.p.x,v.p.y,v.p.z);N.push(v.n.x,v.n.y,v.n.z);const w=[...v.w].sort((a,b)=>b[1]-a[1]).slice(0,4);const si=[0,0,0,0],sw=[0,0,0,0];w.forEach(([n,x],i)=>{si[i]=hueso(n);sw[i]=x});SI.push(...si);SW.push(...sw);Cc.push(v.c[0],v.c[1],v.c[2],v.f===4?3:v.f);PT.push(v.part+v.cls*16);nv++}for(const t of T.t)if(!t.x)IDX.push(b0+t[0],b0+t[1],b0+t[2])};
  // espacio de reposo: en la pose de enlace todos los huesos cumplen hueso·inversa = W (transformación del enlace)
  const W=new THREE.Matrix4().multiplyMatrices(bones[0].matrixWorld,inv[0]),Wi=W.clone().invert();
  // posición de cada articulación en la pose de enlace (la de referencia de los vértices), no en la pose cargada
@@ -105,7 +107,8 @@ async function bake(m){
  // reposo: pose de referencia = bind
  const P=[],N=[],Cc=[],SI=[],SW=[],PT=[],IDX=[];let nv=0;
  const hideMat=new Set(m.hideMats||[]),teamMat=new Set(m.team||[]),recolor=m.recolor||{};
- for(const s of sk){const geo=s.geometry;const pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight;
+ const CLSM=n=>/^Skin/.test(n)?1:/Metal|SciFi_Light$|Gold/.test(n)?3:/Brown|Black|Boot/.test(n)&&!/Swat/.test(n)?2:/Hair|brow|Moust/i.test(n)?5:0;
+ for(const s of m.dress||m.caballo?[]:sk){const geo=s.geometry;const pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight;
   const mats=Array.isArray(s.material)?s.material:[s.material];const groups=geo.groups.length?geo.groups:[{start:0,count:(geo.index?geo.index.count:pos.count),materialIndex:0}];
   const bm=new THREE.Matrix4().multiplyMatrices(W,s.bindMatrix),nm=new THREE.Matrix3().getNormalMatrix(bm);
   const sb=s.skeleton.bones.map(b=>bIdx.get(b));if(sb.some(v=>v==null))throw new Error('esqueletos distintos en '+m.file);
@@ -114,9 +117,11 @@ async function bake(m){
    SI.push(foldI[sb[si.getX(i)]],foldI[sb[si.getY(i)]],foldI[sb[si.getZ(i)]],foldI[sb[si.getW(i)]]);SW.push(sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i));Cc.push(0,0,0,0);PT.push(0);nv++}
   for(const gr of groups){const mt=mats[gr.materialIndex]||mats[0];if(hideMat.has(mt.name))continue;const c=new THREE.Color(recolor[mt.name]!=null?recolor[mt.name]:mt.color);
    const tf=teamMat.has(mt.name)?1:0;
-   for(let k=gr.start;k<gr.start+gr.count;k++){const vi=geo.index?geo.index.getX(k):k;IDX.push(base0+vi);const o=(base0+vi)*4;Cc[o]=toSRGB(c.r);Cc[o+1]=toSRGB(c.g);Cc[o+2]=toSRGB(c.b);Cc[o+3]=tf}}}
+   for(let k=gr.start;k<gr.start+gr.count;k++){const vi=geo.index?geo.index.getX(k):k;IDX.push(base0+vi);const o=(base0+vi)*4;Cc[o]=toSRGB(c.r);Cc[o+1]=toSRGB(c.g);Cc[o+2]=toSRGB(c.b);Cc[o+3]=tf;PT[base0+vi]=CLSM(mt.name)*16}}}
+ if(m.dress){const T=await vestir(m.dress);vuelca(T,n=>foldI[bIdx.get(byName(n))])}
+ if(m.caballo){const T=await ensillar(m,g,root,sk[0]);vuelca(T,n=>n==='RB'?keep.length:n==='RA'?keep.length+1:foldI[bIdx.get(byName(n))])}
  // segmentos por hueso (caja de los vértices cuyo peso dominante es ese hueso) para ajustar la equipación
- const seg=keep.map(()=>new THREE.Box3());{const v=new THREE.Vector3();for(let i=0;i<nv;i++){let bw=-1,bb=0;for(let c=0;c<4;c++)if(SW[i*4+c]>bw){bw=SW[i*4+c];bb=SI[i*4+c]}seg[bb].expandByPoint(v.fromArray(P,i*3))}}
+ const seg=[...keep,0,0].map(()=>new THREE.Box3());{const v=new THREE.Vector3();for(let i=0;i<nv;i++){let bw=-1,bb=0;for(let c=0;c<4;c++)if(SW[i*4+c]>bw){bw=SW[i*4+c];bb=SI[i*4+c]}seg[bb].expandByPoint(v.fromArray(P,i*3))}}
  const body=new THREE.Box3();{const v=new THREE.Vector3();for(let i=0;i<nv;i++)body.expandByPoint(v.fromArray(P,i*3))}
  const GU=(body.max.y-body.min.y)/.8;// 1 unidad de juego (humano de 0,8) en unidades del modelo
  const segOf=n=>{const b=byName(n),bx=seg[foldI[bIdx.get(b)]];if(bx.isEmpty()){const p=bindPos(b);return new THREE.Box3(p.clone().addScalar(-.05*GU),p.clone().addScalar(.05*GU))}return bx};
@@ -132,7 +137,7 @@ async function bake(m){
   for(const pg of propGeo(pr.kind)){const pa=pg.attributes.position,na=pg.attributes.normal,cc=new THREE.Color(pr.color!=null&&pg.userData.team!==2&&pg.userData.team!==1?pr.color:pg.userData.col);
    const tf=pg.userData.team===1||(pr.team&&pg.userData.team!==2)?1:pg.userData.team===2?2:0;const part=pr.part||0;const v=new THREE.Vector3(),n=new THREE.Vector3();
    for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(grip);n.fromBufferAttribute(na,i).applyMatrix3(nm2).normalize();P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);SI.push(bi,0,0,0);SW.push(1,0,0,0);
-    Cc.push(toSRGB(cc.r),toSRGB(cc.g),toSRGB(cc.b),tf);PT.push(pg.userData.team===3?15:part);IDX.push(nv);nv++}}}
+    Cc.push(toSRGB(cc.r),toSRGB(cc.g),toSRGB(cc.b),tf);PT.push((pg.userData.team===3?15:part)+(cc.r>.35&&Math.abs(cc.r-cc.b)<.12?48:0));IDX.push(nv);nv++}}}
  // ---- jinetes: un personaje posado (sentado) y fundido rígidamente a un hueso del caballo
  for(const rd of m.riders||[]){const rg=await loadGLTF(path.resolve(base,rd.file));const rr=rg.scene;rr.updateMatrixWorld(true);
   const rsk=[];rr.traverse(o=>{if(o.isSkinnedMesh)rsk.push(o)});const rb=rsk[0].skeleton.bones,rinv=rsk[0].skeleton.boneInverses,rIdx=new Map(rb.map((b,i)=>[b,i]));
@@ -175,7 +180,7 @@ async function bake(m){
  const used=new Int32Array(nv).fill(-1);let k2=0;for(const i of IDX)if(used[i]<0)used[i]=k2++;
  let cnt=k2,pos=new Float32Array(cnt*3),nor=new Float32Array(cnt*3),col=new Uint8Array(cnt*4),sidx=new Uint8Array(cnt*4),swt=new Uint8Array(cnt*4),part=new Uint8Array(cnt);
  for(let i=0;i<nv;i++){const j=used[i];if(j<0)continue;pos.set(P.slice(i*3,i*3+3),j*3);nor.set(N.slice(i*3,i*3+3),j*3);
-  for(let c=0;c<3;c++)col[j*4+c]=Math.round(Cc[i*4+c]*255);col[j*4+3]=Cc[i*4+3]===1?255:Cc[i*4+3]===2?128:0;
+  for(let c=0;c<3;c++)col[j*4+c]=Math.round(Cc[i*4+c]*255);col[j*4+3]=[0,255,128,40][Cc[i*4+3]]||0;
   let w=[SW[i*4],SW[i*4+1],SW[i*4+2],SW[i*4+3]];const s=w.reduce((a,b)=>a+b,0)||1;w=w.map(x=>x/s);let q=w.map(x=>Math.round(x*255));q[0]+=255-q.reduce((a,b)=>a+b,0);
   for(let c=0;c<4;c++){sidx[j*4+c]=SI[i*4+c];swt[j*4+c]=Math.max(0,q[c])}part[j]=PT[i]}
  let idx=Uint32Array.from(IDX.map(i=>used[i]));
@@ -192,7 +197,7 @@ async function bake(m){
  const W3=new Float32Array(wn*3);for(let j=0;j<wn;j++)W3.set(pos.subarray(acc[j*4]*3,acc[j*4]*3+3),j*3);
  let widx=[];for(let t=0;t<idx.length;t+=3){const a2=wmap[idx[t]],b2=wmap[idx[t+1]],c2=wmap[idx[t+2]];if(a2!==b2&&b2!==c2&&a2!==c2)widx.push(a2,b2,c2)}widx=Uint32Array.from(widx);
  const simp=(ix,target,err)=>{if(ix.length/3<=target)return ix;return MeshoptSimplifier.simplify(ix,W3,3,Math.floor(target)*3,err)[0]};
- const L0=simp(widx,m.tris0||3200,.01),L1=simp(L0,m.tris1||900,.08);
+ const L0=simp(widx,m.tris0||3200,m.err0||.01),L1=simp(L0,m.tris1||900,m.err1||.08);
  // compactar a los vértices soldados usados por el LOD0 (el LOD1 es un subconjunto)
  const use2=new Int32Array(wn).fill(-1);let vn=0;for(const i of L0)if(use2[i]<0)use2[i]=vn++;
  const pos2=new Float32Array(vn*3),nor2=new Float32Array(vn*3),col2=new Uint8Array(vn*4),si2=new Uint8Array(vn*4),sw2=new Uint8Array(vn*4),pt2=new Uint8Array(vn);
@@ -201,27 +206,118 @@ async function bake(m){
  const idx0=Uint32Array.from(L0,i=>use2[i]),idx1=Uint32Array.from(L1,i=>use2[i]);
  const cntF=cnt;{cnt=vn;pos=pos2;nor=nor2;col=col2;sidx=si2;swt=sw2;part=pt2}
  // animaciones → matrices por hueso (3 filas de 4) en media precisión
- const vkey=JSON.stringify([m.file,m.clips,m.fold||'',m.height||.8,m.yaw||0,FPS]);let V=VATS.get(vkey);
+ const nVir=m.caballo?2:0;const vkey=JSON.stringify([m.file,m.clips,m.fold||'',m.height||.8,m.yaw||0,FPS,m.caballo&&m.caballo.arma]);let V=VATS.get(vkey);
  if(!V){const mixer=new THREE.AnimationMixer(root);const clips={};const rows=[];let fr=0;const M=new THREE.Matrix4();
  const clipList=Object.entries(m.clips);
  for(const [key,spec] of clipList){const sp=typeof spec==='string'?{name:spec}:spec;const src=(sp.file?await gltfOf(sp.file):g).animations.find(a=>a.name===sp.name);
   if(!src)throw new Error('animación '+sp.name+' no existe en '+(sp.file||m.file)+': '+g.animations.map(a=>a.name).join(','));
   mixer.stopAllAction();mixer.uncacheRoot(root);const act=mixer.clipAction(src,root);act.play();const loop=sp.loop!==false&&key!=='die';
-  let a0=sp.from||0,a1=sp.to??src.duration;if(sp.hold!=null){a0=a1=sp.hold==='end'?src.duration-1e-4:sp.hold}
-  const n=a0===a1?1:Math.max(2,Math.round((a1-a0)*FPS));const count=loop||n===1?n:n+1;
+  let a0=sp.from||0,a1=sp.to??src.duration;const dur=sp.dur||(a1-a0);if(sp.hold!=null){a0=a1=sp.hold==='end'?src.duration-1e-4:sp.hold}
+  const n=a0===a1&&!sp.keys?1:Math.max(2,Math.round(dur*FPS));const count=loop||n===1?n:n+1;
   for(let f=0;f<count;f++){const t=a0+(a1-a0)*(n===1?0:(loop?f/n:f/n));mixer.setTime(0);act.time=t;mixer.update(0);root.updateMatrixWorld(true);
-   const saved=sp.pose?bones.map(b=>b.quaternion.clone()):null;if(sp.pose){for(const [bn,rx,ry,rz] of sp.pose){const b=byName(bn);b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)))}root.updateMatrixWorld(true)}
+   const q0=sp.keys?bones.map(b=>b.quaternion.clone()):null,p0=sp.keys?bones.map(b=>b.position.clone()):null;const saved=sp.pose?bones.map(b=>b.quaternion.clone()):null;if(sp.pose){for(const [bn,rx,ry,rz] of sp.pose){const b=byName(bn);b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)))}root.updateMatrixWorld(true)}
+   if(sp.keys)posar(sp,f/(count-1||1),root,byName,bones,inv,bIdx);
    for(const kb of keep){const bi=bIdx.get(kb);M.multiplyMatrices(bones[bi].matrixWorld,inv[bi]).multiply(Wi);M.premultiply(Cm).multiply(Ci);const e=M.elements;rows.push(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}
+   if(nVir){const bs=bIdx.get(byName('Torso2'));const TM=new THREE.Matrix4().multiplyMatrices(bones[bs].matrixWorld,inv[bs]).multiply(Wi);for(const X of jinete(key,f/Math.max(1,count-(loop?0:1)),m.caballo.arma,m.caballo.pv)){M.copy(TM).multiply(X);M.premultiply(Cm).multiply(Ci);const e=M.elements;rows.push(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}}
+   if(sp.keys){root.position.set(0,0,0);bones.forEach((b,i)=>{b.quaternion.copy(q0[i]);b.position.copy(p0[i])})}
    if(saved)bones.forEach((b,i)=>b.quaternion.copy(saved[i]))}
-  clips[key]=[fr,count,loop?1:0,(n===1?1:n/(a1-a0))];fr+=count}
+  clips[key]=[fr,count,loop?1:0,(n===1?1:n/dur)];fr+=count}
  const half=new Uint16Array(rows.length);for(let i=0;i<rows.length;i++)half[i]=THREE.DataUtils.toHalfFloat(rows[i]);
- V={id:'v'+VATS.size,clips,frames:fr,bones:keep.length,half};VATS.set(vkey,V)}
+ V={id:'v'+VATS.size,clips,frames:fr,bones:keep.length+nVir,half};VATS.set(vkey,V)}
  const b64=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');
  const posQ=new Int16Array(cnt*3);let ext=0;for(const x of pos)ext=Math.max(ext,Math.abs(x));const qs=32767/ext;for(let i=0;i<pos.length;i++)posQ[i]=Math.round(pos[i]*qs);
  const norQ=new Int8Array(cnt*3);for(let i=0;i<nor.length;i++)norQ[i]=Math.round(nor[i]*127);
  const ix16=a=>cnt<65536?Uint16Array.from(a):Uint32Array.from(a);
  console.log(m.key.padEnd(16),'vért',String(cntF).padStart(5),'→',String(cnt).padStart(5),'tri',String(idx0.length/3).padStart(5),'/',String(idx1.length/3).padStart(4),'huesos',V.bones,'fotogramas',V.frames,'vat',V.id);
  return{gun:m.gun?1:0,v:cnt,bones:V.bones,frames:V.frames,clips:V.clips,ps:1/qs,height:m.height||.8,pos:b64(posQ),nor:b64(norQ),col:b64(col),si:b64(sidx),sw:b64(swt),part:b64(part),i0:b64(ix16(idx0)),i1:b64(ix16(idx1)),i32:cnt>=65536?1:0,vat:V.id}}
+
+// ---------- cuerpo base vestido: piezas de cualquier modelo del mismo sexo, con los puños cerrados
+const RUTA={m:'../assets_src/modularmen/',w:'../assets_src/modularwomen/'};
+async function pieza(sexo,file,re,k){const g=await gltfOf(RUTA[sexo]+file+'.gltf');const root=g.scene;root.updateMatrixWorld(true);const o=[];
+ const nn=x=>x.replace(/[.\s]/g,'');const sks=[];root.traverse(s=>{if(s.isSkinnedMesh&&re.test((s.parent&&s.parent.isGroup?s.parent.name:'')+'/'+s.name))sks.push(s)});if(!sks.length)throw new Error('pieza '+file+' '+re);
+ // puño: pose de los dedos en 'Idle_Sword' llevada al espacio de enlace de la muñeca
+ const s0=sks[0],bs=s0.skeleton.bones,inv=s0.skeleton.boneInverses;const rest=bs.map(b=>[b.position.clone(),b.quaternion.clone(),b.scale.clone()]);const W=new THREE.Matrix4().multiplyMatrices(bs[0].matrixWorld,inv[0]),Wi=W.clone().invert();
+ const mx=new THREE.AnimationMixer(root),cl=g.animations.find(a=>/Idle_Sword$/.test(a.name));const ac=mx.clipAction(cl);ac.play();mx.update(.01);root.updateMatrixWorld(true);
+ const piel=i=>new THREE.Matrix4().multiplyMatrices(bs[i].matrixWorld,inv[i]).multiply(Wi);const wi={};bs.forEach((b,i)=>{const n=nn(b.name);if(/^Wrist[LR]$/.test(n))wi[n.slice(-1)]=piel(i).invert()});
+ const ded=bs.map((b,i)=>{const n=nn(b.name),q=n.match(/^(Index|Middle|Ring|Pinky|Thumb)\d([LR])$/);return q?{M:wi[q[2]].clone().multiply(piel(i)),w:'Wrist'+q[2]}:null});
+ mx.stopAllAction();mx.uncacheRoot(root);bs.forEach((b,i)=>{b.position.copy(rest[i][0]);b.quaternion.copy(rest[i][1]);b.scale.copy(rest[i][2])});root.updateMatrixWorld(true);
+ for(const s of sks){const geo=s.geometry,pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,bm=new THREE.Matrix4().multiplyMatrices(W,s.bindMatrix),nm=new THREE.Matrix3().getNormalMatrix(bm);const nb=s.skeleton.bones.map(b=>bs.findIndex(x=>nn(x.name)===nn(b.name)));
+  const vs=[];for(let i=0;i<pos.count;i++){const p=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(bm),n=new THREE.Vector3().fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();const a=new THREE.Vector3(),an=new THREE.Vector3(),w=new Map();
+   for(let c=0;c<4;c++){const x=sw.getComponent(i,c);if(!x)continue;const b=nb[si.getComponent(i,c)],d=ded[b];if(d){a.addScaledVector(p.clone().applyMatrix4(d.M),x);an.addScaledVector(n.clone().transformDirection(d.M),x);w.set(d.w,(w.get(d.w)||0)+x)}else{a.addScaledVector(p,x);an.addScaledVector(n,x);const q=nn(bs[b].name);w.set(q,(w.get(q)||0)+x)}}
+   vs.push({p:a,n:an.normalize(),w:[...w]})}
+  const c=s.material.color,col=[toSRGB(c.r),toSRGB(c.g),toSRGB(c.b)];const ix=geo.index,nT=(ix?ix.count:pos.count)/3;for(let t=0;t<nT;t++)o.push({a:[0,1,2].map(q=>vs[ix?ix.getX(t*3+q):t*3+q]),k,m:s.material.name,c:col})}
+ return o}
+const CLSN=n=>/^Skin/.test(n)?1:/Metal/.test(n)?3:/Brown|Black|Grey/.test(n)?2:/Hair|brow|Moust/i.test(n)?5:0;
+// una sola normal por punto (evita grietas al inflar la tela)
+function soldar(base){const H=new Map(),key=v=>v.p.toArray().map(x=>Math.round(x*2e3)).join();for(const t of base)for(const v of t.a){const q=key(v);let h=H.get(q);if(!h)H.set(q,h=new THREE.Vector3());h.add(v.n)}const S=new Set();for(const t of base)for(const v of t.a){if(S.has(v))continue;S.add(v);const h=H.get(key(v));if(h.lengthSq()>1e-6)v.n=h.clone().normalize()}}
+async function vestir(d){const sx=d.sexo||'m';const T=new Traje();const def=sx==='m'?{head:['Suit',/Head/],body:['Casual_2',/Body/],legs:['Casual_2',/Legs/],feet:['Adventurer',/Feet/]}:{head:['Worker',/Head/],body:['Casual',/Body/],legs:['Casual',/Legs/],feet:['Adventurer',/Feet/]};
+ let base=[];for(const k of['head','body','legs','feet']){const q=(d.piezas&&d.piezas[k])||def[k];base.push(...await pieza(sx,q[0],q[1],k))}
+ if(sx==='w')base=base.filter(t=>t.m!=='Worker_Yellow');
+ // normales soldadas por posición (evita grietas al inflar)
+ soldar(base);
+ const col=d.color||{};for(const t of base){if(d.sinPelo&&/Hair$|Hair_/.test(t.m))t.hid=true}
+ for(const f of d.ropa||[])f(T,base);
+ for(const t of base){if(t.hid)continue;const o=t.o||(col[t.k+':'+t.m]||col[t.m]||col[t.k]&&!/^Skin|Eye|Hair|brow/.test(t.m)&&col[t.k])||{c:t.c,cls:CLSN(t.m)};const e={...o,part:0};const id=t.a.map(v=>T.vert(v.p.clone(),v.n.clone(),e,v.w));T.t.push(id)}
+ // proporciones: a la distancia del juego un cuerpo real se ve como un palillo; brazos, piernas, manos y cabeza ganan volumen
+ const gr=d.grosor??1;for(const v of T.v){if(v.nb)continue;const p=v.p,q=new THREE.Vector3();let s=0;for(const [b,w] of v.w){const x=p.clone();const lat=p.x>0?1:-1;
+   if(/^(UpperArm|LowerArm)/.test(b)){x.y=1.43+(p.y-1.43)*(1+.22*gr);x.z=.06+(p.z-.06)*(1+.22*gr)}else if(/^Wrist/.test(b)){const h=.57*lat;x.x=h+(p.x-h)*(1+.14*gr);x.y=1.43+(p.y-1.43)*(1+.34*gr);x.z=.085+(p.z-.085)*(1+.26*gr)}
+   else if(/Leg|Foot|PT/.test(b)){x.x=.112*lat+(p.x-.112*lat)*(1+.17*gr)+.012*lat;x.z=.05+(p.z-.05)*(1+.17*gr)}else if(b==='Head'||b==='Neck'){const k=1+.1*gr;x.x*=k;x.z=.05+(p.z-.05)*k;x.y=1.52+(p.y-1.52)*k}
+   else{x.x*=1+.1*gr;x.z=.05+(p.z-.05)*(1+.1*gr)}q.addScaledVector(x,w);s+=w}v.p=q.multiplyScalar(1/(s||1))}
+ for(const a of d.armas||[])empuñar(T,a);
+ return T}
+const MANO={R:[-.675,1.43,.09],L:[.675,1.43,.09]};
+export const GIRO={sword:[0,.75,0],greatsword:[0,.9,0],sabre:[0,.75,0],lance:[0,1.4,0],axe:[0,1.0,0],battleaxe:[0,1.0,0],pick:[0,1.0,0],hoe:[0,1.15,0],hammer:[0,1.0,0],spear:[0,1.45,0],javelin:[0,1.45,0],pike:[0,1.5,0],staff:[0,1.5,0],cross:[0,1.5,0],bow:[Math.PI/2,Math.PI/2,0]};
+function empuñar(T,a){const w=[[(a.mano||'R')==='L'?'WristL':'WristR',1]];const p=MANO[a.mano||'R'];const r=a.rot||GIRO[a.k]||[0,0,0];const M=mat(p[0]+(a.off?a.off[0]:0),p[1]+(a.off?a.off[1]:0),p[2]+(a.off?a.off[2]:0),r[0],r[1],r[2],a.s||1,a.s||1,a.s||1);
+ ARMA[a.k]((g,o,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>T.geo(g,{...o,part:a.part||0,nb:1},w,M.clone().multiply(mat(x,y,z,rx,ry,rz))))}
+// ---------- poses por direcciones: cada clave dice hacia dónde apunta cada hueso (x izquierda, y arriba, z delante)
+const CAD={RU:['UpperArm.R','LowerArm.R'],RL:['LowerArm.R','Wrist.R'],LU:['UpperArm.L','LowerArm.L'],LL:['LowerArm.L','Wrist.L'],RT:['UpperLeg.R','LowerLeg.R'],RC:['LowerLeg.R','Foot.R'],LT:['UpperLeg.L','LowerLeg.L'],LC:['LowerLeg.L','Foot.L']};
+const wp0=b=>new THREE.Vector3().setFromMatrixPosition(b.matrixWorld),SUEL=new Map();
+const suave=x=>x*x*(3-2*x);
+function posar(sp,u,root,byName,bones,inv,bIdx){const K=sp.keys;const t=u*(sp.dur||1);let i=0;while(i+2<K.length&&t>K[i+1].t)i++;const A=K[i],B=K[Math.min(K.length-1,i+1)];let k=B.t>A.t?Math.max(0,Math.min(1,(t-A.t)/(B.t-A.t))):0;k=B.golpe?k*k:suave(k);
+ const num=(n)=>(A[n]||0)+((B[n]||0)-(A[n]||0))*k;const dir=n=>{const a=A[n],b=B[n];if(!a||!b)return null;return new THREE.Vector3(...a).normalize().lerp(new THREE.Vector3(...b).normalize(),k).normalize()};
+ root.position.set(0,num('y'),num('z'));root.updateMatrixWorld(true);const pq=new THREE.Quaternion(),wq=new THREE.Quaternion();
+ const gira=(b,q)=>{b.getWorldQuaternion(wq);b.parent.getWorldQuaternion(pq);b.quaternion.copy(pq.invert().multiply(q.clone().multiply(wq)));root.updateMatrixWorld(true)};
+ const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Q=(a,r)=>new THREE.Quaternion().setFromAxisAngle(a,r);
+ if(num('cad'))gira(byName('Hips'),Q(Y,num('cad')));for(const n of['Abdomen','Torso'])gira(byName(n),Q(Y,num('giro')/2).multiply(Q(X,num('incl')/2)));if(num('giro'))gira(byName('Head'),Q(Y,-num('giro')*.8));
+ const enl=b=>new THREE.Vector3().setFromMatrixPosition(inv[bIdx.get(b)].clone().invert());const SUELO=SUEL.get(root)??(SUEL.set(root,Math.min(wp0(byName('Foot.L')).y,wp0(byName('Foot.R')).y)),SUEL.get(root));
+ const wp=wp0;for(const n in CAD){const d=dir(n);if(!d)continue;const b=byName(CAD[n][0]),c=byName(CAD[n][1]);const cp=/C$/.test(n)?enl(c).applyMatrix4(new THREE.Matrix4().multiplyMatrices(b.matrixWorld,inv[bIdx.get(b)])):wp(c);gira(b,new THREE.Quaternion().setFromUnitVectors(cp.sub(wp(b)).normalize(),d))}
+ // el pie de este esqueleto cuelga de la raíz: se lleva a mano al final de la espinilla, y el cuerpo baja hasta que pisa
+ if(A.LC){const fin=['L','R'].map(h=>{const l=byName('LowerLeg.'+h),f=byName('Foot.'+h);return[f,enl(f).applyMatrix4(new THREE.Matrix4().multiplyMatrices(l.matrixWorld,inv[bIdx.get(l)]))]});const y0=Math.min(...fin.map(q=>q[1].y))-SUELO;root.position.y-=y0;root.updateMatrixWorld(true);for(const [f,p] of fin){p.y-=y0;f.position.copy(f.parent.worldToLocal(p));f.updateMatrixWorld(true)}}
+ for(const [h,n,arma] of[['R','W',sp.arma],['L','WL',sp.armaL]]){const d=dir(n);if(!d||!arma)continue;const b=byName('Wrist.'+h),bi=bIdx.get(b);const ax=new THREE.Vector3(...(arma==='bow'?[0,1,0]:[0,0,1])).applyEuler(new THREE.Euler(...GIRO[arma]));const cur=ax.transformDirection(new THREE.Matrix4().multiplyMatrices(b.matrixWorld,inv[bi]));gira(b,new THREE.Quaternion().setFromUnitVectors(cur,d))}}
+// ---------- caballo con arnés y jinete vestido
+async function ensillar(m,g,root,s){const {caballo:c}=m;const T=new Traje();const {pelaje}=await import('./caballo.mjs');const nn=x=>x.replace(/[.\s]/g,'');
+ const base=[];const bs=s.skeleton.bones,inv=s.skeleton.boneInverses,W=new THREE.Matrix4().multiplyMatrices(bs[0].matrixWorld,inv[0]);
+ root.traverse(q=>{if(!q.isSkinnedMesh)return;const geo=q.geometry,pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,bm=new THREE.Matrix4().multiplyMatrices(W,q.bindMatrix),nm=new THREE.Matrix3().getNormalMatrix(bm);const vs=[];
+  for(let i=0;i<pos.count;i++){const w=[];for(let k=0;k<4;k++)if(sw.getComponent(i,k))w.push([nn(q.skeleton.bones[si.getComponent(i,k)].name),sw.getComponent(i,k)]);vs.push({p:new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(bm),n:new THREE.Vector3().fromBufferAttribute(nor,i).applyMatrix3(nm).normalize(),w})}
+  const cl=q.material.color,ix=geo.index,nT=(ix?ix.count:pos.count)/3;for(let t=0;t<nT;t++)base.push({a:[0,1,2].map(k=>vs[ix?ix.getX(t*3+k):t*3+k]),k:'cab',m:q.material.name,c:[toSRGB(cl.r),toSRGB(cl.g),toSRGB(cl.b)]})});
+ soldar(base);pelaje(T,base,c);
+ // jinete: se viste en cruz, se sienta y se suelda a la silla; tronco y brazo derecho van en dos huesos propios
+ const J=await vestir(c.jinete);const hg=await gltfOf(RUTA.m+'Casual_2.gltf');const hr=hg.scene;hr.updateMatrixWorld(true);let hs;hr.traverse(o=>{if(o.isSkinnedMesh&&!hs)hs=o});const hb=hs.skeleton.bones,hi=hs.skeleton.boneInverses,hW=new THREE.Matrix4().multiplyMatrices(hb[0].matrixWorld,hi[0]),hWi=hW.clone().invert();const rest=hb.map(b=>[b.position.clone(),b.quaternion.clone()]);
+ const mx=new THREE.AnimationMixer(hr);const ac=mx.clipAction(hg.animations.find(a=>/(^|\|)Idle_Sword$/.test(a.name)));ac.play();mx.update(.2);hr.updateMatrixWorld(true);const hn=n=>hb.find(b=>nn(b.name)===nn(n));const wq=new THREE.Quaternion(),pq=new THREE.Quaternion();const wp=b=>new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+ const gira=(b,q)=>{b.getWorldQuaternion(wq);b.parent.getWorldQuaternion(pq);b.quaternion.copy(pq.invert().multiply(q.multiply(wq)));hr.updateMatrixWorld(true)};
+ const hips=hn('Hips');{// tronco recto y mirando al frente
+  const up=wp(hn('Neck')).sub(wp(hips)).normalize();gira(hips,new THREE.Quaternion().setFromUnitVectors(up,new THREE.Vector3(0,1,.05).normalize()));const sh=wp(hn('UpperArm.L')).sub(wp(hn('UpperArm.R')));gira(hips,new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(sh.z,sh.x)))}
+ const D={LT:[.62,-.5,.62],LC:[.02,-1,-.22],RT:[-.62,-.5,.62],RC:[-.02,-1,-.22],LU:[.22,-.8,.5],LL:[-.22,-.12,1],...(c.arma==='lance'?{RU:[-.42,-.72,-.12],RL:[.05,.02,1]}:c.arma==='gun'?{RU:[-.4,-.75,.25],RL:[.35,.1,.9]}:{RU:[-.35,-.75,.2],RL:[-.12,.35,.9]})};
+ for(const n in D){const a=hn(CAD[n][0]),b=hn(CAD[n][1]);const cp=/C$/.test(n)?new THREE.Vector3().setFromMatrixPosition(hi[hb.indexOf(b)].clone().invert()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(a.matrixWorld,hi[hb.indexOf(a)])):wp(b);gira(a,new THREE.Quaternion().setFromUnitVectors(cp.sub(wp(a)).normalize(),new THREE.Vector3(...D[n]).normalize()))}
+ for(const h of['L','R']){const f=hn('Foot.'+h);/* el pie va suelto por la cinemática inversa: se coloca al final de la pierna */const k=hn('LowerLeg.'+h);const bi=hb.indexOf(f),bk=hb.indexOf(k);f.userData.M=new THREE.Matrix4().multiplyMatrices(k.matrixWorld,hi[bk]);}
+ {const a={lance:'lance',sabre:'sabre',spear:'javelin',gun:null}[c.arma];const d=c.arma==='lance'?[.08,.16,1]:c.arma==='spear'?[0,.55,.85]:[-.05,1,.35];if(a){const b=hn('Wrist.R'),bi=hb.indexOf(b);const ax=new THREE.Vector3(0,0,1).applyEuler(new THREE.Euler(...(GIRO[a]||[0,.75,0])));const cur=ax.transformDirection(new THREE.Matrix4().multiplyMatrices(b.matrixWorld,hi[bi]));gira(b,new THREE.Quaternion().setFromUnitVectors(cur,new THREE.Vector3(...d).normalize()))}}
+ const Mb=new Map();const piel=n=>{if(!Mb.has(n)){const b=hn(n),i=hb.indexOf(b);Mb.set(n,(b.userData.M?b.userData.M.clone():new THREE.Matrix4().multiplyMatrices(b.matrixWorld,hi[i])).multiply(hWi))}return Mb.get(n)};
+ const ph=wp(hips);const E=2.42;const asiento=new THREE.Vector3(0,3.02,-.12);const col=p=>p.sub(ph).multiplyScalar(E).add(asiento);
+ const b0=T.v.length;for(const v of J.v){const a=new THREE.Vector3(),n=new THREE.Vector3();let ra=0,pi=0,tot=0;for(const [b,w] of v.w){const M=piel(b);a.addScaledVector(v.p.clone().applyMatrix4(M),w);n.addScaledVector(v.n.clone().transformDirection(M),w);tot+=w;if(/^(UpperArmR|LowerArmR|WristR)/.test(b))ra+=w;else if(/Leg|Foot|PT/.test(b))pi+=w}
+  a.multiplyScalar(1/tot);const p=col(a);ra/=tot;pi/=tot;const w=[['RA',ra],['Torso2',pi],['RB',1-ra-pi]].filter(x=>x[1]>.01);T.vert(p,n.normalize(),{c:v.c,f:v.f,part:v.part,cls:v.cls},w)}
+ for(const t of J.t)T.t.push(t.map(i=>i+b0));
+ c.pv={cad:asiento.clone(),hom:col(wp(hn('UpperArm.R')))};
+ const man=col(wp(hn('Wrist.L')));(await import('./caballo.mjs')).riendas(T,man);
+ mx.stopAllAction();mx.uncacheRoot(hr);hb.forEach((b,i)=>{b.position.copy(rest[i][0]);b.quaternion.copy(rest[i][1]);delete b.userData.M});hr.updateMatrixWorld(true);return T}
+// movimiento propio del jinete por animación (u: 0..1)
+function jinete(k,u,arma,pv){const s=Math.sin(u*6.28318),c=Math.cos(u*6.28318);let inc=0,sub=0,lad=0,bx=0,by=0,bz=0,av=0;const R=(p,rx,ry,rz,t)=>new THREE.Matrix4().makeTranslation(p.x+(t?t[0]:0),p.y+(t?t[1]:0),p.z+(t?t[2]:0)).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(-p.x,-p.y,-p.z));
+ if(k==='idle'){inc=.02*s;bx=.03*s}else if(k==='walk'){inc=.03+.03*s;lad=.03*c;bx=.05*s}else if(k==='run'){inc=.2+.08*s;sub=.1+.09*c;bx=.08*s-(arma==='sabre'?.5:0)}
+ else if(k==='attack'){const g=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};if(arma==='lance'){const r=g(0,.28,u)-g(.28,.42,u),f=g(.28,.42,u)-g(.62,1,u);inc=-.1*r+.32*f;av=-.35*r+1.15*f;by=.12*r-.2*f;sub=.05*f}
+  else if(arma==='spear'){const r=g(0,.32,u)-g(.32,.46,u),f=g(.32,.46,u)-g(.65,1,u);inc=-.12*r+.3*f;bx=-1.5*r+.5*f;av=.5*f}
+  else if(arma==='gun'){const f=g(.18,.24,u)-g(.24,.6,u);inc=-.1*f;bx=-.22*f;av=-.2*f}
+  else{const r=g(0,.32,u)-g(.32,.48,u),f=g(.32,.48,u)-g(.65,1,u);inc=-.08*r+.3*f;bx=-1.7*r+.75*f;bz=-.5*r+.5*f;by=.35*r-.6*f;lad=-.22*f}}
+ else if(k==='die'){const f=Math.min(1,u*1.6);lad=.35*f;inc=.35*f;bx=.5*f}
+ const RB=R(pv.cad,inc,0,lad,[0,sub,0]);return[RB,RB.clone().multiply(R(pv.hom,bx,by,bz,[0,0,av]))]}
 
 const VATS=new Map();const out={};for(const m of cfg.models){try{out[m.key]=await bake(m)}catch(e){console.error('ERROR',m.key,e.message);process.exitCode=1}}
 const js='// Generado por tools/bake_chars.mjs — personajes CC0 de Quaternius (ver licencias en assets_src)\nwindow.IMPERIA_CHARS='+JSON.stringify({fps:FPS,models:out,vats:Object.fromEntries([...VATS.values()].map(V=>[V.id,Buffer.from(V.half.buffer).toString('base64')]))})+';\n';

@@ -114,6 +114,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             case "quit": NSApplication.shared.terminate(nil)
             case "descargas": NSWorkspace.shared.open(URL(string: "https://github.com/JACKIHHHH/chronosvisor/releases/latest")!)
             case "fullscreen": window.toggleFullScreen(nil)
+            case "informe":
+                // informe de la partida: se deja en Descargas y se enseña en el Finder
+                if let t = m["texto"] as? String, let n = m["nombre"] as? String, let dir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first {
+                    let u = dir.appendingPathComponent((n as NSString).lastPathComponent)
+                    do { try t.write(to: u, atomically: true, encoding: .utf8); NSWorkspace.shared.activateFileViewerSelecting([u]) }
+                    catch { FileHandle.standardError.write("[informe] \(error)\n".data(using: .utf8)!) }
+                }
             default: break
             }
             return
