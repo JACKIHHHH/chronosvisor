@@ -1,6 +1,6 @@
 # Chronosvisor: La guerra de las eras — instrucciones para Claude
 
-RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **9.0.1** (ver `docs/notas-9.0.md`).
+RTS 3D en español (9 edades, Oscura → Futuro 2100) para macOS y Windows. Repo: github.com/JACKIHHHH/chronosvisor. Versión en el código: **9.1** (ver `docs/notas-9.1.md`).
 
 ## Cómo trabajar
 - Responde y comenta en **español**, directo y sin relleno. No pidas permiso para cada paso: trabaja y reporta.
@@ -82,3 +82,12 @@ Web del juego: rama `gh-pages` (https://jackihhhh.github.io/chronosvisor/). Al p
 - Elegir con imagen cuando se pueda (escudo, mapa, edificio) y con regla de casillas cuando no.
 - Al quitar objetos de una escena hay que llamar a `geometry.dispose()`: las que están en caché se vuelven a subir solas. Hasta la 8.4 cada partida dejaba decenas en la GPU (comprobar con `R._renderer().info.memory` tras varias partidas).
 - Repeticiones: `MISMAS` (game.js) lista las versiones con las mismas reglas. Si cambia la simulación, dejar solo la versión nueva; si no cambia, añadirla.
+
+## Personas y caballos (9.1)
+
+- `tools/bake_chars.mjs` (lee `tools/chars_config.mjs`) genera `web/chars_data.js`. Edades 0-5: cuerpo base vestido por código; 6-8 y el mech, modelos con utilería como antes. Necesita `assets_src/` (no está en git, solo en el Mac) y `tools/node_modules`.
+- `tools/vestir.mjs` = ropa (`capa` infla la piel y hereda pesos, `falda`, `torno`), cascos `TOC` y prendas `R`; `tools/armas.mjs` = armas y escudos; `tools/caballo.mjs` = arneses y gualdrapas.
+- Medidas en metros en la pose en cruz (hombros y = 1,43). Todos comparten la misma caja al hornear; si se cambia, cambia para todos (comparten animaciones).
+- Posturas propias (`keys` en `chars_config.mjs`): direcciones de brazo y pierna por tiempo; `golpe` acelera.
+- Clase de material en `aPart` (bits altos) y color de civilización con alfa 40. `CH.piezas(civ)` elige casco y escudo.
+- Ritmo rápido: `cfg.ritmo==='rapido'`, constantes en `RAP` (game.js). Informe: `web/informe.js`.
